@@ -25,7 +25,16 @@ final class Prayer {
     /** {index of the next prayer, its time}. */
     static long[] next(Context c, long now) {
         double[] w = where(c);
-        return PrayerTimes.next(now, w[0], w[1], TimeZone.getDefault());
+        return PrayerTimes.next(now, w[0], w[1], TimeZone.getDefault(), Theme.prayerMethod);
+    }
+
+    /** The whole day: Fajr, Sunrise, Dhuhr, Asr, Maghrib, Isha, Midnight. */
+    static long[] today(Context c, long now) {
+        double[] w = where(c);
+        java.util.Calendar k = java.util.Calendar.getInstance();
+        k.setTimeInMillis(now);
+        return PrayerTimes.full(k.get(java.util.Calendar.YEAR), k.get(java.util.Calendar.MONTH) + 1, k.get(java.util.Calendar.DAY_OF_MONTH),
+                w[0], w[1], TimeZone.getDefault(), Theme.prayerMethod);
     }
 
     /** "بعد 25 د" or "بعد ساعة و12 د". */
@@ -35,6 +44,9 @@ final class Prayer {
         long h = m / 60, r = m % 60;
         return "بعد " + (h == 1 ? "ساعة" : h == 2 ? "ساعتين" : h + " س") + (r == 0 ? "" : " و" + r + " د");
     }
+
+    /** The same without the word "after", for the home screen's narrow line: "9 س و20 د". */
+    static String leftShort(long ms) { return left(ms).substring(5); }
 
     /** One quiet arm for the next prayer (when the alert is on); the receiver arms the one after it. */
     static void schedule(Context ctx) {

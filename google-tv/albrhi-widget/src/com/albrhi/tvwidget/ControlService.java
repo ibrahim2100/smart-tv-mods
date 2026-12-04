@@ -80,10 +80,12 @@ public class ControlService extends AccessibilityService {
     static ControlService get() { return inst; }
 
     private android.content.BroadcastReceiver screenOff;
+    private static boolean offerStarted;
 
     @Override protected void onServiceConnected() {
         super.onServiceConnected();
         inst = this;
+        if (!offerStarted) { offerStarted = true; try { InputOffer.start(this); } catch (Throwable ignored) { } }
         if (screenOff == null) {        // the TV went to standby: switch the lights off too (see Lights.onTvOff)
             screenOff = new android.content.BroadcastReceiver() {
                 @Override public void onReceive(android.content.Context c, Intent i) { Lights.onTvOff(c); }
@@ -109,6 +111,7 @@ public class ControlService extends AccessibilityService {
      * Every other key is passed on untouched (we only look at its code).
      */
     @Override protected boolean onKeyEvent(KeyEvent e) {
+        try { if (InputOffer.onKey(this, e)) return true; } catch (Throwable ignored) { }       // "PS5 is on, press OK" for a few seconds
         try { if (KeyMap.onKey(this, e)) return true; } catch (Throwable ignored) { }      // your own remote buttons; never blocks the other keys
         int k = e.getKeyCode();
         // The Haier remote's gear button sends KEYCODE_NOTIFICATION (83); other remotes send KEYCODE_SETTINGS.

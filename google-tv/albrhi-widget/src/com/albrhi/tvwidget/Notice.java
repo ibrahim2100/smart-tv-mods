@@ -40,11 +40,18 @@ final class Notice {
     private static ObjectAnimator pulse;
     private static Runnable hide;
     private static float dn;
+    private static volatile long holdMs;                  // set by showFor: the next card stays this long
 
     /** A plain one-line note (replaces the system toast). Safe from any thread. */
     static void toast(Context ctx, String text) {
         boolean bad = text.contains("تعذّر") || text.contains("ما وصل") || text.contains("غير مثبّت") || text.contains("ما تمت");
         show(ctx, bad ? FAIL : DONE, R.drawable.ic_info, bad ? 0xFFFF8A8A : 0xFF8DB4FF, null, text, null, null);
+    }
+
+    /** Like {@link #show}, but the card stays for {@code ms} (an offer you can answer with a key). */
+    static void showFor(Context ctx, int state, int iconRes, int accent, String label, String head, String detail, String big, long ms) {
+        holdMs = ms;
+        show(ctx, state, iconRes, accent, label, head, detail, big);
     }
 
     /** Safe from any thread. {@code label}, {@code detail} and {@code big} may be null. */
@@ -89,7 +96,9 @@ final class Notice {
         }
         if (hide != null) H.removeCallbacks(hide);
         hide = new Runnable() { public void run() { dismiss(); } };
-        H.postDelayed(hide, state == WORKING ? 8000L : state == FAIL ? 4200L : 2300L);   // a stuck "working" card goes away too
+        long stay = holdMs > 0 ? holdMs : state == WORKING ? 8000L : state == FAIL ? 4200L : 2300L;
+        holdMs = 0;
+        H.postDelayed(hide, stay);   // a stuck "working" card goes away too
     }
 
     private static int withAlpha(int color, int a) { return (a << 24) | (color & 0xFFFFFF); }

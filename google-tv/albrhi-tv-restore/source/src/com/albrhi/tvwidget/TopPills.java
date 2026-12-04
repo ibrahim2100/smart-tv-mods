@@ -269,7 +269,7 @@ final class TopPills extends LinearLayout {
         hijri.setVisibility(Theme.hijri ? VISIBLE : GONE);
         if (Theme.prayer) {
             long[] n = Prayer.next(getContext(), now);
-            prayerLine.setText(PrayerTimes.NAMES[(int) n[0]] + " " + fmt(Theme.clock24 ? "HH:mm" : "h:mm a", GREG, n[1]) + " · " + Prayer.left(n[1] - now));
+            prayerLine.setText(PrayerTimes.NAMES[(int) n[0]] + " " + fmt(Theme.clock24 ? "HH:mm" : "h:mm a", GREG, n[1]) + " · " + Prayer.leftShort(n[1] - now));
             prayerLine.setVisibility(VISIBLE);
         } else prayerLine.setVisibility(GONE);
         boolean wx = Theme.weather && Weather.text != null;

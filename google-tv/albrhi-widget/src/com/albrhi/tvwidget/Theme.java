@@ -29,6 +29,10 @@ final class Theme {
     static boolean calm;
     /** Next prayer under the date, worked out on the TV; the alert is a quiet card at each prayer. */
     static boolean prayer, prayerAlert;
+    /** 0 = Umm al-Qura, 1 = Jafari. */
+    static int prayerMethod;
+    /** The poster dock holds the five apps you open most, instead of a fixed order. */
+    static boolean smartDock;
     /** Free memory by ending background apps before opening an app when RAM is low. Off by default: it can close the app you just left. */
     static boolean autoClean;
     static String name = "";
@@ -57,6 +61,8 @@ final class Theme {
         calm = p.getBoolean("calm", false);
         prayer = p.getBoolean("prayer", true);
         prayerAlert = p.getBoolean("prayerAlert", false);
+        prayerMethod = p.getInt("prayerMethod", 0) == 1 ? 1 : 0;
+        smartDock = p.getBoolean("smartdock", false);
         if (calm) {                                                 // the poster style: its own hero, a flat near-black background, no app tint
             clean = false;
             base = 0xFF07090F;

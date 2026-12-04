@@ -192,6 +192,7 @@ public class HomeActivity extends Activity {
         if ("TCL".equalsIgnoreCase(android.os.Build.MANUFACTURER)) { vendorTitle = "TCL"; vendorPrefix = "com.tcl."; }
         appliedLook = look();
         prefs = getSharedPreferences("layout", MODE_PRIVATE);
+        loadGroups();
         LayoutBackup.ensureImportDir(this);
         LayoutBackup.importPending(this);     // a layout.json pushed from the Mac (see restore.sh)
         ControlService.healLoop(getApplicationContext());     // re-binds the remote-button service if the system left it unbound
@@ -799,9 +800,36 @@ public class HomeActivity extends Activity {
         });
     }
 
-    private boolean isVendor(String pkg) { return vendorPrefix != null && pkg.startsWith(vendorPrefix); }
+    // an app can be moved by hand between the three groups (apps / TV tools / the maker's apps); the choice is remembered
+    private final java.util.Set<String> forceTools = new java.util.HashSet<String>(), forceApps = new java.util.HashSet<String>();
 
-    private static boolean isTool(String pkg) {
+    private void loadGroups() {
+        forceTools.clear();
+        forceApps.clear();
+        for (String kv : prefs.getString("grp", "").split(",")) {
+            int i = kv.lastIndexOf('=');
+            if (i <= 0) continue;
+            (kv.charAt(i + 1) == 't' ? forceTools : forceApps).add(kv.substring(0, i));
+        }
+    }
+
+    private void saveGroups() {
+        StringBuilder sb = new StringBuilder();
+        for (String p : forceTools) sb.append(p).append("=t,");
+        for (String p : forceApps) sb.append(p).append("=a,");
+        prefs.edit().putString("grp", sb.toString()).apply();
+        LayoutBackup.export(this);
+    }
+
+    private boolean isVendor(String pkg) { return vendorPrefix != null && pkg.startsWith(vendorPrefix) && !forceTools.contains(pkg) && !forceApps.contains(pkg); }
+
+    private boolean isTool(String pkg) {
+        if (forceTools.contains(pkg)) return true;
+        if (forceApps.contains(pkg)) return false;
+        return isSystemTool(pkg);
+    }
+
+    private static boolean isSystemTool(String pkg) {
         for (String p : TOOL_PREFIXES) if (pkg.startsWith(p)) return true;
         return false;
     }
@@ -850,6 +878,25 @@ public class HomeActivity extends Activity {
         }).start();
     }
 
+    /** The apps you open most come first: how often, with a bonus for the last days (the dock follows you). */
+    private List<App> smartOrder(List<App> list) {
+        final android.content.SharedPreferences st = getSharedPreferences("stats", MODE_PRIVATE);
+        final long now = System.currentTimeMillis();
+        List<App> out = new ArrayList<App>(list);
+        final Map<String, Double> score = new java.util.HashMap<String, Double>();
+        for (App a : list) {
+            double s = st.getInt(a.pkg + "#n", 0);
+            long t = st.getLong(a.pkg + "#t", 0);
+            long age = now - t;
+            if (t > 0) s += age < 2L * 86400000 ? 8 : age < 7L * 86400000 ? 4 : age < 30L * 86400000 ? 1 : 0;
+            score.put(a.pkg, s);
+        }
+        Collections.sort(out, new Comparator<App>() {
+            public int compare(App x, App y) { return Double.compare(score.get(y.pkg), score.get(x.pkg)); }      // stable: ties keep your order
+        });
+        return out;
+    }
+
     private List<App> visible() {
         List<App> v = new ArrayList<App>();
         for (App a : all) if (showHidden || !hidden.contains(a.pkg)) v.add(a);
@@ -884,7 +931,9 @@ public class HomeActivity extends Activity {
         List<App> rest = new ArrayList<App>();
         if (Theme.calm) {                                      // poster: five favourites in the dock, the rest on page two
             List<App> dock = new ArrayList<App>();
-            for (App a : mine) { if (dock.size() >= 5) rest.add(a); else dock.add(a); }
+            List<App> src = Theme.smartDock ? smartOrder(mine) : mine;
+            for (App a : src) { if (dock.size() >= 5) break; dock.add(a); }
+            for (App a : mine) if (!dock.contains(a)) rest.add(a);
             App all = new App();
             all.pkg = ALL;
             all.label = "كل التطبيقات";
@@ -1265,7 +1314,11 @@ public class HomeActivity extends Activity {
         final View tile = tiles.get(a.pkg);
         if (tile == null) return;
         java.util.List<Sheet.Item> items = Sheet.list();
-        items.add(Sheet.Item.of(Theme.calm ? "ترتيب" : "نقل", R.drawable.ic_move, new Runnable() { public void run() { startMove(a); } }));
+        final boolean smartApp = Theme.calm && Theme.smartDock && !isTool(a.pkg) && !isVendor(a.pkg);
+        if (!smartApp) items.add(Sheet.Item.of(Theme.calm ? "ترتيب" : "نقل", R.drawable.ic_move, new Runnable() { public void run() { startMove(a); } }));
+        final boolean inApps = !isTool(a.pkg) && !isVendor(a.pkg);
+        if (!inApps) items.add(Sheet.Item.of("نقل إلى التطبيقات", R.drawable.ic_apps, new Runnable() { public void run() { regroup(a, "a"); } }));
+        if (isVendor(a.pkg) || inApps) items.add(Sheet.Item.of("نقل إلى أدوات التلفزيون", R.drawable.ic_tv, new Runnable() { public void run() { regroup(a, "t"); } }));
         items.add(Sheet.Item.of("إعادة تسمية", R.drawable.ic_edit, new Runnable() { public void run() { rename(a); } }));
         items.add(Sheet.Item.of(isHidden ? "إظهار" : "إخفاء", isHidden ? R.drawable.ic_eye : R.drawable.ic_eye_off,
                 new Runnable() { public void run() {
@@ -1296,6 +1349,17 @@ public class HomeActivity extends Activity {
                 if (t != null) t.requestFocus();
             }
         });
+    }
+
+    /** Moves an app to another group: "a" = apps, "t" = TV tools. */
+    private void regroup(App a, String to) {
+        forceTools.remove(a.pkg);
+        forceApps.remove(a.pkg);
+        (to.equals("t") ? forceTools : forceApps).add(a.pkg);
+        saveGroups();
+        lastFocusPkg = a.pkg;
+        Notice.toast(this, to.equals("t") ? "انتقل «" + nameOf(a) + "» إلى أدوات التلفزيون" : "انتقل «" + nameOf(a) + "» إلى التطبيقات");
+        fill();
     }
 
     private void rename(final App a) {
@@ -1447,7 +1511,7 @@ public class HomeActivity extends Activity {
             st.edit().putLong(a.pkg + "#t", System.currentTimeMillis()).putInt(a.pkg + "#n", st.getInt(a.pkg + "#n", 0) + 1).apply();
             if (Theme.autoClean && Health.read(this).ramFreeMb < 300) Cleaner.clean(this, a.pkg, null);   // low memory: free background apps first (never this one)
         } catch (Throwable ignored) { }
-        if (isTool(a.pkg) || isSettingsApp(a.pkg)) { KeyMap.launch(this, a.pkg); return; }      // the system's own tools: open at once, there is no screen worth restoring
+        if (isSystemTool(a.pkg) || isSettingsApp(a.pkg)) { KeyMap.launch(this, a.pkg); return; }      // the system's own tools: open at once, there is no screen worth restoring
         Recents.openOrLaunch(this, a.pkg, new Recents.Check() {
             public boolean stillHere() { return hasWindowFocus(); }
             public boolean justHome() { return isDefaultHome() && android.os.SystemClock.uptimeMillis() - resumedAt < 5500; }

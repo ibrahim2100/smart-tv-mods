@@ -84,10 +84,14 @@ final class Panel {
                 : dm.heightPixels - topMargin * 2 - reserve;
         ScrollView sv = new ScrollView(c);
         sv.setVerticalScrollBarEnabled(false);
+        sv.setVerticalFadingEdgeEnabled(true);                 // the list melts away at its edges instead of being cut
+        sv.setFadingEdgeLength(Math.round(34 * dn));
         sv.setClipToPadding(false);
         sv.setPadding(0, calm ? Math.round(10 * dn) : 0, 0, Math.round(2 * dn));
         sv.addView(list);
-        panel.addView(new Sheet.Capped(c, sv, maxList), new LinearLayout.LayoutParams(-1, -2));
+        LinearLayout.LayoutParams capLp = new LinearLayout.LayoutParams(-1, -2);
+        if (calm) capLp.topMargin = Math.round(8 * dn);
+        panel.addView(new Sheet.Capped(c, sv, maxList), capLp);
         if (footer != null) {
             LinearLayout.LayoutParams fp = new LinearLayout.LayoutParams(-1, -2);
             fp.topMargin = Math.round(14 * dn);

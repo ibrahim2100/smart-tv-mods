@@ -25,6 +25,7 @@ import android.text.TextUtils;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -322,14 +323,22 @@ final class StatusBar extends LinearLayout {
             public int compare(TvInputInfo a, TvInputInfo b) { return a.getId().compareTo(b.getId()); }
         });
         int n = 0;
-        if (Theme.calm && allInputs) {                           // the lit segment: you are on the home screen
-            TextView home = tv(13.5f, 0xFF07090F, true);
+        if (Theme.calm && allInputs) {                           // the lit segment: you are on the home screen; then "Today"
+            TextView home = tv(13, 0xFF07090F, true);
             home.setText("الرئيسية");
-            home.setPadding(px(14), px(7), px(14), px(7));
+            home.setPadding(px(12), px(7), px(12), px(7));
             home.setBackground(round(0xFFEEF1F8, 22));
             LinearLayout.LayoutParams hl = new LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT);
             hl.rightMargin = px(2);
             hdmiBox.addView(home, hl);
+            TextView today = tv(13, WHITE, true);
+            today.setText("اليوم");
+            today.setPadding(px(12), px(7), px(12), px(7));
+            View tf = focusable(today, 22, new Runnable() { public void run() { TodayScreen.show(getContext()); } });
+            LinearLayout.LayoutParams tl0 = new LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT);
+            tl0.leftMargin = px(1);
+            tl0.rightMargin = px(1);
+            hdmiBox.addView(tf, tl0);
         }
         for (TvInputInfo i : ports) {
             n++;
@@ -373,7 +382,7 @@ final class StatusBar extends LinearLayout {
                 final String lab = label(i, n, cec);
                 items.add(Sheet.Item.of(lab, R.drawable.ic_tv, new Runnable() { public void run() {
                     Lights.onInputOpened(getContext(), lab);
-                    switchTo(i.getId());
+                    switchTo(getContext(), i.getId());
                 } }).value(state == TvInputManager.INPUT_STATE_CONNECTED ? "متصل" : "غير متصل"));
             }
             return items;
@@ -472,7 +481,7 @@ final class StatusBar extends LinearLayout {
         f.setBackground(Theme.calm ? null : round(Theme.black ? 0xFF1A1A1A : 0xFF0F1730, 10));
         LinearLayout row = new LinearLayout(getContext());
         row.setGravity(Gravity.CENTER_VERTICAL);
-        if (Theme.calm) row.setPadding(px(12), px(7), px(12), px(7)); else row.setPadding(px(10), px(6), px(12), px(6));
+        if (Theme.calm) row.setPadding(px(10), px(7), px(10), px(7)); else row.setPadding(px(10), px(6), px(12), px(6));
         View dot = new View(getContext());
         int color = state == TvInputManager.INPUT_STATE_CONNECTED ? GOOD
                 : state == TvInputManager.INPUT_STATE_CONNECTED_STANDBY ? WARN : 0x55FFFFFF;
@@ -481,7 +490,7 @@ final class StatusBar extends LinearLayout {
         g.setColor(color);
         dot.setBackground(g);
         if (state == TvInputManager.INPUT_STATE_CONNECTED) row.addView(dot, new LinearLayout.LayoutParams(px(8), px(8)));
-        TextView t = tv(Theme.calm ? 13.5f : 14, state == TvInputManager.INPUT_STATE_DISCONNECTED ? MUTED : WHITE, true);
+        TextView t = tv(Theme.calm ? 13 : 14, state == TvInputManager.INPUT_STATE_DISCONNECTED ? MUTED : WHITE, true);
         t.setText(label(info, n, cec));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT);
         lp.leftMargin = state == TvInputManager.INPUT_STATE_CONNECTED ? px(7) : 0;
@@ -506,7 +515,7 @@ final class StatusBar extends LinearLayout {
         f.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
                 Lights.onInputOpened(getContext(), label(info, n, cecName));     // e.g. the PS5 lights scene
-                switchTo(info.getId());
+                switchTo(getContext(), info.getId());
             }
         });
         f.setOnLongClickListener(new View.OnLongClickListener() {
@@ -522,8 +531,7 @@ final class StatusBar extends LinearLayout {
         healthFrame.setVisibility(VISIBLE);
     }
 
-    private void switchTo(String inputId) {
-        Context c = getContext();
+    static void switchTo(Context c, String inputId) {
         Intent i = new Intent(Intent.ACTION_VIEW, TvContract.buildChannelUriForPassthroughInput(inputId))
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         try {

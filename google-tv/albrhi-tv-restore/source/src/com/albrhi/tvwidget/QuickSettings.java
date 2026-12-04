@@ -118,7 +118,15 @@ final class QuickSettings {
             items.add(flag(c, "التصميم الجديد «لوحة»", "calm", Theme.calm, "بطل كبير يتبع التطبيق، ورصيف من خمسة تطبيقات وزر «كل التطبيقات»، وبدون صفوف وعناوين"));
             items.add(Sheet.Item.header("الشريط العلوي"));
             items.add(flag(c, "مواقيت الصلاة", "prayer", Theme.prayer, "الصلاة القادمة تحت التاريخ، تُحسب على التلفزيون حسب موقعك"));
-            if (Theme.prayer) items.add(flag(c, "بطاقة عند كل صلاة", "prayerAlert", Theme.prayerAlert, "بطاقة صغيرة وقت الصلاة دون أي صوت"));
+            if (Theme.prayer) {
+                items.add(Sheet.Item.of("طريقة الحساب", R.drawable.ic_pin, new Runnable() { public void run() {
+                    Theme.set(c, "prayerMethod", Theme.prayerMethod == 1 ? 0 : 1);
+                    Prayer.schedule(c);
+                } }).value(PrayerTimes.METHODS[Theme.prayerMethod]).sub("أم القرى، أو الجعفري (معهد ليفا، قم)").stay());
+                items.add(flag(c, "بطاقة عند كل صلاة", "prayerAlert", Theme.prayerAlert, "بطاقة صغيرة وقت الصلاة دون أي صوت"));
+            }
+            items.add(flag(c, "بطاقة عند تشغيل جهاز", "inputoffer", InputOffer.enabled(c), "مثل PS5: بطاقة تعرض التحويل إليه بزر OK"));
+            items.add(flag(c, "الدوك الذكي", "smartdock", Theme.smartDock, "أكثر خمسة تطبيقات تفتحها تصعد للدوك تلقائيًا"));
             items.add(flag(c, "الوقت بنظام 24 ساعة", "clock24", Theme.clock24, null));
             items.add(flag(c, "التاريخ الهجري", "hijri", Theme.hijri, null));
             items.add(flag(c, "الطقس", "weather", Theme.weather, "حسب موقعك من الـIP"));
