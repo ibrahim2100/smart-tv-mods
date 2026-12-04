@@ -175,6 +175,8 @@ public class HomeActivity extends Activity {
     }
     private boolean loading, showHidden, moving;
     private String movingPkg, lastFocusPkg;
+    private List<App> moveBackup;          // the order before arranging: BACK puts it back
+    private TextView moveHint, hintView;
     private List<App> all = new ArrayList<App>();          // every launchable app, in your order
     private final Set<String> hidden = new HashSet<String>();
     private final Map<String, String> custom = new HashMap<String, String>();   // pkg -> name you gave it
@@ -323,6 +325,7 @@ public class HomeActivity extends Activity {
         col.addView(rowApps, new LinearLayout.LayoutParams(-1, -2));
         if (Theme.calm) {
             TextView hint = text(12, 0xFF6F7A93, false);
+            hintView = hint;
             hint.setText("اضغط ↓ للمزيد من التطبيقات والمداخل");
             hint.setGravity(Gravity.LEFT);
             LinearLayout.LayoutParams hl = new LinearLayout.LayoutParams(-1, -2);
@@ -659,7 +662,7 @@ public class HomeActivity extends Activity {
 
     @Override public void onBackPressed() {
         if (ctxMenu != null && ctxMenu.isOpen()) { ctxMenu.close(null); return; }
-        if (moving) { endMove(true); return; }
+        if (moving) { endMove(false); return; }
         if (showHidden) { showHidden = false; fill(); return; }
         /* this is the home screen */
     }
@@ -1059,7 +1062,7 @@ public class HomeActivity extends Activity {
         final GradientDrawable ring = new GradientDrawable();   // drawn over the tile, never changes its size
         ring.setColor(0);
         ring.setCornerRadius(px(Theme.calm ? 22 : 14));
-        ring.setStroke(px(2.5f), isMoving ? GOLD : 0xFFFFFFFF);
+        ring.setStroke(px(2.5f), isMoving ? (Theme.calm ? 0xFFFFC857 : GOLD) : 0xFFFFFFFF);
         ring.setAlpha(isMoving ? 255 : 0);
         final android.graphics.drawable.Drawable fgd = Theme.clean && !isMoving ? focusFrame()
                 : new android.graphics.drawable.InsetDrawable(ring, Math.round(3 * getResources().getDisplayMetrics().density));
@@ -1079,7 +1082,7 @@ public class HomeActivity extends Activity {
                                 ? android.view.SoundEffectConstants.NAVIGATION_RIGHT : android.view.SoundEffectConstants.NAVIGATION_LEFT);
                     }
                 }
-                if (moving && a.pkg.equals(movingPkg)) return;
+                if (moving && a.pkg.equals(movingPkg)) { reveal(t); if (Theme.calm) snapPage(t); return; }
                 float zoom = Theme.clean ? 1.06f : 1.08f;
                 if (!perf.contains("nozoom")) t.animate().scaleX(f ? zoom : 1f).scaleY(f ? zoom : 1f).setDuration(140).start();
                 fgd.setAlpha(f ? 255 : 0);
@@ -1262,7 +1265,7 @@ public class HomeActivity extends Activity {
         final View tile = tiles.get(a.pkg);
         if (tile == null) return;
         java.util.List<Sheet.Item> items = Sheet.list();
-        items.add(Sheet.Item.of("نقل", R.drawable.ic_move, new Runnable() { public void run() { startMove(a); } }));
+        items.add(Sheet.Item.of(Theme.calm ? "ترتيب" : "نقل", R.drawable.ic_move, new Runnable() { public void run() { startMove(a); } }));
         items.add(Sheet.Item.of("إعادة تسمية", R.drawable.ic_edit, new Runnable() { public void run() { rename(a); } }));
         items.add(Sheet.Item.of(isHidden ? "إظهار" : "إخفاء", isHidden ? R.drawable.ic_eye : R.drawable.ic_eye_off,
                 new Runnable() { public void run() {
@@ -1309,17 +1312,68 @@ public class HomeActivity extends Activity {
 
     private void startMove(App a) {
         if (hidden.contains(a.pkg) && !showHidden) return;
+        moveBackup = new ArrayList<App>(all);
         moving = true;
         movingPkg = a.pkg;
-        Notice.toast(this, "حرّك بالأسهم، وOK لتثبيت المكان");
+        showMoveHint(true);
         fill();
     }
 
+    /** {@code save}: keep the new order; otherwise put the old one back. */
     private void endMove(boolean save) {
         moving = false;
         movingPkg = null;
         if (save) saveOrder();
+        else if (moveBackup != null) all = moveBackup;
+        moveBackup = null;
+        showMoveHint(false);
         fill();
+    }
+
+    /** One quiet bar that says what the arrow keys do while arranging. */
+    private void showMoveHint(boolean on) {
+        if (moveHint == null) {
+            moveHint = text(14, 0xFFEEF1F8, true);
+            moveHint.setText("ترتيب التطبيقات   ·   الأسهم للتحريك   ·   OK للتثبيت   ·   رجوع للإلغاء");
+            moveHint.setGravity(Gravity.CENTER);
+            moveHint.setPadding(px(22), px(11), px(22), px(11));
+            GradientDrawable g = new GradientDrawable();
+            g.setColor(0xFF141A2A);
+            g.setCornerRadius(px(24));
+            g.setStroke(Math.max(1, px(1)), 0xFFFFC857);
+            moveHint.setBackground(g);
+            FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
+            lp.bottomMargin = Safe.v(this) + px(2);
+            moveHint.setElevation(px(8));
+            rootView.addView(moveHint, lp);
+        }
+        moveHint.setVisibility(on ? View.VISIBLE : View.GONE);
+        if (hintView != null) hintView.setAlpha(on ? 0f : 1f);
+    }
+
+    /**
+     * Where the app goes for an arrow key, as a position in its own list. The poster's apps are one sequence: the first
+     * five sit in the dock and the rest wrap in rows of six on page two, so Down from the dock lands on page two and
+     * Up from its first row climbs back. The other lists are plain rows of six.
+     */
+    private static int moveTarget(int i, int n, int k, boolean dockFirst) {
+        final int D = dockFirst ? 5 : 0, C = 6;
+        if (dockFirst && i < D) {
+            if (k == KeyEvent.KEYCODE_DPAD_RIGHT) return i + 1 < D && i + 1 < n ? i + 1 : i;
+            if (k == KeyEvent.KEYCODE_DPAD_LEFT) return i > 0 ? i - 1 : i;
+            if (k == KeyEvent.KEYCODE_DPAD_DOWN) return n > D ? Math.min(D + i, n - 1) : i;
+            return i;
+        }
+        int r = i - D, col = r % C;
+        if (k == KeyEvent.KEYCODE_DPAD_RIGHT) return col < C - 1 && i + 1 < n ? i + 1 : i;
+        if (k == KeyEvent.KEYCODE_DPAD_LEFT) return col > 0 ? i - 1 : i;
+        if (k == KeyEvent.KEYCODE_DPAD_DOWN) {
+            if (i + C < n) return i + C;
+            int lastRow = (n - 1 - D) / C;
+            return r / C < lastRow ? n - 1 : i;
+        }
+        if (r < C) return dockFirst ? Math.min(col, D - 1) : i;
+        return i - C;
     }
 
     @Override public boolean dispatchKeyEvent(KeyEvent e) {
@@ -1341,24 +1395,31 @@ public class HomeActivity extends Activity {
         if (e.getAction() == KeyEvent.ACTION_DOWN) { lastKeyAt = android.os.SystemClock.uptimeMillis(); lastKeyCode = e.getKeyCode(); }
         if (!moving) return super.dispatchKeyEvent(e);
         int k = e.getKeyCode();
-        if (k == KeyEvent.KEYCODE_BACK || k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KEYCODE_ENTER) {
+        if (k == KeyEvent.KEYCODE_BACK) {
+            if (e.getAction() == KeyEvent.ACTION_UP) endMove(false);            // cancel: the old order comes back
+            return true;
+        }
+        if (k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KEYCODE_ENTER) {
             if (e.getAction() == KeyEvent.ACTION_UP) endMove(true);
             return true;
         }
-        int delta;   // the rows run left-to-right
-        switch (k) {
-            case KeyEvent.KEYCODE_DPAD_RIGHT: delta = 1; break;
-            case KeyEvent.KEYCODE_DPAD_LEFT: delta = -1; break;
-            default: return true;
-        }
+        if (k != KeyEvent.KEYCODE_DPAD_RIGHT && k != KeyEvent.KEYCODE_DPAD_LEFT && k != KeyEvent.KEYCODE_DPAD_UP && k != KeyEvent.KEYCODE_DPAD_DOWN) return true;
         if (e.getAction() == KeyEvent.ACTION_DOWN) {
-            List<App> g = isVendor(movingPkg) ? vendorGroup() : group(isTool(movingPkg));       // an app only moves inside its own row-group
+            boolean dockFirst = Theme.calm && !isVendor(movingPkg) && !isTool(movingPkg);
+            List<App> g = isVendor(movingPkg) ? vendorGroup() : group(isTool(movingPkg));       // an app only moves inside its own group
             int i = -1;
             for (int n = 0; n < g.size(); n++) if (g.get(n).pkg.equals(movingPkg)) i = n;
-            int j = i + delta;
-            if (i >= 0 && j >= 0 && j < g.size()) {
-                int ia = all.indexOf(g.get(i)), ib = all.indexOf(g.get(j));
-                Collections.swap(all, ia, ib);
+            int j = i;
+            if (i >= 0) {
+                if (Theme.calm) j = moveTarget(i, g.size(), k, dockFirst);
+                else if (k == KeyEvent.KEYCODE_DPAD_RIGHT) j = Math.min(g.size() - 1, i + 1);
+                else if (k == KeyEvent.KEYCODE_DPAD_LEFT) j = Math.max(0, i - 1);
+            }
+            if (i >= 0 && j != i) {
+                App m = g.get(i), t = g.get(j);
+                all.remove(m);
+                int idx = all.indexOf(t);
+                all.add(j > i ? idx + 1 : idx, m);                 // the others shift by one, like icons on a phone
                 fill();
             }
         }

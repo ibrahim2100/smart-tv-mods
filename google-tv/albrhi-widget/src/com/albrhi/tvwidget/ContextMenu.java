@@ -72,10 +72,11 @@ final class ContextMenu {
         final int rootW = root.getWidth(), rootH = root.getHeight();
 
         overlay = new FrameLayout(act);
+        overlay.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);          // positions are in screen coordinates (the app itself runs right-to-left)
         overlay.setClickable(true);
         overlay.setFocusable(false);
         final View scrim = new View(act);
-        scrim.setBackgroundColor(0xCC050813);
+        scrim.setBackgroundColor(Theme.calm ? 0xD907090F : 0xCC050813);
         scrim.setAlpha(0f);
         overlay.addView(scrim, new FrameLayout.LayoutParams(-1, -1));
 
@@ -83,16 +84,16 @@ final class ContextMenu {
         FrameLayout lifted = new FrameLayout(act);
         GradientDrawable lb = new GradientDrawable();
         lb.setColor(0xFF151D38);
-        lb.setCornerRadius(px(12));
+        lb.setCornerRadius(px(Theme.calm ? 22 : 12));
         lifted.setBackground(lb);
         lifted.setClipToOutline(true);
         lifted.setOutlineProvider(new ViewOutlineProvider() {
-            @Override public void getOutline(View v, Outline o) { o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), px(12)); }
+            @Override public void getOutline(View v, Outline o) { o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), px(Theme.calm ? 22 : 12)); }
         });
         lifted.addView(face, new FrameLayout.LayoutParams(-1, -1));
         final GradientDrawable ring = new GradientDrawable();
         ring.setColor(0);
-        ring.setCornerRadius(px(12));
+        ring.setCornerRadius(px(Theme.calm ? 22 : 12));
         ring.setStroke(px(2.5f), 0xFFFFFFFF);
         lifted.setForeground(ring);
         lifted.setElevation(px(24));
@@ -106,9 +107,9 @@ final class ContextMenu {
         panel.setOrientation(LinearLayout.VERTICAL);
         panel.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
         GradientDrawable pb = new GradientDrawable();
-        pb.setColor(0xF01B2336);
+        pb.setColor(Theme.calm ? 0xFA0C101B : 0xF01B2336);
         pb.setCornerRadius(px(24));
-        pb.setStroke(Math.max(1, px(1)), 0x30FFFFFF);
+        pb.setStroke(Math.max(1, px(1)), Theme.calm ? 0xFF1A2133 : 0x30FFFFFF);
         panel.setBackground(pb);
         panel.setElevation(px(30));
         panel.setPadding(px(8), px(6), px(8), px(6));
@@ -161,7 +162,7 @@ final class ContextMenu {
         pill.setPadding(px(16), px(7), px(16), px(8));
         pill.setMaxWidth(px(320));
         GradientDrawable pg = new GradientDrawable();
-        pg.setColor(0xF2141C33);
+        pg.setColor(Theme.calm ? 0xFA0C101B : 0xF2141C33);
         pg.setCornerRadius(px(20));
         pg.setStroke(Math.max(1, px(1)), 0x33FFFFFF);
         pill.setBackground(pg);
