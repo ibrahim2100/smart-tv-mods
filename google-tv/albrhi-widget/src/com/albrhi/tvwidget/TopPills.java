@@ -113,7 +113,7 @@ final class TopPills extends LinearLayout {
         LinearLayout timeRow = new LinearLayout(getContext());
         timeRow.setLayoutDirection(LAYOUT_DIRECTION_LTR);
         timeRow.setGravity(Gravity.BOTTOM);
-        clock = tv(Theme.calm ? 68 : 42, WHITE, false);
+        clock = tv(Theme.calm ? 52 : 42, WHITE, false);
         clock.setTypeface(Fonts.medium);
         ampm = tv(15, GOLD, true);
         timeRow.addView(clock);

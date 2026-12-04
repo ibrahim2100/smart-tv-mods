@@ -154,10 +154,11 @@ public class HomeActivity extends Activity {
     private float dn;
 
     /** Tile width in dp: smaller with larger screen margins, and smaller again with two rows so both fit. */
+    private float rowScale = 1f;       // the calm style sizes each row on its own: a big dock, a small "more" row
     private int tileDp(Context c) {
         int base = 116 - 14 * Safe.level(c);
         float k = (Theme.rows == 2 ? 0.84f : 1f) * (Theme.clean ? (vendorPrefix != null ? 1.12f : 1.3f) : 1f);       // a third row (the maker's) needs smaller tiles to fit
-        return Math.round(base * k);
+        return Math.round(base * k * rowScale);
     }
     private boolean loading, showHidden, moving;
     private String movingPkg, lastFocusPkg;
@@ -238,7 +239,7 @@ public class HomeActivity extends Activity {
         greetRow.addView(heroGreet);
         hero.addView(greetRow, new LinearLayout.LayoutParams(-2, -2));
 
-        heroName = text(new int[]{38, 35, 32}[Safe.level(this)], 0xFFFFFFFF, true);
+        heroName = text(Theme.calm ? 54 : new int[]{38, 35, 32}[Safe.level(this)], 0xFFFFFFFF, true);
         heroName.setMaxWidth(px(620));
         LinearLayout.LayoutParams nl = new LinearLayout.LayoutParams(-2, -2);
         nl.topMargin = px(2);
@@ -263,8 +264,23 @@ public class HomeActivity extends Activity {
         bl.topMargin = px(8);
         hero.addView(btns, bl);
         heroBtns = btns;
-        col.addView(hero, new LinearLayout.LayoutParams(-1, -2));
-        col.addView(new View(this), new LinearLayout.LayoutParams(-1, 0, 1f));      // spring: pushes the rows to the bottom
+        if (Theme.calm) {                                      // calm cinema: the hero takes the free space, the next match sits beside it
+            LinearLayout heroRow = new LinearLayout(this);
+            heroRow.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
+            heroRow.setGravity(Gravity.BOTTOM);
+            heroRow.setClipChildren(false);
+            heroRow.setClipToPadding(false);
+            heroRow.addView(hero, new LinearLayout.LayoutParams(0, -2, 1f));
+            View mv = header.matchView();
+            if (mv != null && mv.getParent() != null) {
+                ((ViewGroup) mv.getParent()).removeView(mv);
+                heroRow.addView(mv, new LinearLayout.LayoutParams(px(560), -2));
+            }
+            col.addView(heroRow, new LinearLayout.LayoutParams(-1, 0, 1f));
+        } else {
+            col.addView(hero, new LinearLayout.LayoutParams(-1, -2));
+            col.addView(new View(this), new LinearLayout.LayoutParams(-1, 0, 1f));      // spring: pushes the rows to the bottom
+        }
 
         // rows
         LinearLayout.LayoutParams lab = new LinearLayout.LayoutParams(-2, -2);
@@ -316,6 +332,7 @@ public class HomeActivity extends Activity {
         }
 
         statusBottom = new StatusBar(this, false);
+        if (Theme.calm) statusBottom.setGravity(Gravity.CENTER_HORIZONTAL);
         LinearLayout.LayoutParams sbl = new LinearLayout.LayoutParams(-1, -2);
         sbl.topMargin = px(4);
         col.addView(statusBottom, sbl);
@@ -685,17 +702,26 @@ public class HomeActivity extends Activity {
             t.label = showHidden ? "إخفاء المخفية" : "المخفية (" + hidden.size() + ")";
             mine.add(t);
         }
+        rowScale = Theme.calm ? 1.22f : 1f;
         for (App a : mine) listApps.addView(tile(a));
         List<App> tools = group(true);
+        rowScale = Theme.calm ? 0.62f : 1f;                    // calm: the TV tools and the maker's apps share one small row
         for (App a : tools) listTools.addView(tile(a));
-        toolsLabel.setVisibility(tools.isEmpty() || Theme.calm ? View.GONE : View.VISIBLE);
-        rowTools.setVisibility(tools.isEmpty() ? View.GONE : View.VISIBLE);
-        if (listVendor != null) {
-            List<App> mk = vendorGroup();
-            for (App a : mk) listVendor.addView(tile(a));
-            vendorLabel.setVisibility(mk.isEmpty() || Theme.calm ? View.GONE : View.VISIBLE);
-            rowVendor.setVisibility(mk.isEmpty() ? View.GONE : View.VISIBLE);
+        List<App> mk = listVendor != null ? vendorGroup() : new ArrayList<App>();
+        if (Theme.calm) {
+            for (App a : mk) listTools.addView(tile(a));
+            rowTools.setVisibility(tools.isEmpty() && mk.isEmpty() ? View.GONE : View.VISIBLE);
+            if (listVendor != null) { vendorLabel.setVisibility(View.GONE); rowVendor.setVisibility(View.GONE); }
+        } else {
+            rowTools.setVisibility(tools.isEmpty() ? View.GONE : View.VISIBLE);
+            if (listVendor != null) {
+                for (App a : mk) listVendor.addView(tile(a));
+                vendorLabel.setVisibility(mk.isEmpty() ? View.GONE : View.VISIBLE);
+                rowVendor.setVisibility(mk.isEmpty() ? View.GONE : View.VISIBLE);
+            }
         }
+        toolsLabel.setVisibility(tools.isEmpty() || Theme.calm ? View.GONE : View.VISIBLE);
+        rowScale = 1f;
 
         View target = want == null ? null : tiles.get(want);
         if (target == null && listApps.getChildCount() > 0) target = ((ViewGroup) listApps.getChildAt(0)).getChildAt(0);
@@ -915,7 +941,7 @@ public class HomeActivity extends Activity {
         watermark.animate().cancel();
         final float travel = heroDir * px(26);
         Drawable art = a == null ? null : (a.banner != null ? a.banner : a.icon);
-        if (perf.contains("nowm") || Theme.clean) art = null;
+        if (perf.contains("nowm") || Theme.clean || Theme.calm) art = null;       // calm: the hero text and the match card carry the space, no watermark picture
         if (perf.contains("noamb") && a != null) { /* keep the colour still */ } else if (a != null) ambient.follow(a.pkg, art);
         if (art != null && art.getConstantState() != null) {
             positionWatermark();
