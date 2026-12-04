@@ -66,13 +66,13 @@ final class QuickSettings {
                     .value(Theme.NAMES[Theme.index]).tile());
             items.add(Sheet.Item.of("الذاكرة", R.drawable.ic_refresh, new Runnable() { public void run() { cleanMemory(c); } }).value(ram).tile());
             // the rest, as quiet rows
-            items.add(Sheet.Item.of("المفتوحة", R.drawable.ic_refresh, new Runnable() { public void run() { Sheet.chained = true; recents(c, anchor, onClose); } })
+            items.add(Sheet.Item.of("المفتوحة", R.drawable.ic_apps, new Runnable() { public void run() { Sheet.chained = true; recents(c, anchor, onClose); } })
                     .value("التطبيقات").tile());
             items.add(Sheet.Item.of("المكيف", R.drawable.ic_snow, new Runnable() { public void run() { Sheet.chained = true; ac(c, anchor, onClose); } })
                     .value(!Ac.hasToken(c) ? "غير مربوط" : Ac.list(c).size() + " أوامر").tile());
             items.add(Sheet.Item.of("الإضاءة", R.drawable.ic_bulb, new Runnable() { public void run() { Sheet.chained = true; lights(c, anchor, onClose); } })
                     .value(!Lights.configured(c) ? "غير مربوط" : Lights.targets(c).size() + " عناصر").tile());
-            items.add(Sheet.Item.of("أزرار الريموت", R.drawable.ic_apps, new Runnable() { public void run() { Sheet.chained = true; remoteKeys(c, anchor, onClose); } })
+            items.add(Sheet.Item.of("أزرار الريموت", R.drawable.ic_keyboard, new Runnable() { public void run() { Sheet.chained = true; remoteKeys(c, anchor, onClose); } })
                     .value(keyCount == 0 ? "غير مخصصة" : keyCount + " مخصّصة"));
             items.add(Sheet.Item.of("كل إعدادات التلفزيون", R.drawable.ic_gear, open(c, Settings.ACTION_SETTINGS)));
             items.add(Sheet.Item.of("أدوات وصيانة", R.drawable.ic_more, new Runnable() { public void run() { Sheet.chained = true; more(c, anchor, onClose); } }));
@@ -236,7 +236,7 @@ final class QuickSettings {
                     Boolean st = Lights.stateOf(d.id, g.dp);
                     items.add(Sheet.Item.of(g.name, R.drawable.ic_bulb, new Runnable() { public void run() {
                         Lights.set(c, d.id, g.dp, null, new Lights.Done() { public void onDone(String error) { Panel.refresh(); } });
-                    } }).value(st == null ? "…" : st ? "شغّالة" : "مطفأة").tile().stay());
+                    } }).value(st == null ? "…" : st ? "شغّالة" : "مطفأة").active(st != null && st).tile().stay());
                 }
             }
             items.add(Sheet.Item.header("الروتين"));

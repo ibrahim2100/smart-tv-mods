@@ -49,6 +49,7 @@ final class Sheet {
         int icon;
         Runnable action;
         boolean danger, header, tile, swatches, stay;
+        Boolean active;                    // non-null: a tile that is on (true) or off (false), lit warm when on (the lights)
         android.view.View customView;        // a finished view shown as it is (not focusable), e.g. the match card
         Boolean toggle;                    // non-null: the row shows a switch in this state
         IntPick pick;                      // swatches: called with the chosen index
@@ -104,6 +105,9 @@ final class Sheet {
         Item value(String s) { value = s; return this; }
 
         Item danger() { danger = true; return this; }
+
+        /** Marks a tile as on or off: the dock panel lights it warm while it is on. */
+        Item active(boolean on) { active = on; return this; }
     }
 
     // ---- shared look ------------------------------------------------------------------------

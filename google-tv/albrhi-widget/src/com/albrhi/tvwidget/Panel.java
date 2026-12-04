@@ -40,10 +40,15 @@ final class Panel {
     /** Redraws the open panel from its builder (e.g. after a name was typed in a dialog). */
     static void refresh() { if (current != null) current.run(); }
 
+    /** The dock panel registers its redraw here, so refresh() reaches it too. */
+    static void setCurrent(Runnable r) { current = r; }
+    static boolean isCurrent(Runnable r) { return current == r; }
+
     /** Produces the rows each time the panel draws itself (so switches and values always show the current state). */
     interface Builder { List<Sheet.Item> items(); }
 
     static void show(final Context c, String title, String subtitle, final Builder builder, View footer, final Runnable onClose) {
+        if (Theme.calm && DockPanel.wants(builder)) { DockPanel.show(c, title, subtitle, builder, footer, onClose); return; }
         final float dn = c.getResources().getDisplayMetrics().density;
         final DisplayMetrics dm = c.getResources().getDisplayMetrics();
         final Dialog d = new Dialog(c);
@@ -92,7 +97,7 @@ final class Panel {
         render[0] = new Runnable() {
             public void run() {
                 GradientDrawable pb = new GradientDrawable();
-                pb.setColor(blend(Theme.base, 0xFFFFFFFF, 0.06f) & 0x00FFFFFF | 0xF5000000);
+                pb.setColor(Theme.calm ? DockPanel.SHEET : blend(Theme.base, 0xFFFFFFFF, 0.06f) & 0x00FFFFFF | 0xF5000000);
                 pb.setCornerRadius(26 * dn);
                 pb.setStroke(Math.max(1, Math.round(dn)), 0x14FFFFFF);
                 panel.setBackground(pb);
@@ -151,7 +156,7 @@ final class Panel {
                             group = new LinearLayout(c);
                             group.setOrientation(LinearLayout.VERTICAL);
                             GradientDrawable gb = new GradientDrawable();
-                            gb.setColor(0x0FFFFFFF);
+                            gb.setColor(Theme.calm ? 0xFF131929 : 0x0FFFFFFF);
                             gb.setCornerRadius(20 * dn);
                             group.setBackground(gb);
                             LinearLayout.LayoutParams gp = new LinearLayout.LayoutParams(-1, -2);
@@ -315,6 +320,8 @@ final class Panel {
         return g;
     }
 
+    private static final int MUTE = 0xFF7F8AA3;
+
     private static View row(final Context c, final Sheet.Item it, final float dn, final Dialog d, final Runnable render) {
         final LinearLayout r = new LinearLayout(c);
         r.setGravity(Gravity.CENTER_VERTICAL);
@@ -340,8 +347,10 @@ final class Panel {
         title.setSingleLine(true);
         title.setEllipsize(TextUtils.TruncateAt.END);
         col.addView(title);
+        TextView subView0 = null, valView0 = null;
         if (it.subtitle != null) {
             TextView sub = Sheet.text(c, it.subtitle, 12.5f, MUTED, false);
+            subView0 = sub;
             sub.setSingleLine(true);
             sub.setEllipsize(TextUtils.TruncateAt.END);
             LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(-2, -2);
@@ -354,6 +363,7 @@ final class Panel {
             r.addView(new Switch(c, it.toggle, dn), new LinearLayout.LayoutParams(Math.round(46 * dn), Math.round(26 * dn)));
         } else if (it.value != null) {
             TextView val = Sheet.text(c, it.value, 14, MUTED, false);
+            valView0 = val;
             val.setSingleLine(true);
             val.setEllipsize(TextUtils.TruncateAt.END);
             val.setMaxWidth(Math.round(170 * dn));
@@ -362,8 +372,20 @@ final class Panel {
             r.addView(val, vp);
         }
 
+        final TextView subView = subView0, valView = valView0;
         r.setOnFocusChangeListener(new View.OnFocusChangeListener() {
             @Override public void onFocusChange(View v, boolean f) {
+                if (Theme.calm) {                              // the poster style: the focused row turns white with dark text, like the home screen's Open button
+                    GradientDrawable g = new GradientDrawable();
+                    g.setColor(f ? 0xFFFFFFFF : 0);
+                    g.setCornerRadius(16 * dn);
+                    r.setBackground(g);
+                    title.setTextColor(f ? 0xFF0A0D16 : it.danger ? 0xFFFFB4AB : WHITE);
+                    if (subView != null) subView.setTextColor(f ? 0xFF4A5368 : MUTE);
+                    if (valView != null) valView.setTextColor(f ? 0xFF4A5368 : MUTE);
+                    if (!own) Sheet.tint(ic, f ? 0xFF0A0D16 : idleTint);
+                    return;
+                }
                 r.setBackground(fill(dn, f, 16, 0));
                 if (!own) Sheet.tint(ic, f ? WHITE : idleTint);
             }
@@ -446,9 +468,9 @@ final class Panel {
 
         @Override protected void onDraw(Canvas cv) {
             float w = getWidth(), h = getHeight(), r = h / 2f;
-            p.setColor(on ? Theme.accent : 0x33FFFFFF);
+            p.setColor(on ? (Theme.calm ? DockPanel.GREEN : Theme.accent) : (Theme.calm ? 0x66808AA3 : 0x33FFFFFF));
             cv.drawRoundRect(0, 0, w, h, r, r, p);
-            p.setColor(on ? 0xFF0B1226 : 0xFFE8ECF5);
+            p.setColor(on ? (Theme.calm ? 0xFFFFFFFF : 0xFF0B1226) : 0xFFE8ECF5);
             cv.drawCircle(on ? w - r : r, r, r - h * 0.14f, p);
         }
     }
