@@ -60,6 +60,13 @@ final class StatusBar extends LinearLayout {
     private boolean measuring;
     private boolean pinging;
 
+    /** The lights chip follows the switches: re-read every 15 s while the home screen shows (see Lights.refreshSmart). */
+    private final Runnable lightsTick = new Runnable() {
+        public void run() {
+            Lights.refreshSmart(getContext(), new Lights.Done() { public void onDone(String error) { refreshInputs(); } });
+            h.postDelayed(this, 15000);
+        }
+    };
     private final Runnable tick = new Runnable() {
         public void run() {
             if (top) { refreshHealth(); refreshNet(); }
@@ -95,6 +102,8 @@ final class StatusBar extends LinearLayout {
         if (!top) {
             try { if (tim != null) tim.registerCallback(inputCb, h); } catch (Throwable ignored) { }
             refreshInputs();
+            h.removeCallbacks(lightsTick);
+            h.post(lightsTick);
         }
         h.removeCallbacks(tick);
         h.removeCallbacks(pingTick);
@@ -103,6 +112,7 @@ final class StatusBar extends LinearLayout {
     }
 
     void stop() {
+        h.removeCallbacks(lightsTick);
         h.removeCallbacks(tick);
         h.removeCallbacks(pingTick);
         h.removeCallbacks(speedTick);
@@ -297,7 +307,6 @@ final class StatusBar extends LinearLayout {
         }
         if (Lights.configured(getContext())) {
             hdmiBox.addView(lightsChip());
-            Lights.refreshThrottled(getContext(), new Lights.Done() { public void onDone(String error) { refreshInputs(); } });
         }
     }
 

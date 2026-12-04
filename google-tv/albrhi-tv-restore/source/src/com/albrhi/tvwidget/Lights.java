@@ -135,6 +135,32 @@ final class Lights {
     /** True or false when known, null when this button's state has not been read yet. */
     static Boolean stateOf(String devId, String dp) { synchronized (STATE) { return STATE.get(devId + ":" + dp); } }
 
+    private static final Map<String, Long> LAST_READ = new HashMap<String, Long>();
+
+    /**
+     * For the home screen's chip: re-reads each switch only when its last read is old enough: every 15 s for a switch
+     * reachable on the LAN (cheap), every 2 minutes for one that only the cloud reaches (the cloud has call limits).
+     * Runs {@code done} on the main thread only if something was read.
+     */
+    static void refreshSmart(final Context c, final Done done) {
+        final Context app = c.getApplicationContext();
+        if (!configured(app)) return;
+        new Thread(new Runnable() { public void run() {
+            boolean any = false;
+            for (Dev d : devices(app)) {
+                boolean local;
+                synchronized (STATE) { local = IPS.containsKey(d.id); }
+                long need = local ? 15000L : 120000L;
+                Long last;
+                synchronized (STATE) { last = LAST_READ.get(d.id); }
+                if (last != null && System.currentTimeMillis() - last < need) continue;
+                synchronized (STATE) { LAST_READ.put(d.id, System.currentTimeMillis()); }
+                try { readDev(app, d); any = true; } catch (Throwable ignored) { }
+            }
+            if (any) MAIN.post(new Runnable() { public void run() { if (done != null) done.onDone(""); } });
+        } }, "lights-smart").start();
+    }
+
     private static long lastRefresh = 0;
 
     /** Refreshes at most every 5 minutes (the cloud has call limits), then runs {@code done} on the main thread. */
