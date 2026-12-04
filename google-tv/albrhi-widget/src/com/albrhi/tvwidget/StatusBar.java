@@ -347,6 +347,7 @@ final class StatusBar extends LinearLayout {
             ap.setText("AirPlay");
             ap.setPadding(px(9), px(7), px(9), px(7));
             View af = focusable(ap, 22, new Runnable() { public void run() { openAirPlay(getContext()); } });
+            af.setOnLongClickListener(new View.OnLongClickListener() { @Override public boolean onLongClick(View v) { openAirPlaySettings(getContext()); return true; } });
             LinearLayout.LayoutParams al = new LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT);
             al.leftMargin = px(1);
             al.rightMargin = px(1);
@@ -390,6 +391,8 @@ final class StatusBar extends LinearLayout {
             if (airPlayInstalled(getContext())) {
                 items.add(Sheet.Item.of("AirPlay", R.drawable.ic_airplay, new Runnable() { public void run() { openAirPlay(getContext()); } })
                         .value("من آيفون أو ماك"));
+                items.add(Sheet.Item.of("إعدادات AirPlay", R.drawable.ic_gear, new Runnable() { public void run() { openAirPlaySettings(getContext()); } })
+                        .sub("اسم الجهاز والرمز السري"));
             }
             return items;
         } }, null, null);
@@ -549,6 +552,18 @@ final class StatusBar extends LinearLayout {
             c.startActivity(new Intent(Intent.ACTION_MAIN).setComponent(new ComponentName(AIRPLAY_PKG, AIRPLAY_ACTIVITY)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         } catch (Throwable t) {
             Notice.toast(c, "تعذّر فتح AirPlay على هذا التلفزيون");
+        }
+    }
+
+    /**
+     * The TV's own "AirPlay and HomeKit settings" (name, password / code, and the rest). Settings > Device preferences sends
+     * exactly this broadcast to the AirPlay service when you open that entry, so we send the same one.
+     */
+    static void openAirPlaySettings(Context c) {
+        try {
+            c.sendBroadcast(new Intent("Show.Settings.AirplayAPK").setPackage("com.tcl.airplay2").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        } catch (Throwable t) {
+            Notice.toast(c, "تعذّر فتح إعدادات AirPlay");
         }
     }
 
