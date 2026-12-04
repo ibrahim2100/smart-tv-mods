@@ -81,7 +81,12 @@ public class HomeActivity extends Activity {
 
     private final Handler ui = new Handler(Looper.getMainLooper());
     private TopPills header;
-    private StatusBar statusTop, statusBottom;
+    private StatusBar statusTop, statusBottom, statusInputs;
+    private android.widget.ScrollView pageScroll;           // the poster: page one is the hero and dock, page two sits below it
+    private int page1H;
+    private TileGrid listMore;
+    private HorizontalScrollView rowMore;
+    private TextView moreLabel;
     private FrameLayout rootView;
     private LinearLayout contentCol;
     private ContextMenu ctxMenu;
@@ -317,7 +322,7 @@ public class HomeActivity extends Activity {
         col.addView(rowApps, new LinearLayout.LayoutParams(-1, -2));
         if (Theme.calm) {
             TextView hint = text(12, 0xFF6F7A93, false);
-            hint.setText("اضغط ↓ لكل التطبيقات والمداخل");
+            hint.setText("اضغط ↓ للمزيد من التطبيقات والمداخل");
             hint.setGravity(Gravity.CENTER);
             LinearLayout.LayoutParams hl = new LinearLayout.LayoutParams(-1, -2);
             hl.topMargin = px(4);
@@ -325,17 +330,40 @@ public class HomeActivity extends Activity {
             col.addView(hint, hl);
         }
 
+        LinearLayout page2 = null;
+        if (Theme.calm) {                                      // poster page two: more apps, TV tools, the maker's apps and every input
+            page2 = new LinearLayout(this);
+            page2.setOrientation(LinearLayout.VERTICAL);
+            page2.setClipChildren(false);
+            page2.setClipToPadding(false);
+            page2.setPadding(Safe.h(this), Safe.v(this) + px(40), Safe.h(this), Safe.v(this));
+            moreLabel = text(13, 0xFF8E9AB8, true);
+            moreLabel.setText("كل التطبيقات");
+            LinearLayout.LayoutParams mlab = new LinearLayout.LayoutParams(-2, -2);
+            mlab.gravity = Gravity.RIGHT;
+            mlab.bottomMargin = px(4);
+            page2.addView(moreLabel, mlab);
+            listMore = new TileGrid(this);
+            listMore.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+            listMore.setClipChildren(false);
+            rowMore = hscroll(listMore);
+            rowMore.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+            page2.addView(rowMore, new LinearLayout.LayoutParams(-1, -2));
+        }
+        final LinearLayout more = page2 != null ? page2 : col;
         toolsLabel = text(13, 0xFF8E9AB8, true);
         toolsLabel.setText("أدوات التلفزيون");
         LinearLayout.LayoutParams tlab = new LinearLayout.LayoutParams(-2, -2);
         tlab.topMargin = px(2);
         tlab.bottomMargin = px(2);
-        col.addView(toolsLabel, tlab);
+        if (Theme.calm) { tlab.gravity = Gravity.RIGHT; tlab.topMargin = px(16); }
+        more.addView(toolsLabel, tlab);
         listTools = new LinearLayout(this);
         listTools.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
         listTools.setClipChildren(false);
         rowTools = hscroll(listTools);
-        col.addView(rowTools, new LinearLayout.LayoutParams(-1, -2));
+        if (Theme.calm) { rowTools.setLayoutDirection(View.LAYOUT_DIRECTION_RTL); listTools.setLayoutDirection(View.LAYOUT_DIRECTION_RTL); }
+        more.addView(rowTools, new LinearLayout.LayoutParams(-1, -2));
 
         if (vendorPrefix != null) {                          // the maker's apps get a section of their own
             vendorLabel = text(13, 0xFF8E9AB8, true);
@@ -343,15 +371,30 @@ public class HomeActivity extends Activity {
             LinearLayout.LayoutParams vlab = new LinearLayout.LayoutParams(-2, -2);
             vlab.topMargin = px(2);
             vlab.bottomMargin = px(2);
-            col.addView(vendorLabel, vlab);
+            if (Theme.calm) { vlab.gravity = Gravity.RIGHT; vlab.topMargin = px(16); }
+            more.addView(vendorLabel, vlab);
             listVendor = new LinearLayout(this);
             listVendor.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
             listVendor.setClipChildren(false);
             rowVendor = hscroll(listVendor);
-            col.addView(rowVendor, new LinearLayout.LayoutParams(-1, -2));
+            if (Theme.calm) { rowVendor.setLayoutDirection(View.LAYOUT_DIRECTION_RTL); listVendor.setLayoutDirection(View.LAYOUT_DIRECTION_RTL); }
+            more.addView(rowVendor, new LinearLayout.LayoutParams(-1, -2));
         }
 
         statusBottom = new StatusBar(this, false);
+        if (Theme.calm && page2 != null) {
+            TextView inLabel = text(13, 0xFF8E9AB8, true);
+            inLabel.setText("المداخل");
+            LinearLayout.LayoutParams ilab = new LinearLayout.LayoutParams(-2, -2);
+            ilab.gravity = Gravity.RIGHT;
+            ilab.topMargin = px(16);
+            ilab.bottomMargin = px(4);
+            page2.addView(inLabel, ilab);
+            statusInputs = new StatusBar(this, false);
+            statusInputs.setAllInputs(true);
+            statusInputs.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+            page2.addView(statusInputs, new LinearLayout.LayoutParams(-1, -2));
+        }
         LinearLayout.LayoutParams sbl = new LinearLayout.LayoutParams(-1, -2);
         sbl.topMargin = px(4);
         if (Theme.calm) {                                      // poster: PS5 and the lights sit in the top bar beside the network
@@ -368,7 +411,24 @@ public class HomeActivity extends Activity {
             col.addView(statusBottom, sbl);
         }
 
-        root.addView(col, new FrameLayout.LayoutParams(-1, -1));
+        if (Theme.calm && page2 != null) {
+            page1H = getResources().getDisplayMetrics().heightPixels;
+            LinearLayout pages = new LinearLayout(this);
+            pages.setOrientation(LinearLayout.VERTICAL);
+            pages.setClipChildren(false);
+            pages.addView(col, new LinearLayout.LayoutParams(-1, page1H));
+            page2.setMinimumHeight(page1H);
+            pages.addView(page2, new LinearLayout.LayoutParams(-1, -2));
+            pageScroll = new android.widget.ScrollView(this);
+            pageScroll.setVerticalScrollBarEnabled(false);
+            pageScroll.setOverScrollMode(View.OVER_SCROLL_NEVER);
+            pageScroll.setClipChildren(false);
+            pageScroll.setSmoothScrollingEnabled(true);
+            pageScroll.addView(pages, new FrameLayout.LayoutParams(-1, -2));
+            root.addView(pageScroll, new FrameLayout.LayoutParams(-1, -1));
+        } else {
+            root.addView(col, new FrameLayout.LayoutParams(-1, -1));
+        }
         rootView = root;
         contentCol = col;
         ctxMenu = new ContextMenu(this, root, col);
@@ -450,9 +510,25 @@ public class HomeActivity extends Activity {
 
     private void heroOpen() {
         if (current == null) return;
-        if (ALL.equals(current.pkg)) openAllApps();
+        if (ALL.equals(current.pkg)) scrollToMore();
         else if (HIDDEN.equals(current.pkg)) { showHidden = !showHidden; fill(); }
         else if (!moving) launch(current);
+    }
+
+    /** Poster: focus on page one shows the hero and dock; focus on page two scrolls the screen down to it. */
+    private void snapPage(View tile) {
+        if (pageScroll == null) return;
+        pageScroll.smoothScrollTo(0, listApps != null && isInside(tile, listApps) ? 0 : page1H);
+    }
+
+    /** Poster: the "all apps" tile moves down to page two and focuses its first tile. */
+    private void scrollToMore() {
+        if (pageScroll == null) return;
+        pageScroll.smoothScrollTo(0, page1H);
+        ViewGroup[] rows = {listMore, listTools, listVendor};
+        for (ViewGroup r : rows) {
+            if (r != null && r.getChildCount() > 0) { ((ViewGroup) r.getChildAt(0)).getChildAt(0).requestFocus(); return; }
+        }
     }
 
     private static boolean isInside(View v, View root) {
@@ -514,6 +590,7 @@ public class HomeActivity extends Activity {
         header.start();
         statusTop.start();
         statusBottom.start();
+        if (statusInputs != null) statusInputs.start();
         loadApps();
     }
 
@@ -526,6 +603,7 @@ public class HomeActivity extends Activity {
         header.stop();
         statusTop.stop();
         statusBottom.stop();
+        if (statusInputs != null) statusInputs.stop();
         super.onPause();
     }
 
@@ -760,9 +838,10 @@ public class HomeActivity extends Activity {
         tiles.clear();
         List<App> mine = group(false);
         appsCount.setText(String.valueOf(mine.size()));
-        if (Theme.calm) {                                      // poster style: five favourites and one tile that opens everything
+        List<App> rest = new ArrayList<App>();
+        if (Theme.calm) {                                      // poster: five favourites in the dock, the rest on page two
             List<App> dock = new ArrayList<App>();
-            for (App a : mine) { if (dock.size() >= 5) break; dock.add(a); }
+            for (App a : mine) { if (dock.size() >= 5) rest.add(a); else dock.add(a); }
             App all = new App();
             all.pkg = ALL;
             all.label = "كل التطبيقات";
@@ -779,10 +858,18 @@ public class HomeActivity extends Activity {
         List<App> tools = group(true);
         rowScale = 1f;
         List<App> mk = listVendor != null ? vendorGroup() : new ArrayList<App>();
-        if (Theme.calm) {                                      // poster: everything else lives behind "all apps"
-            rowTools.setVisibility(View.GONE);
-            toolsLabel.setVisibility(View.GONE);
-            if (listVendor != null) { vendorLabel.setVisibility(View.GONE); rowVendor.setVisibility(View.GONE); }
+        if (Theme.calm) {                                      // poster page two
+            listMore.removeAllViews();
+            rowScale = 0.84f;
+            for (App a : rest) listMore.addView(tile(a));
+            for (App a : tools) listTools.addView(tile(a));
+            if (listVendor != null) for (App a : mk) listVendor.addView(tile(a));
+            rowScale = 1f;
+            moreLabel.setVisibility(rest.isEmpty() ? View.GONE : View.VISIBLE);
+            rowMore.setVisibility(rest.isEmpty() ? View.GONE : View.VISIBLE);
+            toolsLabel.setVisibility(tools.isEmpty() ? View.GONE : View.VISIBLE);
+            rowTools.setVisibility(tools.isEmpty() ? View.GONE : View.VISIBLE);
+            if (listVendor != null) { vendorLabel.setVisibility(mk.isEmpty() ? View.GONE : View.VISIBLE); rowVendor.setVisibility(mk.isEmpty() ? View.GONE : View.VISIBLE); }
         } else {
             for (App a : tools) listTools.addView(tile(a));
             rowTools.setVisibility(tools.isEmpty() ? View.GONE : View.VISIBLE);
@@ -958,13 +1045,13 @@ public class HomeActivity extends Activity {
                 if (!perf.contains("nozoom")) t.animate().scaleX(f ? zoom : 1f).scaleY(f ? zoom : 1f).setDuration(140).start();
                 fgd.setAlpha(f ? 255 : 0);
                 if (Theme.clean) ((View) t.getParent()).setTranslationZ(f ? px(6) : 0);          // the framed tile draws above its neighbours
-                if (f) { showHero(a, special); reveal(t); }
+                if (f) { showHero(a, special); reveal(t); if (Theme.calm) snapPage(t); }
             }
         });
         t.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
                 if (moving) { endMove(true); return; }
-                if (ALL.equals(a.pkg)) openAllApps();
+                if (ALL.equals(a.pkg)) scrollToMore();
                 else if (HIDDEN.equals(a.pkg)) { showHidden = !showHidden; fill(); }
                 else launch(a);
             }
@@ -1084,7 +1171,7 @@ public class HomeActivity extends Activity {
         current = a;
         String name = special ? a.label : nameOf(a);
         String sub;
-        if (special && ALL.equals(a.pkg)) sub = "التطبيقات وأدوات التلفزيون وتطبيقات الشركة · اضغط OK";
+        if (special && ALL.equals(a.pkg)) sub = "المزيد من التطبيقات والأدوات والمداخل · اضغط ↓";
         else if (special) sub = showHidden ? "اضغط OK للرجوع" : "تطبيقات أخفيتها · اضغط OK لإظهارها";
         else if (custom.containsKey(a.pkg) && !custom.get(a.pkg).equals(a.label)) sub = "الاسم الأصلي: " + a.label;
         else sub = a.system ? "تطبيق نظام" : "تطبيق";
@@ -1197,10 +1284,6 @@ public class HomeActivity extends Activity {
     }
 
     @Override public boolean dispatchKeyEvent(KeyEvent e) {
-        if (Theme.calm && !moving && e.getKeyCode() == KeyEvent.KEYCODE_DPAD_DOWN && e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) {
-            View f = getCurrentFocus();
-            if (f != null && listApps != null && isInside(f, listApps)) { openAllApps(); return true; }      // the hint under the dock: ↓ opens everything
-        }
         if (e.getAction() == KeyEvent.ACTION_DOWN) { lastKeyAt = android.os.SystemClock.uptimeMillis(); lastKeyCode = e.getKeyCode(); }
         if (!moving) return super.dispatchKeyEvent(e);
         int k = e.getKeyCode();

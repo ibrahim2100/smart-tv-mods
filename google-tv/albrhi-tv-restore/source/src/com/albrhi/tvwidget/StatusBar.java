@@ -278,6 +278,10 @@ final class StatusBar extends LinearLayout {
 
     private SharedPreferences names() { return getContext().getSharedPreferences("hdmi", Context.MODE_PRIVATE); }
 
+    private boolean allInputs;          // the poster's lower page lists every input; its top bar only the connected ones
+
+    void setAllInputs(boolean all) { allInputs = all; }
+
     private void refreshInputs() {
         hdmiBox.removeAllViews();
         if (tim == null) return;
@@ -304,10 +308,10 @@ final class StatusBar extends LinearLayout {
             try { state = tim.getInputState(i.getId()); } catch (Throwable ignored) { }
             String cec = cecByPort.get(i.getId());
             if (cec != null) state = TvInputManager.INPUT_STATE_CONNECTED;
-            if (Theme.calm && state != TvInputManager.INPUT_STATE_CONNECTED) continue;      // poster: only the devices that are on
+            if (Theme.calm && !allInputs && state != TvInputManager.INPUT_STATE_CONNECTED) continue;      // poster: only the devices that are on
             hdmiBox.addView(chip(i, n, state, cec));
         }
-        if (Lights.configured(getContext())) {
+        if (!allInputs && Lights.configured(getContext())) {
             hdmiBox.addView(lightsChip());
         }
     }
