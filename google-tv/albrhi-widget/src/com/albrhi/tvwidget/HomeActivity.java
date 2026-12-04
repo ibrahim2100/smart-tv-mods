@@ -1325,6 +1325,17 @@ public class HomeActivity extends Activity {
     }
 
     @Override public boolean dispatchKeyEvent(KeyEvent e) {
+        if (Theme.calm && !moving && e.getAction() == KeyEvent.ACTION_DOWN
+                && (e.getKeyCode() == KeyEvent.KEYCODE_DPAD_RIGHT || e.getKeyCode() == KeyEvent.KEYCODE_DPAD_LEFT)) {
+            View f = getCurrentFocus();
+            ViewGroup[] rows = {listApps, listMore, listTools, listVendor};
+            for (ViewGroup g : rows) {
+                if (g == null || f == null || !isInside(f, g)) continue;
+                View next = f.focusSearch(e.getKeyCode() == KeyEvent.KEYCODE_DPAD_RIGHT ? View.FOCUS_RIGHT : View.FOCUS_LEFT);
+                if (next == null || !isInside(next, g)) return true;       // never leave a row sideways (the focus used to jump to the settings button)
+                break;
+            }
+        }
         if (Theme.calm && e.getKeyCode() == KeyEvent.KEYCODE_BACK && onPage2 && !moving) {
             if (e.getAction() == KeyEvent.ACTION_UP) backToDock();
             return true;                                       // back from page two only returns to the dock
