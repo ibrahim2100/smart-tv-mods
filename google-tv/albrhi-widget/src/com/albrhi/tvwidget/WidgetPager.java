@@ -31,7 +31,7 @@ final class WidgetPager extends LinearLayout {
     private final List<View> pages = new ArrayList<View>();
     private final List<View> targets = new ArrayList<View>();        // the focusable of each page
     private int page;
-    private LinearLayout inputsCard, weatherCard;
+    private LinearLayout inputsCard, prayerCard;
     private final View matchPage;
 
     WidgetPager(Context c, View matchView, Host host) {
@@ -56,12 +56,14 @@ final class WidgetPager extends LinearLayout {
         stage.addView(inputsCard, new FrameLayout.LayoutParams(-1, -2, Gravity.CENTER));
         pages.add(inputsCard);
         targets.add(inputsCard);
-        weatherCard = card(c, true);
-        stage.addView(weatherCard, new FrameLayout.LayoutParams(-1, -2, Gravity.CENTER));
-        pages.add(weatherCard);
-        targets.add(weatherCard);
+        if (Theme.prayer) {
+            prayerCard = card(c, true);
+            stage.addView(prayerCard, new FrameLayout.LayoutParams(-1, -2, Gravity.CENTER));
+            pages.add(prayerCard);
+            targets.add(prayerCard);
+            prayerCard.setOnClickListener(new OnClickListener() { @Override public void onClick(View v) { QuickSettings.prayer(getContext(), null, null); } });
+        }
         inputsCard.setOnClickListener(new OnClickListener() { @Override public void onClick(View v) { openDevice(); } });
-        weatherCard.setOnClickListener(new OnClickListener() { @Override public void onClick(View v) { Weather.refresh(getContext()); } });
         show(0, false);
         refresh();
     }
@@ -107,7 +109,7 @@ final class WidgetPager extends LinearLayout {
     void refresh() {
         Context c = getContext();
         fillInputs(c);
-        fillWeather(c);
+        if (prayerCard != null) fillPrayer(c);
     }
 
     // ---- inputs ------------------------------------------------------------------------------
@@ -186,67 +188,64 @@ final class WidgetPager extends LinearLayout {
         if (host != null) host.openInputs();
     }
 
-    // ---- weather ------------------------------------------------------------------------------
+    // ---- prayer times -------------------------------------------------------------------------
 
-    private void fillWeather(Context c) {
-        weatherCard.removeAllViews();
-        String wt = Weather.text;
-        if (!Theme.weather || wt == null) {
-            weatherCard.addView(Sheet.text(c, Theme.weather ? "جاري تحميل الطقس…" : "الطقس متوقف", 15, MUTE, false));
-            return;
-        }
-        String[] p = wt.split("\\s+");
-        String icon = p.length > 0 ? p[0] : "", temp = p.length > 1 ? p[1] : "";
-        String city = wt.contains("·") ? wt.substring(wt.lastIndexOf('·') + 1).trim() : "";
-        StringBuilder desc = new StringBuilder();
-        for (int i = 2; i < p.length && !"·".equals(p[i]); i++) desc.append(i > 2 ? " " : "").append(p[i]);
+    /** The day's times in a row (five for Umm al-Qura, three for Jafari); the next one is lit, with how long is left. */
+    private void fillPrayer(Context c) {
+        prayerCard.removeAllViews();
+        long now = System.currentTimeMillis();
+        long[] t = Prayer.today(c, now);                       // Fajr, Sunrise, Dhuhr, Asr, Maghrib, Isha, Midnight
+        long[] nx = Prayer.next(c, now);
+        boolean jaf = PrayerTimes.isJafari(Theme.prayerMethod);
+        String[] names = jaf ? new String[]{"الفجر", "الظهر والعصر", "المغرب والعشاء"} : PrayerTimes.NAMES;
+        int[] at = jaf ? new int[]{0, 2, 4} : new int[]{0, 2, 3, 4, 5};
+        int[] prayerOf = jaf ? new int[]{0, 1, 3} : new int[]{0, 1, 2, 3, 4};
+        LinearLayout head = new LinearLayout(c);
+        head.setGravity(Gravity.CENTER_VERTICAL);
+        head.addView(Sheet.text(c, "مواقيت الصلاة", 13, MUTE, true));
+        TextView meth = Sheet.text(c, PrayerTimes.METHODS[Theme.prayerMethod], 12, 0xFF59627A, false);
+        LayoutParams mp = new LayoutParams(-2, -2);
+        mp.setMarginStart(Math.round(10 * dn));
+        head.addView(meth, mp);
+        prayerCard.addView(head);
 
-        LinearLayout top = new LinearLayout(c);
-        top.setGravity(Gravity.CENTER_VERTICAL);
-        top.addView(Sheet.text(c, icon, 30, 0xFFFFFFFF, false));
-        TextView tt = Sheet.text(c, temp, 34, 0xFFFFFFFF, true);
-        LayoutParams tp = new LayoutParams(-2, -2);
-        tp.setMarginStart(Math.round(10 * dn));
-        top.addView(tt, tp);
-        TextView cd = Sheet.text(c, desc + (city.length() > 0 ? " · " + city : ""), 14, 0xFFB4BED6, false);
-        cd.setSingleLine(true);
-        LayoutParams cp = new LayoutParams(-2, -2);
-        cp.setMarginStart(Math.round(14 * dn));
-        top.addView(cd, cp);
-        weatherCard.addView(top);
-
-        LinearLayout hrs = new LinearLayout(c);
-        LayoutParams hp = new LayoutParams(-1, -2);
-        hp.topMargin = Math.round(10 * dn);
-        weatherCard.addView(hrs, hp);
-        List<String[]> hs = Weather.hours;
-        for (int i = 0; i < hs.size() && i < 5; i++) {
-            String[] h = hs.get(i);
+        LinearLayout row = new LinearLayout(c);
+        LayoutParams rp = new LayoutParams(-1, -2);
+        rp.topMargin = Math.round(8 * dn);
+        prayerCard.addView(row, rp);
+        for (int i = 0; i < names.length; i++) {
+            boolean lit = prayerOf[i] == (int) nx[0];
+            long time = lit ? nx[1] : t[at[i]];
+            boolean past = !lit && time < now;
             LinearLayout cell = new LinearLayout(c);
             cell.setOrientation(VERTICAL);
-            cell.setGravity(Gravity.CENTER_HORIZONTAL);
-            TextView hl = Sheet.text(c, i == 0 ? "الآن" : fmtHour(h[0]), 12, MUTE, false);
-            hl.setGravity(Gravity.CENTER);
-            hl.setTextAlignment(TEXT_ALIGNMENT_CENTER);
-            cell.addView(hl);
-            TextView hi = Sheet.text(c, h[2], 18, 0xFFFFFFFF, false);
-            hi.setGravity(Gravity.CENTER);
-            hi.setTextAlignment(TEXT_ALIGNMENT_CENTER);
-            cell.addView(hi);
-            TextView ht = Sheet.text(c, h[1] + "°", 14, LABEL, true);
-            ht.setGravity(Gravity.CENTER);
-            ht.setTextAlignment(TEXT_ALIGNMENT_CENTER);
-            cell.addView(ht);
-            hrs.addView(cell, new LayoutParams(0, -2, 1f));
+            cell.setGravity(Gravity.CENTER);
+            GradientDrawable g = new GradientDrawable();
+            g.setColor(lit ? 0xFFEEF1F8 : 0xFF0F1420);
+            g.setCornerRadius(14 * dn);
+            cell.setBackground(g);
+            cell.setAlpha(past ? 0.5f : 1f);
+            cell.setPadding(Math.round(4 * dn), Math.round(8 * dn), Math.round(4 * dn), Math.round(8 * dn));
+            TextView nm = Sheet.text(c, names[i], 12, lit ? 0xFF3A4358 : MUTE, true);
+            nm.setGravity(Gravity.CENTER);
+            nm.setTextAlignment(TEXT_ALIGNMENT_CENTER);
+            nm.setSingleLine(true);
+            cell.addView(nm);
+            TextView tm = Sheet.text(c, fmt(Theme.clock24 ? "HH:mm" : "h:mm", GREG, time), 19, lit ? 0xFF07090F : 0xFFFFFFFF, true);
+            tm.setGravity(Gravity.CENTER);
+            tm.setTextAlignment(TEXT_ALIGNMENT_CENTER);
+            LayoutParams tp = new LayoutParams(-2, -2);
+            tp.topMargin = Math.round(2 * dn);
+            cell.addView(tm, tp);
+            TextView sub = Sheet.text(c, lit ? Prayer.left(time - now) : Theme.clock24 ? " " : fmt("a", GREG, time), 11, lit ? 0xFF3A4358 : 0xFF59627A, false);
+            sub.setGravity(Gravity.CENTER);
+            sub.setTextAlignment(TEXT_ALIGNMENT_CENTER);
+            sub.setSingleLine(true);
+            cell.addView(sub);
+            LayoutParams cp = new LayoutParams(0, -2, 1f);
+            if (i < names.length - 1) cp.setMarginEnd(Math.round(5 * dn));
+            row.addView(cell, cp);
         }
-    }
-
-    private static String fmtHour(String hh) {
-        try {
-            int h = Integer.parseInt(hh);
-            if (Theme.clock24) return hh;
-            return (h % 12 == 0 ? 12 : h % 12) + (h < 12 ? "ص" : "م");
-        } catch (Throwable t) { return hh; }
     }
 
     private LinearLayout card(Context c, boolean focusable) {

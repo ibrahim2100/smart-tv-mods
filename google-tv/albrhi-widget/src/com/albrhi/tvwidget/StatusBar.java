@@ -331,14 +331,6 @@ final class StatusBar extends LinearLayout {
             LinearLayout.LayoutParams hl = new LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT);
             hl.rightMargin = px(2);
             hdmiBox.addView(home, hl);
-            TextView today = tv(13, WHITE, true);
-            today.setText("اليوم");
-            today.setPadding(px(12), px(7), px(12), px(7));
-            View tf = focusable(today, 22, new Runnable() { public void run() { TodayScreen.show(getContext()); } });
-            LinearLayout.LayoutParams tl0 = new LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT);
-            tl0.leftMargin = px(1);
-            tl0.rightMargin = px(1);
-            hdmiBox.addView(tf, tl0);
         }
         for (TvInputInfo i : ports) {
             n++;

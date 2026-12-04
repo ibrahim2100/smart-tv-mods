@@ -159,7 +159,7 @@ public class HomeActivity extends Activity {
         if (header != null && (Safe.level(this) != appliedSafe || !look().equals(appliedLook))) recreate();
     }
 
-    private static String look() { return Theme.index + "|" + Theme.rows + "|" + Theme.clean + "|" + Theme.calm + "|" + Theme.sports + Theme.hijri + Theme.weather + Theme.clock24 + Theme.follow + "|" + Theme.name; }
+    private static String look() { return Theme.index + "|" + Theme.rows + "|" + Theme.clean + "|" + Theme.calm + "|" + Theme.prayer + "|" + Theme.sports + Theme.hijri + Theme.weather + Theme.clock24 + Theme.follow + "|" + Theme.name; }
     private float dn;
 
     /** Tile width in dp: smaller with larger screen margins, and smaller again with two rows so both fit. */
