@@ -77,7 +77,15 @@ final class QuickSettings {
             items.add(Sheet.Item.of("كل إعدادات التلفزيون", R.drawable.ic_gear, open(c, Settings.ACTION_SETTINGS)));
             items.add(Sheet.Item.of("أدوات وصيانة", R.drawable.ic_more, new Runnable() { public void run() { Sheet.chained = true; more(c, anchor, onClose); } }));
             return items;
-        } }, meters, done);
+        } }, Theme.calm ? summary(c, hi) : meters, done);
+    }
+
+    /** The poster style's footer: one quiet line instead of two bars. */
+    private static View summary(Context c, Health.Info hi) {
+        android.widget.TextView t = Sheet.text(c, "الرام " + hi.ramFreePct + "% متاحة  ·  التخزين \u2066"
+                + String.format(java.util.Locale.US, "%.0f", hi.storageFreeMb / 1024.0) + " GB\u2069 حرة", 12.5f, 0xFF7F8AA3, false);
+        t.setSingleLine(true);
+        return t;
     }
 
     private static Sheet.Item back(final Context c, final View anchor, final Runnable onClose) {

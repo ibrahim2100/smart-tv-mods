@@ -48,7 +48,6 @@ final class Panel {
     interface Builder { List<Sheet.Item> items(); }
 
     static void show(final Context c, String title, String subtitle, final Builder builder, View footer, final Runnable onClose) {
-        if (Theme.calm && DockPanel.wants(builder)) { DockPanel.show(c, title, subtitle, builder, footer, onClose); return; }
         final float dn = c.getResources().getDisplayMetrics().density;
         final DisplayMetrics dm = c.getResources().getDisplayMetrics();
         final Dialog d = new Dialog(c);
@@ -56,11 +55,14 @@ final class Panel {
 
         final LinearLayout panel = new LinearLayout(c);
         panel.setOrientation(LinearLayout.VERTICAL);
-        panel.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
+        final boolean calm = Theme.calm;                 // the poster style: a full-height panel on the left edge, one clean list
+        panel.setLayoutDirection(calm ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
         panel.setElevation(28 * dn);
-        panel.setPadding(Math.round(22 * dn), Math.round(20 * dn), Math.round(22 * dn), Math.round(16 * dn));
+        final int sideH = Math.max(0, Safe.h(c) - Math.round(60 * dn));
+        if (calm) panel.setPadding(Math.round(30 * dn) + sideH, Safe.v(c) + Math.round(14 * dn), Math.round(26 * dn), Safe.v(c) + Math.round(8 * dn));
+        else panel.setPadding(Math.round(22 * dn), Math.round(20 * dn), Math.round(22 * dn), Math.round(16 * dn));
 
-        TextView t = Sheet.text(c, title, 22, WHITE, false);
+        TextView t = Sheet.text(c, title, calm ? 28 : 22, calm ? 0xFFFFFFFF : WHITE, calm);
         t.setTypeface(Fonts.medium);
         t.setSingleLine(true);
         panel.addView(t, new LinearLayout.LayoutParams(-2, -2));
@@ -75,14 +77,15 @@ final class Panel {
 
         final LinearLayout list = new LinearLayout(c);
         list.setOrientation(LinearLayout.VERTICAL);
-        int w = Math.round(430 * dn);
+        int w = Math.round((calm ? 400 : 430) * dn);
         int topMargin = Safe.v(c) + Math.round(6 * dn);
         int reserve = Math.round((36 + 34 + (subtitle != null ? 22 : 0) + (footer != null ? 58 : 0) + 10) * dn);
-        final int maxList = dm.heightPixels - topMargin * 2 - reserve;
+        final int maxList = calm ? dm.heightPixels - Safe.v(c) * 2 - Math.round((14 + 8 + 36 + (subtitle != null ? 22 : 0) + (footer != null ? 38 : 0) + 4) * dn)
+                : dm.heightPixels - topMargin * 2 - reserve;
         ScrollView sv = new ScrollView(c);
         sv.setVerticalScrollBarEnabled(false);
         sv.setClipToPadding(false);
-        sv.setPadding(0, 0, 0, Math.round(2 * dn));
+        sv.setPadding(0, calm ? Math.round(10 * dn) : 0, 0, Math.round(2 * dn));
         sv.addView(list);
         panel.addView(new Sheet.Capped(c, sv, maxList), new LinearLayout.LayoutParams(-1, -2));
         if (footer != null) {
@@ -94,22 +97,28 @@ final class Panel {
         // (re)draws every row from the builder and puts the focus back on the same row
         final Runnable[] render = new Runnable[1];
         final int[] focusAt = {0};
+        final boolean[] firstDraw = {true};
         render[0] = new Runnable() {
             public void run() {
                 GradientDrawable pb = new GradientDrawable();
-                pb.setColor(Theme.calm ? DockPanel.SHEET : blend(Theme.base, 0xFFFFFFFF, 0.06f) & 0x00FFFFFF | 0xF5000000);
-                pb.setCornerRadius(26 * dn);
-                pb.setStroke(Math.max(1, Math.round(dn)), 0x14FFFFFF);
+                pb.setColor(Theme.calm ? 0xFF0E121E : blend(Theme.base, 0xFFFFFFFF, 0.06f) & 0x00FFFFFF | 0xF5000000);
+                if (calm) pb.setCornerRadii(new float[]{0, 0, 22 * dn, 22 * dn, 22 * dn, 22 * dn, 0, 0});
+                else pb.setCornerRadius(26 * dn);
+                pb.setStroke(Math.max(1, Math.round(dn)), calm ? 0x1AFFFFFF : 0x14FFFFFF);
                 panel.setBackground(pb);
                 list.removeAllViews();
                 LinearLayout gridRow = null, group = null;
                 int inRow = 0, n = 0;
                 View focusView = null, firstView = null;
                 final List<Sheet.Item> all = builder.items();
+                if (calm && firstDraw[0]) {                    // start on the first real row, not on "Back"
+                    firstDraw[0] = false;
+                    if (all.size() > 1 && all.get(0).icon == R.drawable.ic_back && all.get(0).action != null) focusAt[0] = 1;
+                }
                 final int cols = tileCols(all);
                 final int tileH = tileHeight(all, maxList / dn);
                 for (final Sheet.Item it : all) {
-                    if (it.tile) {
+                    if (it.tile && !calm) {
                         group = null;
                         if (gridRow == null || inRow == cols) {
                             gridRow = new LinearLayout(c);
@@ -150,6 +159,10 @@ final class Panel {
                         group = null;
                         LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(-1, -2);
                         rp.topMargin = Math.round(5 * dn);
+                        list.addView(v, rp);
+                    } else if (calm) {                         // the poster style: plain rows on the panel itself, no card and no hairlines
+                        LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(-1, -2);
+                        rp.setMargins(0, Math.round(2 * dn), 0, Math.round(2 * dn));
                         list.addView(v, rp);
                     } else {                                   // plain rows share one rounded card, split by hairlines
                         if (group == null) {
@@ -195,14 +208,15 @@ final class Panel {
         current = render[0];
 
         FrameLayout root = new FrameLayout(c);
-        FrameLayout.LayoutParams pl = new FrameLayout.LayoutParams(w, -2, Gravity.RIGHT | Gravity.TOP);
-        pl.setMargins(0, topMargin, Safe.h(c) - Math.round(18 * dn), topMargin);
+        FrameLayout.LayoutParams pl = calm ? new FrameLayout.LayoutParams(w + sideH, -1, Gravity.LEFT | Gravity.TOP)
+                : new FrameLayout.LayoutParams(w, -2, Gravity.RIGHT | Gravity.TOP);
+        if (!calm) pl.setMargins(0, topMargin, Safe.h(c) - Math.round(18 * dn), topMargin);
         root.addView(panel, pl);
         d.setContentView(root);
         Window win = d.getWindow();
         if (win != null) {
             win.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-            win.setDimAmount(0.45f);
+            win.setDimAmount(calm ? 0.6f : 0.45f);
             win.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
             win.setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT);
         }
@@ -215,7 +229,7 @@ final class Panel {
         });
         d.show();
         panel.setAlpha(0f);
-        panel.setTranslationX(36 * dn);
+        panel.setTranslationX((calm ? -36 : 36) * dn);
         panel.animate().alpha(1f).translationX(0f).setDuration(220).setInterpolator(new DecelerateInterpolator(1.6f)).start();
     }
 
@@ -327,14 +341,15 @@ final class Panel {
         r.setGravity(Gravity.CENTER_VERTICAL);
         r.setFocusable(true);
         r.setClickable(true);
-        r.setMinimumHeight(Math.round(42 * dn));
+        r.setMinimumHeight(Math.round((Theme.calm ? 46 : 42) * dn));
         r.setPadding(Math.round(14 * dn), Math.round(4 * dn), Math.round(16 * dn), Math.round(4 * dn));
         r.setBackground(fill(dn, false, 16, 0));          // the card around the rows gives the fill
 
         final ImageView ic = new ImageView(c);
         final boolean own = it.iconDrawable != null;
         if (own) ic.setImageDrawable(it.iconDrawable); else ic.setImageResource(it.icon);
-        final int idleTint = it.danger ? 0xFFFF8A80 : 0xFFB9C4DD;
+        final boolean lit = Theme.calm && it.active != null && it.active;
+        final int idleTint = it.danger ? 0xFFFF8A80 : lit ? 0xFFFFC857 : 0xFFB9C4DD;
         if (!own) Sheet.tint(ic, idleTint);
         LinearLayout.LayoutParams ip = new LinearLayout.LayoutParams(Math.round((own ? 32 : 24) * dn), Math.round((own ? 32 : 24) * dn));
         ip.setMarginEnd(Math.round(14 * dn));
@@ -348,8 +363,9 @@ final class Panel {
         title.setEllipsize(TextUtils.TruncateAt.END);
         col.addView(title);
         TextView subView0 = null, valView0 = null;
-        if (it.subtitle != null) {
-            TextView sub = Sheet.text(c, it.subtitle, 12.5f, MUTED, false);
+        final String subText = it.subtitle != null ? it.subtitle : (Theme.calm && it.active != null ? it.value : null);
+        if (subText != null) {
+            TextView sub = Sheet.text(c, subText, 12.5f, lit ? 0xFFE6C77A : MUTED, false);
             subView0 = sub;
             sub.setSingleLine(true);
             sub.setEllipsize(TextUtils.TruncateAt.END);
@@ -359,8 +375,9 @@ final class Panel {
         }
         r.addView(col, new LinearLayout.LayoutParams(0, -2, 1f));
 
-        if (it.toggle != null) {
-            r.addView(new Switch(c, it.toggle, dn), new LinearLayout.LayoutParams(Math.round(46 * dn), Math.round(26 * dn)));
+        final Boolean sw = it.toggle != null ? it.toggle : (Theme.calm ? it.active : null);
+        if (sw != null) {
+            r.addView(new Switch(c, sw, dn, lit ? 0xFFFFC857 : 0), new LinearLayout.LayoutParams(Math.round(46 * dn), Math.round(26 * dn)));
         } else if (it.value != null) {
             TextView val = Sheet.text(c, it.value, 14, MUTED, false);
             valView0 = val;
@@ -384,6 +401,7 @@ final class Panel {
                     if (subView != null) subView.setTextColor(f ? 0xFF4A5368 : MUTE);
                     if (valView != null) valView.setTextColor(f ? 0xFF4A5368 : MUTE);
                     if (!own) Sheet.tint(ic, f ? 0xFF0A0D16 : idleTint);
+                    if (subView != null) subView.setTextColor(f ? 0xFF4A5368 : lit ? 0xFFE6C77A : MUTE);
                     return;
                 }
                 r.setBackground(fill(dn, f, 16, 0));
@@ -464,11 +482,13 @@ final class Panel {
         private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final boolean on;
 
-        Switch(Context c, boolean on, float dn) { super(c); this.on = on; }
+        private final int onColor;
+
+        Switch(Context c, boolean on, float dn, int onColor) { super(c); this.on = on; this.onColor = onColor; }
 
         @Override protected void onDraw(Canvas cv) {
             float w = getWidth(), h = getHeight(), r = h / 2f;
-            p.setColor(on ? (Theme.calm ? DockPanel.GREEN : Theme.accent) : (Theme.calm ? 0x66808AA3 : 0x33FFFFFF));
+            p.setColor(on ? (onColor != 0 ? onColor : Theme.calm ? 0xFF34C759 : Theme.accent) : (Theme.calm ? 0x66808AA3 : 0x33FFFFFF));
             cv.drawRoundRect(0, 0, w, h, r, r, p);
             p.setColor(on ? (Theme.calm ? 0xFFFFFFFF : 0xFF0B1226) : 0xFFE8ECF5);
             cv.drawCircle(on ? w - r : r, r, r - h * 0.14f, p);
