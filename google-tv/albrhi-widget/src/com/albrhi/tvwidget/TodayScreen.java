@@ -68,7 +68,7 @@ final class TodayScreen {
         if (Theme.prayer) {
             long[] tm = Prayer.today(c, now);                              // Fajr, Sunrise, Dhuhr, Asr, Maghrib, Isha, Midnight
             long[] nx = Prayer.next(c, now);
-            final boolean jaf = Theme.prayerMethod == 1;
+            final boolean jaf = PrayerTimes.isJafari(Theme.prayerMethod);
             // the cards: five prayers with the sunrise (Umm al-Qura), or the three times of the Jafari prayer
             String[] names = jaf ? new String[]{"الفجر", "الظهر والعصر", "المغرب والعشاء"} : PrayerTimes.DAY_NAMES;
             int[] at = jaf ? new int[]{0, 2, 4} : new int[]{0, 1, 2, 3, 4, 5};
@@ -239,7 +239,7 @@ final class TodayScreen {
             });
             pill.setOnClickListener(new View.OnClickListener() {
                 @Override public void onClick(View v) {
-                    Theme.set(c, "prayerMethod", Theme.prayerMethod == 1 ? 0 : 1);
+                    Theme.set(c, "prayerMethod", (Theme.prayerMethod + 1) % PrayerTimes.METHODS.length);
                     Prayer.schedule(c);
                     d.dismiss();
                     show(c);

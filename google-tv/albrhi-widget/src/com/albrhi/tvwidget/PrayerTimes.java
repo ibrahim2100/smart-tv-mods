@@ -8,6 +8,8 @@ import java.util.TimeZone;
  * 0 = Umm al-Qura (Saudi Arabia): Fajr 18.5 degrees, Maghrib at sunset, Isha 90 minutes after Maghrib.
  * 1 = Jafari (Leva Research Institute, Qom): Fajr 16 degrees, Maghrib when the sun is 4 degrees below the horizon
  *     (the redness in the east has passed), Isha 14 degrees. See praytimes.org/docs/calculation.
+ * 2 = Jafari with the local Fajr (18 degrees, as the Gulf calendars use), the rest as in 1.
+ * {@link #offsets} then moves Fajr, Dhuhr+Asr and Maghrib+Isha by whole minutes.
  * Asr uses a shadow the length of the object. Midnight is the middle of sunset to Fajr. Plain Java (no Android classes)
  * so it can be checked on a computer.
  */
@@ -17,7 +19,11 @@ final class PrayerTimes {
     static final String[] NAMES = {"الفجر", "الظهر", "العصر", "المغرب", "العشاء"};
     /** The six times of the day card: the five prayers with the sunrise between Fajr and Dhuhr. */
     static final String[] DAY_NAMES = {"الفجر", "الشروق", "الظهر", "العصر", "المغرب", "العشاء"};
-    static final String[] METHODS = {"أم القرى", "الجعفري (ليفا، قم)"};
+    static final String[] METHODS = {"أم القرى", "الجعفري · ليفا (الفجر 16°)", "الجعفري · محلي (الفجر 18°)"};
+    /** Minutes added by hand to Fajr, Dhuhr+Asr and Maghrib+Isha, to match your own city's calendar. */
+    static volatile int[] offsets = {0, 0, 0};
+
+    static boolean isJafari(int method) { return method >= 1; }
 
     private static double sin(double d) { return Math.sin(Math.toRadians(d)); }
     private static double cos(double d) { return Math.cos(Math.toRadians(d)); }
@@ -49,8 +55,8 @@ final class PrayerTimes {
         double decl = Math.toDegrees(Math.asin(sin(e) * sin(L)));
 
         double noon = fix(12 + zone - lon / 15 - eqt, 24);
-        boolean jafari = method == 1;
-        double fajr = before(jafari ? 16 : 18.5, noon, decl, lat);
+        boolean jafari = isJafari(method);
+        double fajr = before(method == 1 ? 16 : method == 2 ? 18 : 18.5, noon, decl, lat);
         double rise = before(0.833, noon, decl, lat);
         double sunset = 2 * noon - rise;                       // the afternoon side mirrors the morning side
         double asrAngle = -Math.toDegrees(Math.atan(1.0 / (1 + tan(Math.abs(lat - decl)))));
@@ -58,8 +64,9 @@ final class PrayerTimes {
         double maghrib = jafari ? 2 * noon - before(4, noon, decl, lat) : sunset;
         double isha = jafari ? 2 * noon - before(14, noon, decl, lat) : maghrib + 1.5;
         double midnight = sunset + ((fajr + 24) - sunset) / 2;  // the legal midnight: halfway from sunset to the next Fajr
-        return new long[]{at(dayStart, fajr), at(dayStart, rise), at(dayStart, noon), at(dayStart, asr), at(dayStart, maghrib),
-                at(dayStart, isha), at(dayStart, midnight)};
+        int[] o = offsets;
+        return new long[]{at(dayStart, fajr) + o[0] * 60000L, at(dayStart, rise), at(dayStart, noon) + o[1] * 60000L, at(dayStart, asr) + o[1] * 60000L,
+                at(dayStart, maghrib) + o[2] * 60000L, at(dayStart, isha) + o[2] * 60000L, at(dayStart, midnight)};
     }
 
     /** The five prayers only: Fajr, Dhuhr, Asr, Maghrib, Isha. */
@@ -77,12 +84,12 @@ final class PrayerTimes {
 
     /** The name shown for prayer {@code idx} (0..4): Jafari prays in three times, so Dhuhr+Asr and Maghrib+Isha share a name. */
     static String nameOf(int idx, int method) {
-        if (method == 1) return idx == 0 ? "الفجر" : idx == 1 ? "الظهر والعصر" : "المغرب والعشاء";
+        if (isJafari(method)) return idx == 0 ? "الفجر" : idx == 1 ? "الظهر والعصر" : "المغرب والعشاء";
         return NAMES[idx];
     }
 
     /** The prayers that start a time of prayer: all five for Umm al-Qura, Fajr / Dhuhr / Maghrib for Jafari. */
-    static boolean starts(int idx, int method) { return method != 1 || idx == 0 || idx == 1 || idx == 3; }
+    static boolean starts(int idx, int method) { return !isJafari(method) || idx == 0 || idx == 1 || idx == 3; }
 
     /** The next time of prayer after {@code now}: {name index 0..4, time}. After the last one it is tomorrow's Fajr. */
     static long[] next(long now, double lat, double lon, TimeZone tz, int method) {

@@ -69,7 +69,7 @@ final class QuickSettings {
             items.add(Sheet.Item.of("المفتوحة", R.drawable.ic_apps, new Runnable() { public void run() { Sheet.chained = true; recents(c, anchor, onClose); } })
                     .value("التطبيقات").tile());
             items.add(Sheet.Item.of("الصلاة", R.drawable.ic_pin, new Runnable() { public void run() { Sheet.chained = true; prayer(c, anchor, onClose); } })
-                    .value(!Theme.prayer ? "متوقفة" : Theme.prayerMethod == 1 ? "الجعفري" : "أم القرى").tile());
+                    .value(!Theme.prayer ? "متوقفة" : Theme.prayerMethod == 0 ? "أم القرى" : "الجعفري").tile());
             items.add(Sheet.Item.of("النوم", R.drawable.ic_power, new Runnable() { public void run() { Sheet.chained = true; sleep(c, anchor, onClose); } })
                     .value(SleepTimer.remaining(c) == null ? "مؤقت" : SleepTimer.remaining(c)).tile());
             items.add(Sheet.Item.of("المكيف", R.drawable.ic_snow, new Runnable() { public void run() { Sheet.chained = true; ac(c, anchor, onClose); } })
@@ -288,8 +288,24 @@ final class QuickSettings {
             items.add(flag(c, "إظهار مواقيت الصلاة", "prayer", Theme.prayer, "الصلاة القادمة تحت التاريخ، وصفحة «اليوم»، وشاشة التوقف"));
             if (Theme.prayer) {
                 items.add(Sheet.Item.header("طريقة الحساب"));
-                items.add(method(c, 0, "أم القرى", "خمس صلوات: الفجر، الظهر، العصر، المغرب، العشاء"));
-                items.add(method(c, 1, "الجعفري (معهد ليفا، قم)", "ثلاثة أوقات: الفجر، الظهر والعصر، المغرب والعشاء"));
+                items.add(method(c, 0, PrayerTimes.METHODS[0], "خمس صلوات: الفجر، الظهر، العصر، المغرب، العشاء"));
+                items.add(method(c, 1, PrayerTimes.METHODS[1], "ثلاثة أوقات: الفجر، الظهر والعصر، المغرب والعشاء (معهد ليفا، قم)"));
+                items.add(method(c, 2, PrayerTimes.METHODS[2], "نفس الجعفري لكن بفجر محلي كما في تقاويم الخليج"));
+                items.add(Sheet.Item.header("ضبط بالدقائق لمطابقة تقويم بلدك"));
+                final long[] tt = Prayer.today(c, System.currentTimeMillis());
+                String[] names = {"الفجر", "الظهر والعصر", "المغرب والعشاء"};
+                int[] at = {0, 2, 4};
+                for (int i = 0; i < 3; i++) {
+                    final int k = i;
+                    int off = PrayerTimes.offsets[i];
+                    items.add(Sheet.Item.of(names[i], R.drawable.ic_pin, new Runnable() { public void run() {
+                        int v = PrayerTimes.offsets[k];
+                        v = v >= 5 ? -5 : v + 1;                              // 0, +1 … +5, then −5 … −1, then 0 again
+                        Theme.set(c, "prayerOff" + k, v);
+                        Prayer.schedule(c);
+                    } }).value(off == 0 ? "بدون" : (off > 0 ? "+" : "−") + Math.abs(off) + " د")
+                            .sub("الآن " + WidgetView.fmt(Theme.clock24 ? "HH:mm" : "h:mm a", WidgetView.GREG, tt[at[i]]) + " · اضغط OK للتغيير").stay());
+                }
                 items.add(Sheet.Item.header("التنبيه"));
                 items.add(flag(c, "بطاقة عند كل وقت صلاة", "prayerAlert", Theme.prayerAlert, "بطاقة صغيرة دون أي صوت"));
             }

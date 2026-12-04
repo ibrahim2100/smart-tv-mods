@@ -61,7 +61,8 @@ final class Theme {
         calm = p.getBoolean("calm", false);
         prayer = p.getBoolean("prayer", true);
         prayerAlert = p.getBoolean("prayerAlert", false);
-        prayerMethod = p.getInt("prayerMethod", 0) == 1 ? 1 : 0;
+        prayerMethod = Math.max(0, Math.min(2, p.getInt("prayerMethod", 0)));
+        PrayerTimes.offsets = new int[]{p.getInt("prayerOff0", 0), p.getInt("prayerOff1", 0), p.getInt("prayerOff2", 0)};
         smartDock = p.getBoolean("smartdock", false);
         if (calm) {                                                 // the poster style: its own hero, a flat near-black background, no app tint
             clean = false;
