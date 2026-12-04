@@ -266,20 +266,23 @@ public class HomeActivity extends Activity {
         bl.topMargin = px(8);
         hero.addView(btns, bl);
         heroBtns = btns;
-        if (Theme.calm) {                                      // calm cinema: the hero takes the free space, the next match sits beside it
+        if (Theme.calm) {                                      // poster: the next match on the left, the hero text on the right (Arabic reading order)
             LinearLayout heroRow = new LinearLayout(this);
             heroRow.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
-            heroRow.setGravity(Gravity.BOTTOM);
+            heroRow.setGravity(Gravity.CENTER_VERTICAL);
             heroRow.setClipChildren(false);
             heroRow.setClipToPadding(false);
-            heroRow.addView(hero, new LinearLayout.LayoutParams(0, -2, 1f));
             View mv = header.matchView();
             if (mv != null && mv.getParent() != null) {
                 ((ViewGroup) mv.getParent()).removeView(mv);
                 heroRow.addView(mv, new LinearLayout.LayoutParams(px(460), -2));
             }
+            hero.setGravity(Gravity.RIGHT);
+            heroRow.addView(hero, new LinearLayout.LayoutParams(0, -2, 1f));
+            btns.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+            heroGreet.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
             LinearLayout.LayoutParams hrl = new LinearLayout.LayoutParams(-1, 0, 1f);
-            hrl.bottomMargin = px(22);                          // air between the hero and the dock
+            hrl.bottomMargin = px(18);
             col.addView(heroRow, hrl);
         } else {
             col.addView(hero, new LinearLayout.LayoutParams(-1, -2));
@@ -307,7 +310,20 @@ public class HomeActivity extends Activity {
         listApps.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
         listApps.setClipChildren(false);
         rowApps = hscroll(listApps);
+        if (Theme.calm) {                                      // poster: the dock reads right to left, first app on the right
+            rowApps.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+            listApps.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        }
         col.addView(rowApps, new LinearLayout.LayoutParams(-1, -2));
+        if (Theme.calm) {
+            TextView hint = text(12, 0xFF6F7A93, false);
+            hint.setText("اضغط ↓ لكل التطبيقات والمداخل");
+            hint.setGravity(Gravity.CENTER);
+            LinearLayout.LayoutParams hl = new LinearLayout.LayoutParams(-1, -2);
+            hl.topMargin = px(4);
+            hl.bottomMargin = px(6);
+            col.addView(hint, hl);
+        }
 
         toolsLabel = text(13, 0xFF8E9AB8, true);
         toolsLabel.setText("أدوات التلفزيون");
@@ -336,10 +352,21 @@ public class HomeActivity extends Activity {
         }
 
         statusBottom = new StatusBar(this, false);
-        if (Theme.calm) statusBottom.setGravity(Gravity.CENTER_HORIZONTAL);
         LinearLayout.LayoutParams sbl = new LinearLayout.LayoutParams(-1, -2);
         sbl.topMargin = px(4);
-        col.addView(statusBottom, sbl);
+        if (Theme.calm) {                                      // poster: PS5 and the lights sit in the top bar beside the network
+            topRow.removeView(statusTop);
+            LinearLayout cluster = new LinearLayout(this);
+            cluster.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
+            cluster.setGravity(Gravity.CENTER_VERTICAL);
+            cluster.addView(statusBottom, new LinearLayout.LayoutParams(-2, -2));
+            LinearLayout.LayoutParams tpl = new LinearLayout.LayoutParams(-2, -2);
+            tpl.setMarginStart(px(12));
+            cluster.addView(statusTop, tpl);
+            topRow.addView(cluster, new LinearLayout.LayoutParams(-2, -2));
+        } else {
+            col.addView(statusBottom, sbl);
+        }
 
         root.addView(col, new FrameLayout.LayoutParams(-1, -1));
         rootView = root;
@@ -418,6 +445,7 @@ public class HomeActivity extends Activity {
     private void refreshGreeting() {
         heroGreet.setText(greeting(java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)));
         heroGreet.setVisibility(Theme.name.length() > 0 ? View.VISIBLE : View.GONE);     // a greeting only when you gave a name
+        if (Theme.calm) { heroGreet.setText("تابع من حيث توقفت"); heroGreet.setVisibility(View.VISIBLE); }
     }
 
     private void heroOpen() {
@@ -427,11 +455,19 @@ public class HomeActivity extends Activity {
         else if (!moving) launch(current);
     }
 
+    private static boolean isInside(View v, View root) {
+        for (android.view.ViewParent p = v.getParent(); p != null; p = p.getParent()) if (p == root) return true;
+        return false;
+    }
+
     /** Every app and tool in one list: your apps, the TV's tools, and the maker's apps. */
     private void openAllApps() {
         final HomeActivity me = this;
         Panel.show(this, "كل التطبيقات", "اضغط OK لفتح التطبيق", new Panel.Builder() { public List<Sheet.Item> items() {
             List<Sheet.Item> items = Sheet.list();
+            if (statusBottom != null) {
+                items.add(Sheet.Item.of("مداخل HDMI", R.drawable.ic_tv, new Runnable() { public void run() { statusBottom.showInputs(); } }).sub("PS5 وغيره"));
+            }
             items.add(Sheet.Item.header("التطبيقات"));
             for (final App a : group(false)) {
                 items.add(Sheet.Item.of(nameOf(a), R.drawable.ic_apps, new Runnable() { public void run() { launch(a); } }).icon(a.icon));
@@ -861,8 +897,16 @@ public class HomeActivity extends Activity {
             GradientDrawable sg = new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{0xFF2A2F3F, 0xFF1B1F2B});
             sg.setCornerRadius(px(Theme.calm ? 22 : 14));
             t.setBackground(sg);
+            if (ALL.equals(a.pkg)) {
+                ImageView gi = new ImageView(this);
+                gi.setImageResource(R.drawable.ic_apps);
+                gi.setColorFilter(0xFF9AA6C4);
+                int gp = px(Math.round(tw * 9 / 16f * 0.3f));
+                gi.setPadding(gp, gp, gp, gp);
+                t.addView(gi, new FrameLayout.LayoutParams(-1, -1));
+            }
             TextView g = new TextView(this);
-            g.setText(ALL.equals(a.pkg) ? "كل التطبيقات" : showHidden ? "رجوع" : hidden.size() + " مخفية");
+            g.setText(ALL.equals(a.pkg) ? "" : showHidden ? "رجوع" : hidden.size() + " مخفية");
             g.setTextColor(0xFFFFFFFF);
             g.setTypeface(Fonts.bold);
             g.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17);
@@ -1153,6 +1197,10 @@ public class HomeActivity extends Activity {
     }
 
     @Override public boolean dispatchKeyEvent(KeyEvent e) {
+        if (Theme.calm && !moving && e.getKeyCode() == KeyEvent.KEYCODE_DPAD_DOWN && e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) {
+            View f = getCurrentFocus();
+            if (f != null && listApps != null && isInside(f, listApps)) { openAllApps(); return true; }      // the hint under the dock: ↓ opens everything
+        }
         if (e.getAction() == KeyEvent.ACTION_DOWN) { lastKeyAt = android.os.SystemClock.uptimeMillis(); lastKeyCode = e.getKeyCode(); }
         if (!moving) return super.dispatchKeyEvent(e);
         int k = e.getKeyCode();

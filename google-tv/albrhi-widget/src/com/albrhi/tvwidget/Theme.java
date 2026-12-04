@@ -53,7 +53,12 @@ final class Theme {
         rows = p.getInt("rows", 1) >= 2 ? 2 : 1;
         clean = p.getBoolean("clean", false);
         calm = p.getBoolean("calm", false);
-        if (calm) clean = false;                                   // the calm style has its own hero, so the clean layout is off
+        if (calm) {                                                 // the poster style: its own hero, a flat near-black background, no app tint
+            clean = false;
+            base = 0xFF0A0D16;
+            glow = 0xFF0A0D16;
+            follow = false;
+        }
         autoClean = p.getBoolean("autoclean", false);
         name = p.getString("name", "");
         WidgetView.CARD = black ? 0xFF161616 : 0xFF121B38;

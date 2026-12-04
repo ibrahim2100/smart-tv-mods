@@ -223,7 +223,7 @@ final class StatusBar extends LinearLayout {
         hdmiBox.setGravity(Gravity.CENTER_VERTICAL);
         addView(hdmiBox, new LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT));
 
-        addView(new View(getContext()), new LinearLayout.LayoutParams(0, 1, 1f));
+        if (!Theme.calm) addView(new View(getContext()), new LinearLayout.LayoutParams(0, 1, 1f));      // the spring: not in the poster's top bar
     }
 
     /** Wraps a pill so the remote can focus it (white ring + slight zoom) and press OK. */
@@ -304,11 +304,46 @@ final class StatusBar extends LinearLayout {
             try { state = tim.getInputState(i.getId()); } catch (Throwable ignored) { }
             String cec = cecByPort.get(i.getId());
             if (cec != null) state = TvInputManager.INPUT_STATE_CONNECTED;
+            if (Theme.calm && state != TvInputManager.INPUT_STATE_CONNECTED) continue;      // poster: only the devices that are on
             hdmiBox.addView(chip(i, n, state, cec));
         }
         if (Lights.configured(getContext())) {
             hdmiBox.addView(lightsChip());
         }
+    }
+
+    /** Every HDMI input in a list (the poster style shows only the connected ones in its top bar). */
+    void showInputs() {
+        if (tim == null) return;
+        final List<TvInputInfo> ports = new ArrayList<TvInputInfo>();
+        final java.util.Map<String, String> cecByPort = new java.util.HashMap<String, String>();
+        try {
+            for (TvInputInfo i : tim.getTvInputList()) {
+                if (i.getType() != TvInputInfo.TYPE_HDMI) continue;
+                if (i.getParentId() == null) ports.add(i);
+                else { CharSequence l = i.loadLabel(getContext()); if (l != null && l.length() > 0) cecByPort.put(i.getParentId(), l.toString()); }
+            }
+        } catch (Throwable t) { return; }
+        Collections.sort(ports, new Comparator<TvInputInfo>() {
+            public int compare(TvInputInfo a, TvInputInfo b) { return a.getId().compareTo(b.getId()); }
+        });
+        Panel.show(getContext(), "المداخل", "اضغط OK للتحويل", new Panel.Builder() { public java.util.List<Sheet.Item> items() {
+            java.util.List<Sheet.Item> items = Sheet.list();
+            int n = 0;
+            for (final TvInputInfo i : ports) {
+                n++;
+                int state = TvInputManager.INPUT_STATE_DISCONNECTED;
+                try { state = tim.getInputState(i.getId()); } catch (Throwable ignored) { }
+                String cec = cecByPort.get(i.getId());
+                if (cec != null) state = TvInputManager.INPUT_STATE_CONNECTED;
+                final String lab = label(i, n, cec);
+                items.add(Sheet.Item.of(lab, R.drawable.ic_tv, new Runnable() { public void run() {
+                    Lights.onInputOpened(getContext(), lab);
+                    switchTo(i.getId());
+                } }).value(state == TvInputManager.INPUT_STATE_CONNECTED ? "متصل" : "غير متصل"));
+            }
+            return items;
+        } }, null, null);
     }
 
     /** A small chip next to the inputs: how many lights are on; OK opens the lights panel. */
