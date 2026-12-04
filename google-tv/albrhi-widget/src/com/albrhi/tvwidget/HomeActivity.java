@@ -82,8 +82,10 @@ public class HomeActivity extends Activity {
     private final Handler ui = new Handler(Looper.getMainLooper());
     private TopPills header;
     private StatusBar statusTop, statusBottom, statusInputs;
-    private android.widget.ScrollView pageScroll;           // the poster: page one is the hero and dock, page two sits below it
+    private LinearLayout pagesBox, page2View;                // the poster: page one is the hero and dock, page two sits below it
     private int page1H;
+    private boolean onPage2;
+    private android.animation.ValueAnimator pageAnim;
     private LinearLayout listMore;
     private HorizontalScrollView rowMore;
     private TextView moreLabel;
@@ -411,15 +413,13 @@ public class HomeActivity extends Activity {
             pages.setOrientation(LinearLayout.VERTICAL);
             pages.setClipChildren(false);
             pages.addView(col, new LinearLayout.LayoutParams(-1, page1H));
-            page2.setMinimumHeight(page1H);
-            pages.addView(page2, new LinearLayout.LayoutParams(-1, -2));
-            pageScroll = new android.widget.ScrollView(this);
-            pageScroll.setVerticalScrollBarEnabled(false);
-            pageScroll.setOverScrollMode(View.OVER_SCROLL_NEVER);
-            pageScroll.setClipChildren(false);
-            pageScroll.setSmoothScrollingEnabled(true);
-            pageScroll.addView(pages, new FrameLayout.LayoutParams(-1, -2));
-            root.addView(pageScroll, new FrameLayout.LayoutParams(-1, -1));
+            pages.addView(page2, new LinearLayout.LayoutParams(-1, page1H));      // exact sizes: the two pages are one screen tall each
+            FrameLayout host = new FrameLayout(this);
+            host.setClipChildren(false);
+            host.addView(pages, new FrameLayout.LayoutParams(-1, page1H * 2));
+            root.addView(host, new FrameLayout.LayoutParams(-1, -1));
+            pagesBox = pages;
+            page2View = page2;
         } else {
             root.addView(col, new FrameLayout.LayoutParams(-1, -1));
         }
@@ -509,18 +509,64 @@ public class HomeActivity extends Activity {
         else if (!moving) launch(current);
     }
 
-    /** Poster: focus on page one shows the hero and dock; focus on page two scrolls the screen down to it. */
+    /** Poster: focus on page one shows the hero and dock; focus on page two moves the screen down to it. */
     private void snapPage(View tile) {
-        if (pageScroll == null) return;
-        boolean onDock = listApps != null && isInside(tile, listApps);
-        if (onDock) pageScroll.smoothScrollTo(0, 0);
-        else if (pageScroll.getScrollY() < page1H / 2) pageScroll.smoothScrollTo(0, page1H);       // entering page two: align it to the top
+        goPage(!(listApps != null && isInside(tile, listApps)));
+    }
+
+    /**
+     * The move between the two pages: the whole screen glides up with a soft ease-out, page one dims and shrinks a
+     * little as it leaves, and the sections of page two rise into place one after another. Going back reverses it.
+     */
+    private void goPage(final boolean down) {
+        if (pagesBox == null || down == onPage2) return;
+        onPage2 = down;
+        if (pageAnim != null) pageAnim.cancel();
+        final float to = down ? -page1H : 0f;
+        pageAnim = android.animation.ValueAnimator.ofFloat(pagesBox.getTranslationY(), to);
+        pageAnim.setDuration(down ? 520 : 420);
+        pageAnim.setInterpolator(new android.view.animation.PathInterpolator(0.2f, 0.9f, 0.25f, 1f));
+        pageAnim.addUpdateListener(new android.animation.ValueAnimator.AnimatorUpdateListener() {
+            @Override public void onAnimationUpdate(android.animation.ValueAnimator va) {
+                float v = (Float) va.getAnimatedValue();
+                pagesBox.setTranslationY(v);
+                float p = Math.min(1f, Math.abs(v) / page1H);
+                contentCol.setAlpha(1f - 0.75f * p);
+                contentCol.setScaleX(1f - 0.04f * p);
+                contentCol.setScaleY(1f - 0.04f * p);
+            }
+        });
+        pageAnim.start();
+        if (page2View == null) return;
+        for (int i = 0; i < page2View.getChildCount(); i++) {
+            View c = page2View.getChildAt(i);
+            c.animate().cancel();
+            if (down) {
+                c.setAlpha(0f);
+                c.setTranslationY(px(56));
+                c.animate().alpha(1f).translationY(0f).setStartDelay(140 + i * 70L).setDuration(460)
+                        .setInterpolator(new android.view.animation.DecelerateInterpolator(1.8f)).start();
+            } else {
+                c.animate().setStartDelay(0);
+                c.setAlpha(1f);
+                c.setTranslationY(0f);
+            }
+        }
+    }
+
+    /** Poster: back from page two returns to the dock. */
+    private boolean backToDock() {
+        if (pagesBox == null || !onPage2 || listApps == null || listApps.getChildCount() == 0) return false;
+        View first = ((ViewGroup) listApps.getChildAt(0)).getChildAt(0);
+        goPage(false);
+        if (first != null) first.requestFocus();
+        return true;
     }
 
     /** Poster: the "all apps" tile moves down to page two and focuses its first tile. */
     private void scrollToMore() {
-        if (pageScroll == null) return;
-        pageScroll.smoothScrollTo(0, page1H);
+        if (pagesBox == null) return;
+        goPage(true);
         ViewGroup[] rows = {listMore, listTools, listVendor};
         for (ViewGroup r : rows) {
             if (r != null && r.getChildCount() > 0) { ((ViewGroup) r.getChildAt(0)).getChildAt(0).requestFocus(); return; }
@@ -1279,6 +1325,10 @@ public class HomeActivity extends Activity {
     }
 
     @Override public boolean dispatchKeyEvent(KeyEvent e) {
+        if (Theme.calm && e.getKeyCode() == KeyEvent.KEYCODE_BACK && onPage2 && !moving) {
+            if (e.getAction() == KeyEvent.ACTION_UP) backToDock();
+            return true;                                       // back from page two only returns to the dock
+        }
         if (e.getAction() == KeyEvent.ACTION_DOWN) { lastKeyAt = android.os.SystemClock.uptimeMillis(); lastKeyCode = e.getKeyCode(); }
         if (!moving) return super.dispatchKeyEvent(e);
         int k = e.getKeyCode();
