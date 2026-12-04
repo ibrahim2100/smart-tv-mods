@@ -1390,19 +1390,19 @@ public class HomeActivity extends Activity {
     }
 
     /**
-     * The four scenes, worked out from your own switches: "bright" switches everything on (the yellow bulb too), "calm"
+     * The four scenes, worked out from your own switches: "bright" switches everything on except the yellow bulb, "calm"
      * leaves only the small lights on, "sleep" switches everything off but the yellow bulb, "all off" really switches
      * everything off.
      */
     private List<Scene> scenes() {
-        Scene bright = scene("مضيء", "يشغّل كل اللمبات مع الصفراء", R.drawable.ic_sun);
+        Scene bright = scene("مضيء", "يشغّل كل اللمبات ما عدا الصفراء", R.drawable.ic_sun);
         Scene calm = scene("هادئ", "اللمبات الصغيرة فقط، وكل الباقي مطفأ", R.drawable.ic_moon);
         Scene sleep = scene("نوم", "يطفئ كل شيء ويبقي الصفراء فقط", R.drawable.ic_bed);
         Scene off = scene("إطفاء الكل", "يطفئ كل اللمبات حتى الصفراء", R.drawable.ic_power);
         for (Lights.Dev d : Lights.devices(this)) {
             for (Lights.Gang g : d.gangs) {
                 boolean small = g.name != null && g.name.contains("صغير");
-                act(bright, d, g, true);
+                if (!g.manual) act(bright, d, g, true);       // the yellow bulb is never switched on by this one
                 act(calm, d, g, small);
                 act(sleep, d, g, g.manual);              // the manual (yellow) bulb is the one that stays on
                 act(off, d, g, false);
