@@ -105,7 +105,7 @@ final class QuickSettings {
                 Theme.set(c, "rows", Theme.rows == 2 ? 1 : 2);
             } }).value(Theme.rows == 2 ? "صفّان" : "صف واحد").sub("رتّب التطبيقات على صف أو على صفين").stay());
             items.add(flag(c, "تخطيط مبسّط", "clean", Theme.clean, "بدون اسم التطبيق وأزرار فتح وخيارات وصورة الخلفية، وبلاطات أكبر بإطار أنيق"));
-            items.add(flag(c, "التصميم الهادئ السينمائي", "calm", Theme.calm, "ساعة كبيرة هادئة، بدون عناوين الأقسام، وبلاطات أنعم وإطار تركيز ألطف"));
+            items.add(flag(c, "التصميم الجديد «لوحة»", "calm", Theme.calm, "بطل كبير يتبع التطبيق، ورصيف من خمسة تطبيقات وزر «كل التطبيقات»، وبدون صفوف وعناوين"));
             items.add(Sheet.Item.header("الشريط العلوي"));
             items.add(flag(c, "الوقت بنظام 24 ساعة", "clock24", Theme.clock24, null));
             items.add(flag(c, "التاريخ الهجري", "hijri", Theme.hijri, null));

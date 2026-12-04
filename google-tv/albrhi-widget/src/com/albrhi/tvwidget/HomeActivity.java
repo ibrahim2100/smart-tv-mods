@@ -58,6 +58,8 @@ import static com.albrhi.tvwidget.WidgetView.*;
  */
 public class HomeActivity extends Activity {
     private static final String HIDDEN = "__hidden";
+    private static final String ALL = "__all";          // the poster style's last dock tile: opens every app and tool
+    private static boolean isSpecial(String pkg) { return HIDDEN.equals(pkg) || ALL.equals(pkg); }
     /** First-run order, until you move something yourself. */
     private static final List<String> PRESET = Arrays.asList(
             "io.gh.reisxd.tizentube.cobalt", "com.google.android.youtube.tv", "net.mbc.shahidTV",
@@ -114,7 +116,7 @@ public class HomeActivity extends Activity {
         if (header == null) return;
         boolean edges = Safe.level(this) != appliedSafe || Theme.rows != appliedRows || Theme.clean != appliedClean;
         appliedLook = look();
-        ambient.retheme(current != null && !HIDDEN.equals(current.pkg) ? current.pkg : null,
+        ambient.retheme(current != null && !isSpecial(current.pkg) ? current.pkg : null,
                 current == null ? null : (current.banner != null ? current.banner : current.icon));
         header.relook();
         refreshGreeting();
@@ -274,9 +276,11 @@ public class HomeActivity extends Activity {
             View mv = header.matchView();
             if (mv != null && mv.getParent() != null) {
                 ((ViewGroup) mv.getParent()).removeView(mv);
-                heroRow.addView(mv, new LinearLayout.LayoutParams(px(560), -2));
+                heroRow.addView(mv, new LinearLayout.LayoutParams(px(460), -2));
             }
-            col.addView(heroRow, new LinearLayout.LayoutParams(-1, 0, 1f));
+            LinearLayout.LayoutParams hrl = new LinearLayout.LayoutParams(-1, 0, 1f);
+            hrl.bottomMargin = px(22);                          // air between the hero and the dock
+            col.addView(heroRow, hrl);
         } else {
             col.addView(hero, new LinearLayout.LayoutParams(-1, -2));
             col.addView(new View(this), new LinearLayout.LayoutParams(-1, 0, 1f));      // spring: pushes the rows to the bottom
@@ -418,12 +422,36 @@ public class HomeActivity extends Activity {
 
     private void heroOpen() {
         if (current == null) return;
-        if (HIDDEN.equals(current.pkg)) { showHidden = !showHidden; fill(); }
+        if (ALL.equals(current.pkg)) openAllApps();
+        else if (HIDDEN.equals(current.pkg)) { showHidden = !showHidden; fill(); }
         else if (!moving) launch(current);
     }
 
+    /** Every app and tool in one list: your apps, the TV's tools, and the maker's apps. */
+    private void openAllApps() {
+        final HomeActivity me = this;
+        Panel.show(this, "كل التطبيقات", "اضغط OK لفتح التطبيق", new Panel.Builder() { public List<Sheet.Item> items() {
+            List<Sheet.Item> items = Sheet.list();
+            items.add(Sheet.Item.header("التطبيقات"));
+            for (final App a : group(false)) {
+                items.add(Sheet.Item.of(nameOf(a), R.drawable.ic_apps, new Runnable() { public void run() { launch(a); } }).icon(a.icon));
+            }
+            List<App> tools = group(true);
+            if (!tools.isEmpty()) items.add(Sheet.Item.header("أدوات التلفزيون"));
+            for (final App a : tools) {
+                items.add(Sheet.Item.of(nameOf(a), R.drawable.ic_apps, new Runnable() { public void run() { launch(a); } }).icon(a.icon));
+            }
+            List<App> mk = listVendor != null ? vendorGroup() : new ArrayList<App>();
+            if (!mk.isEmpty()) items.add(Sheet.Item.header(vendorTitle == null ? "تطبيقات الشركة" : vendorTitle));
+            for (final App a : mk) {
+                items.add(Sheet.Item.of(nameOf(a), R.drawable.ic_apps, new Runnable() { public void run() { launch(a); } }).icon(a.icon));
+            }
+            return items;
+        } }, null, null);
+    }
+
     private void heroOptions() {
-        if (current == null || HIDDEN.equals(current.pkg) || moving) return;
+        if (current == null || isSpecial(current.pkg) || moving) return;
         appMenu(current);
     }
 
@@ -696,32 +724,39 @@ public class HomeActivity extends Activity {
         tiles.clear();
         List<App> mine = group(false);
         appsCount.setText(String.valueOf(mine.size()));
-        if (hidden.size() > 0) {
+        if (Theme.calm) {                                      // poster style: five favourites and one tile that opens everything
+            List<App> dock = new ArrayList<App>();
+            for (App a : mine) { if (dock.size() >= 5) break; dock.add(a); }
+            App all = new App();
+            all.pkg = ALL;
+            all.label = "كل التطبيقات";
+            dock.add(all);
+            mine = dock;
+        } else if (hidden.size() > 0) {
             App t = new App();
             t.pkg = HIDDEN;
             t.label = showHidden ? "إخفاء المخفية" : "المخفية (" + hidden.size() + ")";
             mine.add(t);
         }
-        rowScale = Theme.calm ? 1.22f : 1f;
+        rowScale = Theme.calm ? 1.12f : 1f;
         for (App a : mine) listApps.addView(tile(a));
         List<App> tools = group(true);
-        rowScale = Theme.calm ? 0.62f : 1f;                    // calm: the TV tools and the maker's apps share one small row
-        for (App a : tools) listTools.addView(tile(a));
+        rowScale = 1f;
         List<App> mk = listVendor != null ? vendorGroup() : new ArrayList<App>();
-        if (Theme.calm) {
-            for (App a : mk) listTools.addView(tile(a));
-            rowTools.setVisibility(tools.isEmpty() && mk.isEmpty() ? View.GONE : View.VISIBLE);
+        if (Theme.calm) {                                      // poster: everything else lives behind "all apps"
+            rowTools.setVisibility(View.GONE);
+            toolsLabel.setVisibility(View.GONE);
             if (listVendor != null) { vendorLabel.setVisibility(View.GONE); rowVendor.setVisibility(View.GONE); }
         } else {
+            for (App a : tools) listTools.addView(tile(a));
             rowTools.setVisibility(tools.isEmpty() ? View.GONE : View.VISIBLE);
+            toolsLabel.setVisibility(tools.isEmpty() ? View.GONE : View.VISIBLE);
             if (listVendor != null) {
                 for (App a : mk) listVendor.addView(tile(a));
                 vendorLabel.setVisibility(mk.isEmpty() ? View.GONE : View.VISIBLE);
                 rowVendor.setVisibility(mk.isEmpty() ? View.GONE : View.VISIBLE);
             }
         }
-        toolsLabel.setVisibility(tools.isEmpty() || Theme.calm ? View.GONE : View.VISIBLE);
-        rowScale = 1f;
 
         View target = want == null ? null : tiles.get(want);
         if (target == null && listApps.getChildCount() > 0) target = ((ViewGroup) listApps.getChildAt(0)).getChildAt(0);
@@ -791,7 +826,7 @@ public class HomeActivity extends Activity {
     }
 
     private View tile(final App a) {
-        final boolean special = HIDDEN.equals(a.pkg);
+        final boolean special = isSpecial(a.pkg);
         final boolean dim = !special && hidden.contains(a.pkg);
         final boolean isMoving = moving && a.pkg.equals(movingPkg);
         final int tw = tileDp(this);
@@ -827,7 +862,7 @@ public class HomeActivity extends Activity {
             sg.setCornerRadius(px(Theme.calm ? 22 : 14));
             t.setBackground(sg);
             TextView g = new TextView(this);
-            g.setText(showHidden ? "رجوع" : hidden.size() + " مخفية");
+            g.setText(ALL.equals(a.pkg) ? "كل التطبيقات" : showHidden ? "رجوع" : hidden.size() + " مخفية");
             g.setTextColor(0xFFFFFFFF);
             g.setTypeface(Fonts.bold);
             g.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17);
@@ -885,7 +920,8 @@ public class HomeActivity extends Activity {
         t.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
                 if (moving) { endMove(true); return; }
-                if (HIDDEN.equals(a.pkg)) { showHidden = !showHidden; fill(); }
+                if (ALL.equals(a.pkg)) openAllApps();
+                else if (HIDDEN.equals(a.pkg)) { showHidden = !showHidden; fill(); }
                 else launch(a);
             }
         });
@@ -1004,7 +1040,8 @@ public class HomeActivity extends Activity {
         current = a;
         String name = special ? a.label : nameOf(a);
         String sub;
-        if (special) sub = showHidden ? "اضغط OK للرجوع" : "تطبيقات أخفيتها · اضغط OK لإظهارها";
+        if (special && ALL.equals(a.pkg)) sub = "التطبيقات وأدوات التلفزيون وتطبيقات الشركة · اضغط OK";
+        else if (special) sub = showHidden ? "اضغط OK للرجوع" : "تطبيقات أخفيتها · اضغط OK لإظهارها";
         else if (custom.containsKey(a.pkg) && !custom.get(a.pkg).equals(a.label)) sub = "الاسم الأصلي: " + a.label;
         else sub = a.system ? "تطبيق نظام" : "تطبيق";
         if (!special) {                                   // what the launcher itself knows: when you last opened it
@@ -1044,7 +1081,7 @@ public class HomeActivity extends Activity {
             heroName.animate().alpha(1f).translationX(0f).setDuration(200).start();
             heroSub.animate().alpha(1f).translationX(0f).setStartDelay(40).setDuration(200).start();
         }
-        ((TextView) ((ViewGroup) btnOpen).getChildAt(0)).setText(special && showHidden ? "رجوع" : special ? "إظهار" : "فتح");
+        ((TextView) ((ViewGroup) btnOpen).getChildAt(0)).setText(ALL.equals(a.pkg) ? "فتح" : special && showHidden ? "رجوع" : special ? "إظهار" : "فتح");
         btnOpts.setVisibility(special ? View.GONE : View.VISIBLE);
     }
 
