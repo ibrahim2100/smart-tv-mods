@@ -281,14 +281,13 @@ public class HomeActivity extends Activity {
             heroRow.setGravity(Gravity.CENTER_VERTICAL);
             heroRow.setClipChildren(false);
             heroRow.setClipToPadding(false);
+            hero.setGravity(Gravity.LEFT);
+            heroRow.addView(hero, new LinearLayout.LayoutParams(0, -2, 1f));
             View mv = header.matchView();
             if (mv != null && mv.getParent() != null) {
                 ((ViewGroup) mv.getParent()).removeView(mv);
                 heroRow.addView(mv, new LinearLayout.LayoutParams(px(460), -2));
             }
-            hero.setGravity(Gravity.RIGHT);
-            heroRow.addView(hero, new LinearLayout.LayoutParams(0, -2, 1f));
-            btns.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
             heroGreet.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
             LinearLayout.LayoutParams hrl = new LinearLayout.LayoutParams(-1, 0, 1f);
             hrl.bottomMargin = px(18);
@@ -319,15 +318,11 @@ public class HomeActivity extends Activity {
         listApps.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
         listApps.setClipChildren(false);
         rowApps = hscroll(listApps);
-        if (Theme.calm) {                                      // poster: the dock reads right to left, first app on the right
-            rowApps.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
-            listApps.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
-        }
         col.addView(rowApps, new LinearLayout.LayoutParams(-1, -2));
         if (Theme.calm) {
             TextView hint = text(12, 0xFF6F7A93, false);
             hint.setText("اضغط ↓ للمزيد من التطبيقات والمداخل");
-            hint.setGravity(Gravity.CENTER);
+            hint.setGravity(Gravity.LEFT);
             LinearLayout.LayoutParams hl = new LinearLayout.LayoutParams(-1, -2);
             hl.topMargin = px(4);
             hl.bottomMargin = px(6);
@@ -344,10 +339,10 @@ public class HomeActivity extends Activity {
             moreLabel = text(13, 0xFF8E9AB8, true);
             moreLabel.setText("كل التطبيقات");
             LinearLayout.LayoutParams mlab = new LinearLayout.LayoutParams(-2, -2);
-            mlab.gravity = Gravity.RIGHT;
+            mlab.gravity = Gravity.LEFT;
             mlab.bottomMargin = px(4);
             page2.addView(moreLabel, mlab);
-            listMore = new FlowGrid(this, getResources().getDisplayMetrics().widthPixels - 2 * Safe.h(this), true);
+            listMore = new FlowGrid(this, getResources().getDisplayMetrics().widthPixels - 2 * Safe.h(this), false);
             listMore.setClipChildren(false);
             rowMore = hscroll(listMore);
             page2.addView(rowMore, new LinearLayout.LayoutParams(-1, -2));
@@ -358,9 +353,9 @@ public class HomeActivity extends Activity {
         LinearLayout.LayoutParams tlab = new LinearLayout.LayoutParams(-2, -2);
         tlab.topMargin = px(2);
         tlab.bottomMargin = px(2);
-        if (Theme.calm) { tlab.gravity = Gravity.RIGHT; tlab.topMargin = px(6); }
+        if (Theme.calm) { tlab.gravity = Gravity.LEFT; tlab.topMargin = px(6); }
         more.addView(toolsLabel, tlab);
-        listTools = Theme.calm ? new FlowGrid(this, getResources().getDisplayMetrics().widthPixels - 2 * Safe.h(this), true) : new LinearLayout(this);
+        listTools = Theme.calm ? new FlowGrid(this, getResources().getDisplayMetrics().widthPixels - 2 * Safe.h(this), false) : new LinearLayout(this);
         listTools.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
         listTools.setClipChildren(false);
         rowTools = hscroll(listTools);
@@ -372,9 +367,9 @@ public class HomeActivity extends Activity {
             LinearLayout.LayoutParams vlab = new LinearLayout.LayoutParams(-2, -2);
             vlab.topMargin = px(2);
             vlab.bottomMargin = px(2);
-            if (Theme.calm) { vlab.gravity = Gravity.RIGHT; vlab.topMargin = px(6); }
+            if (Theme.calm) { vlab.gravity = Gravity.LEFT; vlab.topMargin = px(6); }
             more.addView(vendorLabel, vlab);
-            listVendor = Theme.calm ? new FlowGrid(this, getResources().getDisplayMetrics().widthPixels - 2 * Safe.h(this), true) : new LinearLayout(this);
+            listVendor = Theme.calm ? new FlowGrid(this, getResources().getDisplayMetrics().widthPixels - 2 * Safe.h(this), false) : new LinearLayout(this);
             listVendor.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
             listVendor.setClipChildren(false);
             rowVendor = hscroll(listVendor);
@@ -386,13 +381,12 @@ public class HomeActivity extends Activity {
             TextView inLabel = text(13, 0xFF8E9AB8, true);
             inLabel.setText("المداخل");
             LinearLayout.LayoutParams ilab = new LinearLayout.LayoutParams(-2, -2);
-            ilab.gravity = Gravity.RIGHT;
+            ilab.gravity = Gravity.LEFT;
             ilab.topMargin = px(6);
             ilab.bottomMargin = px(2);
             page2.addView(inLabel, ilab);
             statusInputs = new StatusBar(this, false);
             statusInputs.setAllInputs(true);
-            statusInputs.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
             page2.addView(statusInputs, new LinearLayout.LayoutParams(-1, -2));
         }
         LinearLayout.LayoutParams sbl = new LinearLayout.LayoutParams(-1, -2);
