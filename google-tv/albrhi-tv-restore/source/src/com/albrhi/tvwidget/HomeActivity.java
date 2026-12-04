@@ -260,6 +260,7 @@ public class HomeActivity extends Activity {
 
         heroName = text(Theme.calm ? 46 : new int[]{38, 35, 32}[Safe.level(this)], 0xFFFFFFFF, true);
         heroName.setMaxWidth(px(620));
+        if (Theme.calm) heroName.setPadding(0, 0, 0, px(8));         // room for the tails of Arabic letters (ي، ج، ع)
         LinearLayout.LayoutParams nl = new LinearLayout.LayoutParams(-2, -2);
         nl.topMargin = px(2);
         hero.addView(heroName, nl);
@@ -1368,28 +1369,61 @@ public class HomeActivity extends Activity {
 
     // ---- lights scenes: round buttons under the hero name ------------------------------------
 
-    private static String sceneTitle(String name) {
-        if (name.startsWith("إطفاء كل")) return "إطفاء الكل";
-        if (name.startsWith("تشغيل كل")) return "تشغيل الكل";
-        if (name.contains("PS5")) return "PS5";
-        if (name.startsWith("تشغيل") && name.contains("المجلس")) return "المجلس";
-        if (name.startsWith("إطفاء") && name.contains("المجلس")) return "إطفاء المجلس";
-        return name.length() > 12 ? name.substring(0, 12) : name;
+    /** One round button: its name, what it does, its glyph, and the lights it sets. */
+    private static final class Scene { String title, desc; int icon; Lights.Routine r = new Lights.Routine(); }
+
+    private static void act(Scene s, Lights.Dev d, Lights.Gang g, boolean on) {
+        Lights.Action a = new Lights.Action();
+        a.dev = d.id;
+        a.dp = g.dp;
+        a.on = on;
+        s.r.actions.add(a);
     }
 
-    private static int sceneIcon(String name) {
-        if (name.startsWith("إطفاء")) return R.drawable.ic_power;
-        if (name.contains("PS5")) return R.drawable.ic_gamepad;
-        return R.drawable.ic_bulb;
+    private static Scene scene(String title, String desc, int icon) {
+        Scene s = new Scene();
+        s.title = title;
+        s.desc = desc;
+        s.icon = icon;
+        s.r.name = title;
+        return s;
+    }
+
+    /**
+     * The four scenes, worked out from your own switches: "all on" skips the yellow bulb (the manual one), "all off" really
+     * switches everything off, "calm" leaves only the small lights on, "bright" switches everything on, the yellow one too.
+     */
+    private List<Scene> scenes() {
+        Scene on = scene("تشغيل الكل", "يشغّل كل اللمبات ما عدا الصفراء", R.drawable.ic_bulb);
+        Scene off = scene("إطفاء الكل", "يطفئ كل اللمبات حتى الصفراء", R.drawable.ic_power);
+        Scene calm = scene("هادئ", "اللمبات الصغيرة فقط، وكل الباقي مطفأ", R.drawable.ic_moon);
+        Scene bright = scene("مضيء", "يشغّل كل اللمبات مع الصفراء", R.drawable.ic_sun);
+        for (Lights.Dev d : Lights.devices(this)) {
+            for (Lights.Gang g : d.gangs) {
+                boolean small = g.name != null && g.name.contains("صغير");
+                if (!g.manual) act(on, d, g, true);
+                act(off, d, g, false);
+                act(calm, d, g, small);
+                act(bright, d, g, true);
+            }
+        }
+        List<Scene> out = new ArrayList<Scene>();
+        out.add(on);
+        out.add(off);
+        out.add(calm);
+        out.add(bright);
+        return out;
     }
 
     private void buildScenes() {
         scenesRow.removeAllViews();
         if (!Lights.configured(this)) { scenesRow.setVisibility(View.GONE); return; }
         scenesRow.setVisibility(View.VISIBLE);
-        List<Lights.Routine> rs = Lights.routines(this);
-        for (int i = 0; i < rs.size() && i < 5; i++) {
-            final Lights.Routine r = rs.get(i);
+        List<Scene> rs = scenes();
+        for (int i = 0; i < rs.size(); i++) {
+            final Scene sc = rs.get(i);
+            if (sc.r.actions.isEmpty()) continue;
+            final Lights.Routine r = sc.r;
             LinearLayout cell = new LinearLayout(this);
             cell.setOrientation(LinearLayout.VERTICAL);
             cell.setGravity(Gravity.CENTER_HORIZONTAL);
@@ -1406,10 +1440,10 @@ public class HomeActivity extends Activity {
             lit.setColor(0xFFEEF1F8);
             disc.setBackground(idle);
             final ImageView ic = new ImageView(this);
-            ic.setImageResource(sceneIcon(r.name));
+            ic.setImageResource(sc.icon);
             ic.setColorFilter(0xFFC3CCE2, android.graphics.PorterDuff.Mode.SRC_IN);
             disc.addView(ic, new FrameLayout.LayoutParams(px(21), px(21), Gravity.CENTER));
-            final String title = sceneTitle(r.name);
+            final String title = sc.title, desc = sc.desc;
             final TextView lab = text(11, 0xFF7F8AA3, false);
             lab.setText(title);
             lab.setGravity(Gravity.CENTER);
@@ -1420,7 +1454,7 @@ public class HomeActivity extends Activity {
                     ic.setColorFilter(f ? 0xFF07090F : 0xFFC3CCE2, android.graphics.PorterDuff.Mode.SRC_IN);
                     lab.setTextColor(f ? 0xFFEEF1F8 : 0xFF7F8AA3);
                     disc.animate().scaleX(f ? 1.12f : 1f).scaleY(f ? 1.12f : 1f).setDuration(140).start();
-                    if (f) showScene(title, r.name);
+                    if (f) showScene(title, desc);
                     else ui.post(new Runnable() { public void run() { restoreHero(); } });
                 }
             });
@@ -1453,7 +1487,7 @@ public class HomeActivity extends Activity {
         heroName.setText(title);
         heroSub.setAlpha(1f);
         heroSub.setTranslationX(0f);
-        heroSub.setText(desc + "  ·  اضغط OK للتنفيذ");
+        heroSub.setText(desc + "  ·  اضغط OK");
         if (!Theme.calm) heroBtns.setVisibility(View.INVISIBLE);
     }
 
