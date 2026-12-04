@@ -146,7 +146,7 @@ public class HomeActivity extends Activity {
         listApps.setRows(Theme.rows);
         heroSub.setVisibility(Theme.rows == 2 || Theme.clean ? View.GONE : View.VISIBLE);
         heroName.setVisibility(Theme.clean ? View.GONE : View.VISIBLE);       // the clean layout drops the name, the two buttons and the artwork
-        heroBtns.setVisibility(Theme.clean ? View.GONE : View.VISIBLE);
+        heroBtns.setVisibility(Theme.clean || Theme.calm ? View.GONE : View.VISIBLE);
         int titles = Theme.calm ? View.GONE : View.VISIBLE;                  // the calm style drops the section titles
         if (appsHeadView != null) appsHeadView.setVisibility(titles);
         if (toolsLabel != null) toolsLabel.setVisibility(titles);
@@ -175,6 +175,9 @@ public class HomeActivity extends Activity {
     }
     private boolean loading, showHidden, moving;
     private String movingPkg, lastFocusPkg;
+    private WidgetPager pager;
+    private LinearLayout scenesRow;
+    private final Runnable pagerTick = new Runnable() { public void run() { if (pager != null) pager.refresh(); ui.postDelayed(this, 10000); } };
     private List<App> moveBackup;          // the order before arranging: BACK puts it back
     private TextView moveHint, hintView;
     private List<App> all = new ArrayList<App>();          // every launchable app, in your order
@@ -255,7 +258,7 @@ public class HomeActivity extends Activity {
         greetRow.addView(heroGreet);
         hero.addView(greetRow, new LinearLayout.LayoutParams(-2, -2));
 
-        heroName = text(Theme.calm ? 54 : new int[]{38, 35, 32}[Safe.level(this)], 0xFFFFFFFF, true);
+        heroName = text(Theme.calm ? 46 : new int[]{38, 35, 32}[Safe.level(this)], 0xFFFFFFFF, true);
         heroName.setMaxWidth(px(620));
         LinearLayout.LayoutParams nl = new LinearLayout.LayoutParams(-2, -2);
         nl.topMargin = px(2);
@@ -272,14 +275,24 @@ public class HomeActivity extends Activity {
         btns.setClipToPadding(false);
         btnOpen = heroButton("فتح", true, new Runnable() { public void run() { heroOpen(); } });
         btnOpts = heroButton("خيارات", false, new Runnable() { public void run() { heroOptions(); } });
-        btns.addView(btnOpen, new LinearLayout.LayoutParams(-2, px(36)));
-        LinearLayout.LayoutParams ol = new LinearLayout.LayoutParams(-2, px(36));
+        btns.addView(btnOpen, new LinearLayout.LayoutParams(-2, px(Theme.calm ? 32 : 36)));
+        LinearLayout.LayoutParams ol = new LinearLayout.LayoutParams(-2, px(Theme.calm ? 32 : 36));
         ol.setMarginStart(px(12));
         btns.addView(btnOpts, ol);
         LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(-2, -2);
         bl.topMargin = px(8);
         hero.addView(btns, bl);
         heroBtns = btns;
+        if (Theme.calm) {                                      // the lights scenes: round buttons under the name
+            scenesRow = new LinearLayout(this);
+            scenesRow.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
+            scenesRow.setClipChildren(false);
+            scenesRow.setClipToPadding(false);
+            LinearLayout.LayoutParams sr = new LinearLayout.LayoutParams(-2, -2);
+            sr.topMargin = px(8);
+            hero.addView(scenesRow, sr);
+            buildScenes();
+        }
         if (Theme.calm) {                                      // poster: the next match on the left, the hero text on the right (Arabic reading order)
             LinearLayout heroRow = new LinearLayout(this);
             heroRow.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
@@ -289,13 +302,12 @@ public class HomeActivity extends Activity {
             hero.setGravity(Gravity.LEFT);
             heroRow.addView(hero, new LinearLayout.LayoutParams(0, -2, 1f));
             View mv = header.matchView();
-            if (mv != null && mv.getParent() != null) {
-                ((ViewGroup) mv.getParent()).removeView(mv);
-                heroRow.addView(mv, new LinearLayout.LayoutParams(px(460), -2));
-            }
+            if (mv != null && mv.getParent() != null) ((ViewGroup) mv.getParent()).removeView(mv);
+            pager = new WidgetPager(this, mv, new WidgetPager.Host() { public void openInputs() { if (statusBottom != null) statusBottom.showInputs(); } });
+            heroRow.addView(pager, new LinearLayout.LayoutParams(px(460), -2));
             heroGreet.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
             LinearLayout.LayoutParams hrl = new LinearLayout.LayoutParams(-1, 0, 1f);
-            hrl.bottomMargin = px(18);
+            hrl.bottomMargin = px(8);
             col.addView(heroRow, hrl);
         } else {
             col.addView(hero, new LinearLayout.LayoutParams(-1, -2));
@@ -327,7 +339,7 @@ public class HomeActivity extends Activity {
         if (Theme.calm) {
             TextView hint = text(12, 0xFF6F7A93, false);
             hintView = hint;
-            hint.setText("اضغط ↓ للمزيد من التطبيقات والمداخل");
+            hint.setText("↓ للمزيد من التطبيقات   ·   اضغط مطولًا على OK للخيارات والترتيب");
             hint.setGravity(Gravity.LEFT);
             LinearLayout.LayoutParams hl = new LinearLayout.LayoutParams(-1, -2);
             hl.topMargin = px(4);
@@ -635,6 +647,7 @@ public class HomeActivity extends Activity {
         statusTop.start();
         statusBottom.start();
         if (statusInputs != null) statusInputs.start();
+        if (pager != null) { ui.removeCallbacks(pagerTick); ui.post(pagerTick); }
         loadApps();
     }
 
@@ -648,6 +661,7 @@ public class HomeActivity extends Activity {
         statusTop.stop();
         statusBottom.stop();
         if (statusInputs != null) statusInputs.stop();
+        ui.removeCallbacks(pagerTick);
         super.onPause();
     }
 
@@ -1260,6 +1274,7 @@ public class HomeActivity extends Activity {
 
     private void showHero(final App a, boolean special) {
         current = a;
+        if (heroBtns != null && !sceneFocused) heroBtns.setVisibility(Theme.clean || Theme.calm ? View.GONE : View.VISIBLE);
         String name = special ? a.label : nameOf(a);
         String sub;
         if (special && ALL.equals(a.pkg)) sub = "المزيد من التطبيقات والأدوات والمداخل · اضغط ↓";
@@ -1349,6 +1364,109 @@ public class HomeActivity extends Activity {
                 if (t != null) t.requestFocus();
             }
         });
+    }
+
+    // ---- lights scenes: round buttons under the hero name ------------------------------------
+
+    private static String sceneTitle(String name) {
+        if (name.startsWith("إطفاء كل")) return "إطفاء الكل";
+        if (name.startsWith("تشغيل كل")) return "تشغيل الكل";
+        if (name.contains("PS5")) return "PS5";
+        if (name.startsWith("تشغيل") && name.contains("المجلس")) return "المجلس";
+        if (name.startsWith("إطفاء") && name.contains("المجلس")) return "إطفاء المجلس";
+        return name.length() > 12 ? name.substring(0, 12) : name;
+    }
+
+    private static int sceneIcon(String name) {
+        if (name.startsWith("إطفاء")) return R.drawable.ic_power;
+        if (name.contains("PS5")) return R.drawable.ic_gamepad;
+        return R.drawable.ic_bulb;
+    }
+
+    private void buildScenes() {
+        scenesRow.removeAllViews();
+        if (!Lights.configured(this)) { scenesRow.setVisibility(View.GONE); return; }
+        scenesRow.setVisibility(View.VISIBLE);
+        List<Lights.Routine> rs = Lights.routines(this);
+        for (int i = 0; i < rs.size() && i < 5; i++) {
+            final Lights.Routine r = rs.get(i);
+            LinearLayout cell = new LinearLayout(this);
+            cell.setOrientation(LinearLayout.VERTICAL);
+            cell.setGravity(Gravity.CENTER_HORIZONTAL);
+            cell.setClipChildren(false);
+            final FrameLayout disc = new FrameLayout(this);
+            disc.setFocusable(true);
+            disc.setClickable(true);
+            final GradientDrawable idle = new GradientDrawable();
+            idle.setShape(GradientDrawable.OVAL);
+            idle.setColor(0xFF10141F);
+            idle.setStroke(Math.max(1, px(1)), 0xFF1A2133);
+            final GradientDrawable lit = new GradientDrawable();
+            lit.setShape(GradientDrawable.OVAL);
+            lit.setColor(0xFFEEF1F8);
+            disc.setBackground(idle);
+            final ImageView ic = new ImageView(this);
+            ic.setImageResource(sceneIcon(r.name));
+            ic.setColorFilter(0xFFC3CCE2, android.graphics.PorterDuff.Mode.SRC_IN);
+            disc.addView(ic, new FrameLayout.LayoutParams(px(21), px(21), Gravity.CENTER));
+            final String title = sceneTitle(r.name);
+            final TextView lab = text(11, 0xFF7F8AA3, false);
+            lab.setText(title);
+            lab.setGravity(Gravity.CENTER);
+            lab.setSingleLine(true);
+            disc.setOnFocusChangeListener(new View.OnFocusChangeListener() {
+                @Override public void onFocusChange(View v, boolean f) {
+                    disc.setBackground(f ? lit : idle);
+                    ic.setColorFilter(f ? 0xFF07090F : 0xFFC3CCE2, android.graphics.PorterDuff.Mode.SRC_IN);
+                    lab.setTextColor(f ? 0xFFEEF1F8 : 0xFF7F8AA3);
+                    disc.animate().scaleX(f ? 1.12f : 1f).scaleY(f ? 1.12f : 1f).setDuration(140).start();
+                    if (f) showScene(title, r.name);
+                    else ui.post(new Runnable() { public void run() { restoreHero(); } });
+                }
+            });
+            disc.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    Lights.run(HomeActivity.this, r, new Lights.Done() { public void onDone(String error) { statusBottom.start(); } });
+                }
+            });
+            cell.addView(disc, new LinearLayout.LayoutParams(px(42), px(42)));
+            LinearLayout.LayoutParams ll = new LinearLayout.LayoutParams(-2, -2);
+            ll.topMargin = px(3);
+            cell.addView(lab, ll);
+            LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(px(64), -2);
+            cl.setMarginEnd(px(6));
+            scenesRow.addView(cell, cl);
+        }
+        if (scenesRow.getChildCount() == 0) scenesRow.setVisibility(View.GONE);
+    }
+
+    private boolean sceneFocused;
+
+    /** The hero text turns into the scene's name and what it does while a scene button has focus. */
+    private void showScene(String title, String desc) {
+        sceneFocused = true;
+        heroShown = null;
+        heroGreet.setText("مشهد الإضاءة");
+        heroName.animate().cancel();
+        heroName.setAlpha(1f);
+        heroName.setTranslationX(0f);
+        heroName.setText(title);
+        heroSub.setAlpha(1f);
+        heroSub.setTranslationX(0f);
+        heroSub.setText(desc + "  ·  اضغط OK للتنفيذ");
+        if (!Theme.calm) heroBtns.setVisibility(View.INVISIBLE);
+    }
+
+    /** Focus left the scenes: the hero goes back to the app under the focus. */
+    private void restoreHero() {
+        View f = getCurrentFocus();
+        boolean inScenes = false;
+        for (View p = f; p != null; p = p.getParent() instanceof View ? (View) p.getParent() : null) if (p == scenesRow) inScenes = true;
+        if (inScenes) return;
+        sceneFocused = false;
+        if (!Theme.calm) heroBtns.setVisibility(View.VISIBLE);
+        if (Theme.calm) heroGreet.setText("تابع من حيث توقفت");
+        if (current != null) { heroShown = null; showHero(current, isSpecial(current.pkg)); }
     }
 
     /** Moves an app to another group: "a" = apps, "t" = TV tools. */
@@ -1441,6 +1559,11 @@ public class HomeActivity extends Activity {
     }
 
     @Override public boolean dispatchKeyEvent(KeyEvent e) {
+        if (Theme.calm && !moving && pager != null && (e.getKeyCode() == KeyEvent.KEYCODE_DPAD_RIGHT || e.getKeyCode() == KeyEvent.KEYCODE_DPAD_LEFT)
+                && pager.contains(getCurrentFocus())) {
+            if (e.getAction() == KeyEvent.ACTION_DOWN) pager.flip(e.getKeyCode() == KeyEvent.KEYCODE_DPAD_RIGHT ? 1 : -1);
+            return true;                                       // Left / Right turn the widget pages
+        }
         if (Theme.calm && !moving && e.getAction() == KeyEvent.ACTION_DOWN
                 && (e.getKeyCode() == KeyEvent.KEYCODE_DPAD_RIGHT || e.getKeyCode() == KeyEvent.KEYCODE_DPAD_LEFT)) {
             View f = getCurrentFocus();

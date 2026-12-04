@@ -14,6 +14,8 @@ final class Weather {
 
     /** e.g. "☀️ 27° صافي · الدمام", or null until the first download. */
     static volatile String text;
+    /** The next hours: {hour label, temperature, icon}, e.g. {"20", "23", "☁️"}; empty until the first download. */
+    static volatile java.util.List<String[]> hours = new java.util.ArrayList<String[]>();
     private static long last;
     private static boolean busy;
 
@@ -32,7 +34,12 @@ final class Weather {
         if (text != null) return;
         SharedPreferences p = c.getApplicationContext().getSharedPreferences("weather", Context.MODE_PRIVATE);
         long t = p.getLong("t", 0);
-        if (System.currentTimeMillis() - t < 6L * 60 * 60 * 1000) text = p.getString("text", null);
+        if (System.currentTimeMillis() - t < 6L * 60 * 60 * 1000) {
+            text = p.getString("text", null);
+            java.util.List<String[]> hs = new java.util.ArrayList<String[]>();
+            for (String h : p.getString("hours", "").split(";")) { String[] q = h.split("\\|"); if (q.length == 3) hs.add(q); }
+            hours = hs;
+        }
     }
 
     static void refresh(Context ctx) {
@@ -75,7 +82,7 @@ final class Weather {
                     .putString("city", city).putLong("geoT", System.currentTimeMillis()).apply();
         }
         String w = Fixtures.get("https://api.open-meteo.com/v1/forecast?latitude=" + lat + "&longitude=" + lon
-                + "&current=temperature_2m,weather_code,is_day&timezone=auto");
+                + "&current=temperature_2m,weather_code,is_day&hourly=temperature_2m,weather_code,is_day&forecast_hours=6&timezone=auto");
         if (w == null) return false;
         JSONObject cur = new JSONObject(w).getJSONObject("current");
         int temp = (int) Math.round(cur.getDouble("temperature_2m"));
@@ -84,7 +91,21 @@ final class Weather {
         String ar = CITY.get(city);
         String t = icon(code, day) + " " + temp + "° " + desc(code) + (city.length() > 0 ? " · " + (ar != null ? ar : city) : "");
         text = t;
-        p.edit().putString("text", t).putLong("t", System.currentTimeMillis()).apply();
+        StringBuilder hs = new StringBuilder();
+        java.util.List<String[]> list = new java.util.ArrayList<String[]>();
+        try {
+            org.json.JSONObject hr = new JSONObject(w).getJSONObject("hourly");
+            org.json.JSONArray tm = hr.getJSONArray("time"), tp = hr.getJSONArray("temperature_2m"), wc = hr.getJSONArray("weather_code"), dy = hr.optJSONArray("is_day");
+            for (int i = 0; i < tm.length() && list.size() < 5; i++) {
+                String time = tm.getString(i);
+                String[] q = {time.length() >= 13 ? time.substring(11, 13) : "", String.valueOf(Math.round(tp.getDouble(i))),
+                        icon(wc.getInt(i), dy == null || dy.optInt(i, 1) == 1)};
+                list.add(q);
+                hs.append(q[0]).append('|').append(q[1]).append('|').append(q[2]).append(';');
+            }
+        } catch (Throwable ignored) { }
+        hours = list;
+        p.edit().putString("text", t).putString("hours", hs.toString()).putLong("t", System.currentTimeMillis()).apply();
         return true;
     }
 
