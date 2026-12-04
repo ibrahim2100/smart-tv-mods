@@ -19,6 +19,7 @@ final class InputList {
         String id, label;
         int state;            // 0 = nothing, 1 = ready (standby), 2 = on
         boolean device;       // the device told the TV what it is (over HDMI-CEC)
+        boolean airplay;      // not an HDMI port: the TV's Apple AirPlay receiver
         int color, icon;
     }
 
@@ -51,6 +52,16 @@ final class InputList {
             if (dev != null) st = TvInputManager.INPUT_STATE_CONNECTED;
             e.state = st == TvInputManager.INPUT_STATE_CONNECTED ? 2 : st == TvInputManager.INPUT_STATE_CONNECTED_STANDBY ? 1 : 0;
             style(e);
+            out.add(e);
+        }
+        if (StatusBar.airPlayInstalled(c)) {
+            Entry e = new Entry();
+            e.id = "airplay";
+            e.label = "AirPlay";
+            e.state = 1;
+            e.airplay = true;
+            e.icon = R.drawable.ic_airplay;
+            e.color = 0xFF3A3A3C;
             out.add(e);
         }
         return out;

@@ -326,7 +326,7 @@ final class StatusBar extends LinearLayout {
         if (Theme.calm && allInputs) {                           // the lit segment: you are on the home screen; then "Today"
             TextView home = tv(13, 0xFF07090F, true);
             home.setText("الرئيسية");
-            home.setPadding(px(12), px(7), px(12), px(7));
+            home.setPadding(px(11), px(7), px(11), px(7));
             home.setBackground(round(0xFFEEF1F8, 22));
             LinearLayout.LayoutParams hl = new LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT);
             hl.rightMargin = px(2);
@@ -341,6 +341,16 @@ final class StatusBar extends LinearLayout {
             if (cec != null) state = TvInputManager.INPUT_STATE_CONNECTED;
             if (Theme.calm && !allInputs) continue;
             hdmiBox.addView(chip(i, n, state, cec));
+        }
+        if (Theme.calm && allInputs && airPlayInstalled(getContext())) {          // the Apple AirPlay receiver is an input of its own on this TV
+            TextView ap = tv(13, WHITE, true);
+            ap.setText("AirPlay");
+            ap.setPadding(px(9), px(7), px(9), px(7));
+            View af = focusable(ap, 22, new Runnable() { public void run() { openAirPlay(getContext()); } });
+            LinearLayout.LayoutParams al = new LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT);
+            al.leftMargin = px(1);
+            al.rightMargin = px(1);
+            hdmiBox.addView(af, al);
         }
         if (!allInputs && Lights.configured(getContext())) {
             hdmiBox.addView(lightsChip());
@@ -376,6 +386,10 @@ final class StatusBar extends LinearLayout {
                     Lights.onInputOpened(getContext(), lab);
                     switchTo(getContext(), i.getId());
                 } }).value(state == TvInputManager.INPUT_STATE_CONNECTED ? "متصل" : "غير متصل"));
+            }
+            if (airPlayInstalled(getContext())) {
+                items.add(Sheet.Item.of("AirPlay", R.drawable.ic_airplay, new Runnable() { public void run() { openAirPlay(getContext()); } })
+                        .value("من آيفون أو ماك"));
             }
             return items;
         } }, null, null);
@@ -473,7 +487,7 @@ final class StatusBar extends LinearLayout {
         f.setBackground(Theme.calm ? null : round(Theme.black ? 0xFF1A1A1A : 0xFF0F1730, 10));
         LinearLayout row = new LinearLayout(getContext());
         row.setGravity(Gravity.CENTER_VERTICAL);
-        if (Theme.calm) row.setPadding(px(10), px(7), px(10), px(7)); else row.setPadding(px(10), px(6), px(12), px(6));
+        if (Theme.calm) row.setPadding(px(9), px(7), px(9), px(7)); else row.setPadding(px(10), px(6), px(12), px(6));
         View dot = new View(getContext());
         int color = state == TvInputManager.INPUT_STATE_CONNECTED ? GOOD
                 : state == TvInputManager.INPUT_STATE_CONNECTED_STANDBY ? WARN : 0x55FFFFFF;
@@ -521,6 +535,21 @@ final class StatusBar extends LinearLayout {
         if (i.warning == null) { healthFrame.setVisibility(GONE); return; }
         healthText.setText(i.warning);
         healthFrame.setVisibility(VISIBLE);
+    }
+
+    static final String AIRPLAY_PKG = "com.mediatek.AirplayAPK", AIRPLAY_ACTIVITY = "com.mediatek.activity.TVActivity";
+
+    static boolean airPlayInstalled(Context c) {
+        try { c.getPackageManager().getPackageInfo(AIRPLAY_PKG, 0); return true; } catch (Throwable t) { return false; }
+    }
+
+    /** Opens the TV's Apple AirPlay receiver (the screen an iPhone or Mac sends to). */
+    static void openAirPlay(Context c) {
+        try {
+            c.startActivity(new Intent(Intent.ACTION_MAIN).setComponent(new ComponentName(AIRPLAY_PKG, AIRPLAY_ACTIVITY)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        } catch (Throwable t) {
+            Notice.toast(c, "تعذّر فتح AirPlay على هذا التلفزيون");
+        }
     }
 
     static void switchTo(Context c, String inputId) {

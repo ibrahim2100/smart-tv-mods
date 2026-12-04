@@ -125,8 +125,8 @@ final class WidgetPager extends LinearLayout {
         inputsCard.addView(grid, gp);
         LinearLayout row = null;
         boolean offered = false;
-        for (int i = 0; i < list.size() && i < 4; i++) {
-            if (i % 2 == 0) {
+        for (int i = 0; i < list.size() && i < 6; i++) {
+            if (i % 3 == 0) {
                 row = new LinearLayout(c);
                 LayoutParams rp = new LayoutParams(-1, -2);
                 if (i > 0) rp.topMargin = Math.round(6 * dn);
@@ -136,16 +136,18 @@ final class WidgetPager extends LinearLayout {
             boolean first = e.state == 2 && e.device && !offered;
             if (first) offered = true;
             LayoutParams tp = new LayoutParams(0, -2, 1f);
-            if (i % 2 == 0) tp.setMarginEnd(Math.round(6 * dn));
+            if (i % 3 != 2) tp.setMarginEnd(Math.round(6 * dn));
             row.addView(device(c, e, first), tp);
         }
+        int shown = Math.min(list.size(), 6);
+        if (row != null) for (int k = shown % 3 == 0 ? 3 : shown % 3; k < 3; k++) row.addView(new View(c), new LayoutParams(0, 1, 1f));      // keep the last row's tiles the same width
         if (list.isEmpty()) inputsCard.addView(Sheet.text(c, "لا توجد مداخل", 15, MUTE, false));
     }
 
     private View device(Context c, InputList.Entry e, boolean offer) {
         LinearLayout t = new LinearLayout(c);
         t.setGravity(Gravity.CENTER_VERTICAL);
-        t.setPadding(Math.round(8 * dn), Math.round(6 * dn), Math.round(8 * dn), Math.round(6 * dn));
+        t.setPadding(Math.round(6 * dn), Math.round(6 * dn), Math.round(6 * dn), Math.round(6 * dn));
         GradientDrawable g = new GradientDrawable();
         g.setColor(offer ? 0xFF1B2540 : 0xFF0F1420);
         g.setCornerRadius(14 * dn);
@@ -158,19 +160,19 @@ final class WidgetPager extends LinearLayout {
         ImageView ic = new ImageView(c);
         ic.setImageResource(e.icon);
         Sheet.tint(ic, e.state == 0 ? 0xFF59627A : 0xFFFFFFFF);
-        disc.addView(ic, new FrameLayout.LayoutParams(Math.round(17 * dn), Math.round(17 * dn), Gravity.CENTER));
-        t.addView(disc, new LayoutParams(Math.round(30 * dn), Math.round(30 * dn)));
+        disc.addView(ic, new FrameLayout.LayoutParams(Math.round(15 * dn), Math.round(15 * dn), Gravity.CENTER));
+        t.addView(disc, new LayoutParams(Math.round(26 * dn), Math.round(26 * dn)));
         LinearLayout col = new LinearLayout(c);
         col.setOrientation(VERTICAL);
-        TextView name = Sheet.text(c, e.label, 14, e.state == 0 ? 0xFF8A94AB : LABEL, true);
+        TextView name = Sheet.text(c, e.label, 13, e.state == 0 ? 0xFF8A94AB : LABEL, true);
         name.setSingleLine(true);
         name.setEllipsize(TextUtils.TruncateAt.END);
         col.addView(name);
-        TextView st = Sheet.text(c, e.state == 2 ? (offer ? "يعمل · OK للتحويل" : "يعمل") : e.state == 1 ? "جاهز" : "لا إشارة", 11, e.state == 2 ? GREEN : 0xFF59627A, false);
+        TextView st = Sheet.text(c, e.airplay ? "من آيفون أو ماك" : e.state == 2 ? (offer ? "يعمل · OK" : "يعمل") : e.state == 1 ? "جاهز" : "لا إشارة", 10.5f, e.state == 2 ? GREEN : 0xFF59627A, false);
         st.setSingleLine(true);
         col.addView(st);
         LayoutParams cp = new LayoutParams(0, -2, 1f);
-        cp.setMarginStart(Math.round(8 * dn));
+        cp.setMarginStart(Math.round(6 * dn));
         t.addView(col, cp);
         return t;
     }

@@ -130,7 +130,7 @@ final class TopPills extends LinearLayout {
         weather = tv(14, MUTED, false);
         line.addView(date, wrap());
         LinearLayout.LayoutParams wl = wrap();
-        wl.setMarginStart(px(14));
+        wl.setMarginStart(px(Theme.calm ? 8 : 14));
         line.addView(weather, wl);
         LinearLayout.LayoutParams dp = wrap();
         dp.topMargin = px(2);
