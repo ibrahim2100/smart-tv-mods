@@ -84,7 +84,7 @@ public class HomeActivity extends Activity {
     private StatusBar statusTop, statusBottom, statusInputs;
     private android.widget.ScrollView pageScroll;           // the poster: page one is the hero and dock, page two sits below it
     private int page1H;
-    private TileGrid listMore;
+    private LinearLayout listMore;
     private HorizontalScrollView rowMore;
     private TextView moreLabel;
     private FrameLayout rootView;
@@ -163,6 +163,10 @@ public class HomeActivity extends Activity {
     /** Tile width in dp: smaller with larger screen margins, and smaller again with two rows so both fit. */
     private float rowScale = 1f;       // the calm style sizes each row on its own: a big dock, a small "more" row
     private int tileDp(Context c) {
+        if (Theme.calm) {                                      // poster: six equal columns across the safe width (the dock and page two share them)
+            int avail = getResources().getDisplayMetrics().widthPixels - 2 * Safe.h(c);
+            return Math.round((avail / 6f - px(14)) / dn);
+        }
         int base = 116 - 14 * Safe.level(c);
         float k = (Theme.rows == 2 ? 0.84f : 1f) * (Theme.clean ? (vendorPrefix != null ? 1.12f : 1.3f) : 1f);       // a third row (the maker's) needs smaller tiles to fit
         return Math.round(base * k * rowScale);
@@ -336,18 +340,16 @@ public class HomeActivity extends Activity {
             page2.setOrientation(LinearLayout.VERTICAL);
             page2.setClipChildren(false);
             page2.setClipToPadding(false);
-            page2.setPadding(Safe.h(this), Safe.v(this) + px(40), Safe.h(this), Safe.v(this));
+            page2.setPadding(Safe.h(this), Safe.v(this) + px(8), Safe.h(this), Safe.v(this));
             moreLabel = text(13, 0xFF8E9AB8, true);
             moreLabel.setText("كل التطبيقات");
             LinearLayout.LayoutParams mlab = new LinearLayout.LayoutParams(-2, -2);
             mlab.gravity = Gravity.RIGHT;
             mlab.bottomMargin = px(4);
             page2.addView(moreLabel, mlab);
-            listMore = new TileGrid(this);
-            listMore.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+            listMore = new FlowGrid(this, getResources().getDisplayMetrics().widthPixels - 2 * Safe.h(this), true);
             listMore.setClipChildren(false);
             rowMore = hscroll(listMore);
-            rowMore.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
             page2.addView(rowMore, new LinearLayout.LayoutParams(-1, -2));
         }
         final LinearLayout more = page2 != null ? page2 : col;
@@ -356,13 +358,12 @@ public class HomeActivity extends Activity {
         LinearLayout.LayoutParams tlab = new LinearLayout.LayoutParams(-2, -2);
         tlab.topMargin = px(2);
         tlab.bottomMargin = px(2);
-        if (Theme.calm) { tlab.gravity = Gravity.RIGHT; tlab.topMargin = px(16); }
+        if (Theme.calm) { tlab.gravity = Gravity.RIGHT; tlab.topMargin = px(6); }
         more.addView(toolsLabel, tlab);
-        listTools = new LinearLayout(this);
+        listTools = Theme.calm ? new FlowGrid(this, getResources().getDisplayMetrics().widthPixels - 2 * Safe.h(this), true) : new LinearLayout(this);
         listTools.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
         listTools.setClipChildren(false);
         rowTools = hscroll(listTools);
-        if (Theme.calm) { rowTools.setLayoutDirection(View.LAYOUT_DIRECTION_RTL); listTools.setLayoutDirection(View.LAYOUT_DIRECTION_RTL); }
         more.addView(rowTools, new LinearLayout.LayoutParams(-1, -2));
 
         if (vendorPrefix != null) {                          // the maker's apps get a section of their own
@@ -371,13 +372,12 @@ public class HomeActivity extends Activity {
             LinearLayout.LayoutParams vlab = new LinearLayout.LayoutParams(-2, -2);
             vlab.topMargin = px(2);
             vlab.bottomMargin = px(2);
-            if (Theme.calm) { vlab.gravity = Gravity.RIGHT; vlab.topMargin = px(16); }
+            if (Theme.calm) { vlab.gravity = Gravity.RIGHT; vlab.topMargin = px(6); }
             more.addView(vendorLabel, vlab);
-            listVendor = new LinearLayout(this);
+            listVendor = Theme.calm ? new FlowGrid(this, getResources().getDisplayMetrics().widthPixels - 2 * Safe.h(this), true) : new LinearLayout(this);
             listVendor.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
             listVendor.setClipChildren(false);
             rowVendor = hscroll(listVendor);
-            if (Theme.calm) { rowVendor.setLayoutDirection(View.LAYOUT_DIRECTION_RTL); listVendor.setLayoutDirection(View.LAYOUT_DIRECTION_RTL); }
             more.addView(rowVendor, new LinearLayout.LayoutParams(-1, -2));
         }
 
@@ -387,8 +387,8 @@ public class HomeActivity extends Activity {
             inLabel.setText("المداخل");
             LinearLayout.LayoutParams ilab = new LinearLayout.LayoutParams(-2, -2);
             ilab.gravity = Gravity.RIGHT;
-            ilab.topMargin = px(16);
-            ilab.bottomMargin = px(4);
+            ilab.topMargin = px(6);
+            ilab.bottomMargin = px(2);
             page2.addView(inLabel, ilab);
             statusInputs = new StatusBar(this, false);
             statusInputs.setAllInputs(true);
@@ -518,7 +518,9 @@ public class HomeActivity extends Activity {
     /** Poster: focus on page one shows the hero and dock; focus on page two scrolls the screen down to it. */
     private void snapPage(View tile) {
         if (pageScroll == null) return;
-        pageScroll.smoothScrollTo(0, listApps != null && isInside(tile, listApps) ? 0 : page1H);
+        boolean onDock = listApps != null && isInside(tile, listApps);
+        if (onDock) pageScroll.smoothScrollTo(0, 0);
+        else if (pageScroll.getScrollY() < page1H / 2) pageScroll.smoothScrollTo(0, page1H);       // entering page two: align it to the top
     }
 
     /** Poster: the "all apps" tile moves down to page two and focuses its first tile. */
@@ -853,14 +855,13 @@ public class HomeActivity extends Activity {
             t.label = showHidden ? "إخفاء المخفية" : "المخفية (" + hidden.size() + ")";
             mine.add(t);
         }
-        rowScale = Theme.calm ? 1.12f : 1f;
+        rowScale = 1f;
         for (App a : mine) listApps.addView(tile(a));
         List<App> tools = group(true);
         rowScale = 1f;
         List<App> mk = listVendor != null ? vendorGroup() : new ArrayList<App>();
         if (Theme.calm) {                                      // poster page two
             listMore.removeAllViews();
-            rowScale = 0.84f;
             for (App a : rest) listMore.addView(tile(a));
             for (App a : tools) listTools.addView(tile(a));
             if (listVendor != null) for (App a : mk) listVendor.addView(tile(a));

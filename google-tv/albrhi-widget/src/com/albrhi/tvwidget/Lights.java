@@ -170,14 +170,13 @@ final class Lights {
         refresh(c, done);
     }
 
-    /** {on, total} over every light button whose state is known. */
+    /** {on, total} over every light button (one not read yet counts as off). */
     static int[] counts(Context c) {
         int on = 0, total = 0;
         for (Dev d : devices(c)) for (Gang g : d.gangs) {
             Boolean s = stateOf(d.id, g.dp);
-            if (s == null) continue;
-            total++;
-            if (s) on++;
+            total++;                                           // a button not read yet counts as off, so the total never jumps
+            if (s != null && s) on++;
         }
         return new int[] {on, total};
     }
