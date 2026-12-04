@@ -216,6 +216,12 @@ final class TopPills extends LinearLayout {
     /** The card's fill: a faint light when idle, brighter with a thin accent line when focused (or soon). */
     private GradientDrawable cardBg(boolean focused, boolean soon) {
         GradientDrawable g = new GradientDrawable();
+        if (Theme.calm) {                                           // the poster style: a deep glass card with a hairline, a white ring when focused
+            g.setColor(focused ? 0xFF141A2A : 0xFF0C101B);
+            g.setCornerRadius(px(22));
+            g.setStroke(focused ? Math.max(2, px(2)) : Math.max(1, px(1)), focused ? 0xFFFFFFFF : 0xFF1A2133);
+            return g;
+        }
         g.setColor(focused ? 0x2AFFFFFF : 0x14FFFFFF);
         g.setCornerRadius(px(22));
         if (focused) g.setStroke(Math.max(2, px(2)), (Theme.accent & 0x00FFFFFF) | 0xCC000000);
@@ -258,7 +264,9 @@ final class TopPills extends LinearLayout {
         hijri.setText(fmt("d MMMM y", HIJRI, now) + " هـ");
         hijri.setVisibility(Theme.hijri ? VISIBLE : GONE);
         boolean wx = Theme.weather && Weather.text != null;
-        weather.setText(wx ? Weather.text : "");
+        String wtxt = wx ? Weather.text : "";
+        if (wx && Theme.calm) { String[] w = wtxt.split("\\s+"); if (w.length >= 2) wtxt = w[0] + " " + w[1]; }      // the poster keeps the icon and the degrees
+        weather.setText(wtxt);
         weather.setVisibility(wx ? VISIBLE : GONE);
         applySports();
         if (!Theme.sports) return;

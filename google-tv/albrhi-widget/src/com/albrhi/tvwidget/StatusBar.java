@@ -173,7 +173,7 @@ final class StatusBar extends LinearLayout {
         // internet status, next to the settings button
         netPill = new LinearLayout(getContext());
         netPill.setGravity(Gravity.CENTER_VERTICAL);
-        netPill.setBackground(round(Theme.black ? 0x99161616 : 0x990E1530, 20));
+        netPill.setBackground(Theme.calm ? pillBg() : round(Theme.black ? 0x99161616 : 0x990E1530, 20));
         netPill.setPadding(px(12), px(6), px(14), px(6));
         bars = new Bars(getContext());
         netPill.addView(bars, new LinearLayout.LayoutParams(px(20), px(16)));
@@ -185,6 +185,7 @@ final class StatusBar extends LinearLayout {
         txt.addView(netSub, new LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT));
         LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT);
         tp.setMarginStart(px(10));
+        if (Theme.calm) netSub.setVisibility(GONE);              // the poster's top bar keeps one quiet word
         netPill.addView(txt, tp);
         LinearLayout.LayoutParams npl = new LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT);
         npl.setMarginStart(px(12));
@@ -194,8 +195,8 @@ final class StatusBar extends LinearLayout {
         FrameLayout gear = new FrameLayout(getContext());
         GradientDrawable gb = new GradientDrawable();
         gb.setShape(GradientDrawable.OVAL);
-        gb.setColor(Theme.black ? 0xB3161616 : 0xB30E1530);
-        gb.setStroke(Math.max(1, px(1)), 0x33FFFFFF);
+        gb.setColor(Theme.calm ? 0xFF0C101B : Theme.black ? 0xB3161616 : 0xB30E1530);
+        gb.setStroke(Math.max(1, px(1)), Theme.calm ? 0xFF1A2133 : 0x33FFFFFF);
         gear.setBackground(gb);
         ImageView gi = new ImageView(getContext());
         gi.setImageResource(R.drawable.ic_gear);
@@ -280,7 +281,26 @@ final class StatusBar extends LinearLayout {
 
     private boolean allInputs;          // the poster's lower page lists every input; its top bar only the connected ones
 
-    void setAllInputs(boolean all) { allInputs = all; }
+    private boolean lightsOnly;         // the poster's right-hand cluster shows only the lights chip: the inputs live in the top-centre bar
+
+    void setLightsOnly(boolean v) { lightsOnly = v; }
+
+    /** The poster's top-centre bar: every input as one segmented pill ("Home" is the lit segment). */
+    void setAllInputs(boolean all) {
+        allInputs = all;
+        if (all && Theme.calm) {
+            setBackground(pillBg());
+            setPadding(px(4), px(4), px(4), px(4));
+        }
+    }
+
+    private GradientDrawable pillBg() {
+        GradientDrawable g = new GradientDrawable();
+        g.setColor(0xFF0C101B);
+        g.setCornerRadius(px(26));
+        g.setStroke(Math.max(1, px(1)), 0xFF1A2133);
+        return g;
+    }
 
     private void refreshInputs() {
         hdmiBox.removeAllViews();
@@ -302,13 +322,23 @@ final class StatusBar extends LinearLayout {
             public int compare(TvInputInfo a, TvInputInfo b) { return a.getId().compareTo(b.getId()); }
         });
         int n = 0;
+        if (Theme.calm && allInputs) {                           // the lit segment: you are on the home screen
+            TextView home = tv(13.5f, 0xFF07090F, true);
+            home.setText("الرئيسية");
+            home.setPadding(px(14), px(7), px(14), px(7));
+            home.setBackground(round(0xFFEEF1F8, 22));
+            LinearLayout.LayoutParams hl = new LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT);
+            hl.rightMargin = px(2);
+            hdmiBox.addView(home, hl);
+        }
         for (TvInputInfo i : ports) {
             n++;
+            if (lightsOnly) continue;
             int state = TvInputManager.INPUT_STATE_DISCONNECTED;
             try { state = tim.getInputState(i.getId()); } catch (Throwable ignored) { }
             String cec = cecByPort.get(i.getId());
             if (cec != null) state = TvInputManager.INPUT_STATE_CONNECTED;
-            if (Theme.calm && !allInputs && state != TvInputManager.INPUT_STATE_CONNECTED) continue;      // poster: only the devices that are on
+            if (Theme.calm && !allInputs) continue;
             hdmiBox.addView(chip(i, n, state, cec));
         }
         if (!allInputs && Lights.configured(getContext())) {
@@ -356,33 +386,33 @@ final class StatusBar extends LinearLayout {
         final FrameLayout f = new FrameLayout(getContext());
         f.setFocusable(true);
         f.setClickable(true);
-        f.setBackground(round(Theme.black ? 0xFF1A1A1A : 0xFF0F1730, 10));
+        f.setBackground(Theme.calm ? pillBg() : round(Theme.black ? 0xFF1A1A1A : 0xFF0F1730, 10));
         LinearLayout row = new LinearLayout(getContext());
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(px(10), px(6), px(12), px(6));
+        if (Theme.calm) row.setPadding(px(14), px(9), px(16), px(9)); else row.setPadding(px(10), px(6), px(12), px(6));
         android.widget.ImageView ic = new android.widget.ImageView(getContext());
         ic.setImageResource(R.drawable.ic_bulb);
         ic.setColorFilter(k[0] > 0 ? GOLD : MUTED);
         row.addView(ic, new LinearLayout.LayoutParams(px(18), px(18)));
         TextView t = tv(14, k[0] > 0 ? WHITE : MUTED, true);
-        t.setText(k[1] == 0 ? "الإضاءة" : "الإضاءة " + k[0] + "/" + k[1]);
+        t.setText(k[1] == 0 ? "الإضاءة" : Theme.calm ? k[0] + "/" + k[1] : "الإضاءة " + k[0] + "/" + k[1]);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT);
         lp.leftMargin = px(7);
         row.addView(t, lp);
         f.addView(row);
         final GradientDrawable ring = new GradientDrawable();
         ring.setColor(0);
-        ring.setCornerRadius(px(10));
+        ring.setCornerRadius(px(Theme.calm ? 26 : 10));
         ring.setStroke(px(2), 0xFFFFFFFF);
         ring.setAlpha(0);
-        f.setForeground(new android.graphics.drawable.InsetDrawable(ring, Math.round(3 * getResources().getDisplayMetrics().density)));
+        f.setForeground(new android.graphics.drawable.InsetDrawable(ring, Math.round((Theme.calm ? 0 : 3) * getResources().getDisplayMetrics().density)));
         LinearLayout.LayoutParams fl = new LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT);
         fl.leftMargin = px(5);
         fl.rightMargin = px(5);
         f.setLayoutParams(fl);
         f.setOnFocusChangeListener(new View.OnFocusChangeListener() {
             @Override public void onFocusChange(View v, boolean has) {
-                f.animate().scaleX(has ? 1.1f : 1f).scaleY(has ? 1.1f : 1f).setDuration(120).start();
+                f.animate().scaleX(has ? (Theme.calm ? 1.04f : 1.1f) : 1f).scaleY(has ? (Theme.calm ? 1.04f : 1.1f) : 1f).setDuration(120).start();
                 ring.setAlpha(has ? 255 : 0);
             }
         });
@@ -439,10 +469,10 @@ final class StatusBar extends LinearLayout {
         final FrameLayout f = new FrameLayout(getContext());
         f.setFocusable(true);
         f.setClickable(true);
-        f.setBackground(round(Theme.black ? 0xFF1A1A1A : 0xFF0F1730, 10));
+        f.setBackground(Theme.calm ? null : round(Theme.black ? 0xFF1A1A1A : 0xFF0F1730, 10));
         LinearLayout row = new LinearLayout(getContext());
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(px(10), px(6), px(12), px(6));
+        if (Theme.calm) row.setPadding(px(12), px(7), px(12), px(7)); else row.setPadding(px(10), px(6), px(12), px(6));
         View dot = new View(getContext());
         int color = state == TvInputManager.INPUT_STATE_CONNECTED ? GOOD
                 : state == TvInputManager.INPUT_STATE_CONNECTED_STANDBY ? WARN : 0x55FFFFFF;
@@ -451,7 +481,7 @@ final class StatusBar extends LinearLayout {
         g.setColor(color);
         dot.setBackground(g);
         if (state == TvInputManager.INPUT_STATE_CONNECTED) row.addView(dot, new LinearLayout.LayoutParams(px(8), px(8)));
-        TextView t = tv(14, state == TvInputManager.INPUT_STATE_DISCONNECTED ? MUTED : WHITE, true);
+        TextView t = tv(Theme.calm ? 13.5f : 14, state == TvInputManager.INPUT_STATE_DISCONNECTED ? MUTED : WHITE, true);
         t.setText(label(info, n, cec));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT);
         lp.leftMargin = state == TvInputManager.INPUT_STATE_CONNECTED ? px(7) : 0;
@@ -459,17 +489,17 @@ final class StatusBar extends LinearLayout {
         f.addView(row);
         final GradientDrawable ring = new GradientDrawable();   // drawn over the chip, so it never changes its size
         ring.setColor(0);
-        ring.setCornerRadius(px(10));
+        ring.setCornerRadius(px(Theme.calm ? 22 : 10));
         ring.setStroke(px(2), 0xFFFFFFFF);
         ring.setAlpha(0);
-        f.setForeground(new android.graphics.drawable.InsetDrawable(ring, Math.round(3 * getResources().getDisplayMetrics().density)));
+        f.setForeground(new android.graphics.drawable.InsetDrawable(ring, Math.round((Theme.calm ? 0 : 3) * getResources().getDisplayMetrics().density)));
         LinearLayout.LayoutParams fl = new LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT);
-        fl.leftMargin = px(5);
-        fl.rightMargin = px(5);
+        fl.leftMargin = px(Theme.calm ? 1 : 5);
+        fl.rightMargin = px(Theme.calm ? 1 : 5);
         f.setLayoutParams(fl);
         f.setOnFocusChangeListener(new View.OnFocusChangeListener() {
             @Override public void onFocusChange(View v, boolean has) {
-                f.animate().scaleX(has ? 1.1f : 1f).scaleY(has ? 1.1f : 1f).setDuration(120).start();
+                f.animate().scaleX(has ? (Theme.calm ? 1.04f : 1.1f) : 1f).scaleY(has ? (Theme.calm ? 1.04f : 1.1f) : 1f).setDuration(120).start();
                 ring.setAlpha(has ? 255 : 0);
             }
         });

@@ -379,30 +379,28 @@ public class HomeActivity extends Activity {
         }
 
         statusBottom = new StatusBar(this, false);
-        if (Theme.calm && page2 != null) {
-            TextView inLabel = text(13, 0xFF8E9AB8, true);
-            inLabel.setText("المداخل");
-            LinearLayout.LayoutParams ilab = new LinearLayout.LayoutParams(-2, -2);
-            ilab.gravity = Gravity.LEFT;
-            ilab.topMargin = px(6);
-            ilab.bottomMargin = px(2);
-            page2.addView(inLabel, ilab);
+        if (Theme.calm) {                                      // the inputs are one segmented bar at the top centre
             statusInputs = new StatusBar(this, false);
             statusInputs.setAllInputs(true);
-            page2.addView(statusInputs, new LinearLayout.LayoutParams(-1, -2));
+            statusBottom.setLightsOnly(true);
         }
         LinearLayout.LayoutParams sbl = new LinearLayout.LayoutParams(-1, -2);
         sbl.topMargin = px(4);
         if (Theme.calm) {                                      // poster: PS5 and the lights sit in the top bar beside the network
             topRow.removeView(statusTop);
+            topRow.removeView(header);
+            topRow.addView(header, new LinearLayout.LayoutParams(0, -2, 1f));
+            topRow.addView(statusInputs, new LinearLayout.LayoutParams(-2, -2));
             LinearLayout cluster = new LinearLayout(this);
             cluster.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
-            cluster.setGravity(Gravity.CENTER_VERTICAL);
+            cluster.setGravity(Gravity.CENTER_VERTICAL | Gravity.RIGHT);
             cluster.addView(statusBottom, new LinearLayout.LayoutParams(-2, -2));
             LinearLayout.LayoutParams tpl = new LinearLayout.LayoutParams(-2, -2);
             tpl.setMarginStart(px(12));
             cluster.addView(statusTop, tpl);
-            topRow.addView(cluster, new LinearLayout.LayoutParams(-2, -2));
+            LinearLayout.LayoutParams cpl = new LinearLayout.LayoutParams(-2, -2);
+            cpl.setMarginStart(px(14));
+            topRow.addView(cluster, cpl);
         } else {
             col.addView(statusBottom, sbl);
         }
@@ -472,10 +470,10 @@ public class HomeActivity extends Activity {
         f.setClickable(true);
         final GradientDrawable bg = new GradientDrawable();
         bg.setCornerRadius(px(19));
-        bg.setColor(solid ? 0xFAFFFFFF : 0x40FFFFFF);
-        bg.setStroke(Math.max(1, px(1)), solid ? 0xFFFFFFFF : 0x66FFFFFF);
+        bg.setColor(Theme.calm ? (solid ? 0xFFEEF1F8 : 0xFF10141F) : solid ? 0xFAFFFFFF : 0x40FFFFFF);
+        bg.setStroke(Math.max(1, px(1)), Theme.calm ? (solid ? 0xFFEEF1F8 : 0xFF1A2133) : solid ? 0xFFFFFFFF : 0x66FFFFFF);
         f.setBackground(bg);
-        final TextView t = text(15, solid ? 0xFF0B1226 : 0xFFFFFFFF, true);
+        final TextView t = text(15, solid ? (Theme.calm ? 0xFF07090F : 0xFF0B1226) : 0xFFFFFFFF, true);
         t.setGravity(Gravity.CENTER);
         t.setText(label);
         t.setPadding(px(24), 0, px(24), 0);
@@ -483,7 +481,7 @@ public class HomeActivity extends Activity {
         final GradientDrawable ring = new GradientDrawable();
         ring.setColor(0);
         ring.setCornerRadius(px(22));
-        ring.setStroke(px(3), solid ? 0xFF1E88E5 : 0xFFFFFFFF);
+        ring.setStroke(px(3), solid && !Theme.calm ? 0xFF1E88E5 : 0xFFFFFFFF);
         ring.setAlpha(0);
         f.setForeground(new android.graphics.drawable.InsetDrawable(ring, Math.round(3 * getResources().getDisplayMetrics().density)));
         f.setOnFocusChangeListener(new View.OnFocusChangeListener() {

@@ -55,8 +55,8 @@ final class Theme {
         calm = p.getBoolean("calm", false);
         if (calm) {                                                 // the poster style: its own hero, a flat near-black background, no app tint
             clean = false;
-            base = 0xFF0A0D16;
-            glow = 0xFF0A0D16;
+            base = 0xFF07090F;
+            glow = 0xFF07090F;
             follow = false;
         }
         autoClean = p.getBoolean("autoclean", false);
