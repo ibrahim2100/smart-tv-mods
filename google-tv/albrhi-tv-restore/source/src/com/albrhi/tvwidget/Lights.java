@@ -135,6 +135,27 @@ final class Lights {
     /** True or false when known, null when this button's state has not been read yet. */
     static Boolean stateOf(String devId, String dp) { synchronized (STATE) { return STATE.get(devId + ":" + dp); } }
 
+    private static long lastRefresh = 0;
+
+    /** Refreshes at most every 5 minutes (the cloud has call limits), then runs {@code done} on the main thread. */
+    static void refreshThrottled(Context c, Done done) {
+        if (!configured(c) || System.currentTimeMillis() - lastRefresh < 300000L) return;
+        lastRefresh = System.currentTimeMillis();
+        refresh(c, done);
+    }
+
+    /** {on, total} over every light button whose state is known. */
+    static int[] counts(Context c) {
+        int on = 0, total = 0;
+        for (Dev d : devices(c)) for (Gang g : d.gangs) {
+            Boolean s = stateOf(d.id, g.dp);
+            if (s == null) continue;
+            total++;
+            if (s) on++;
+        }
+        return new int[] {on, total};
+    }
+
     static String viaOf(String devId) { synchronized (STATE) { return VIA.get(devId); } }
 
     private static void remember(String devId, String dp, boolean on, String via) {

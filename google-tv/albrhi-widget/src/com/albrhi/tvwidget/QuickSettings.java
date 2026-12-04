@@ -220,7 +220,7 @@ final class QuickSettings {
     // ---- light switches (Smart Life / Tuya) -------------------------------------------------
 
     /** Each button of your switches as a tile (OK flips it, the panel stays open), then the routines. */
-    private static void lights(final Context c, final View anchor, final Runnable onClose) {
+    static void lights(final Context c, final View anchor, final Runnable onClose) {
         if (Lights.configured(c)) Lights.refresh(c, new Lights.Done() { public void onDone(String error) { Panel.refresh(); } });
         Panel.show(c, "الإضاءة", "محلي أولًا، وبالسحابة عند الحاجة", new Panel.Builder() { public List<Sheet.Item> items() {
             List<Sheet.Item> items = Sheet.list();

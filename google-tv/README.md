@@ -223,3 +223,8 @@ The full Arabic reference (every change made to the TV, performance notes, phone
 - Phone pairing is plain HTTP on your home network only (it rejects any outside address), unencrypted; the token never leaves the LAN. The encryption decision is deferred and explained in the kit's README.
 - The `Albrhi Remote Control` accessibility service doesn't read or store the screen; it acts only on requests from a paired phone.
 - No keys, tokens or backups in git. The TV address lives in your local `device.conf`.
+
+---
+
+## 💡 الإضاءة الذكية · Smart lights
+Smart Life / Tuya من التلفزيون (محلي ثم سحابة)، مشاهد، أزرار ريموت بضغطتين، وإطفاء مع التلفزيون: **[docs/LIGHTS.md](docs/LIGHTS.md)**. · Smart Life / Tuya from the TV (local first, cloud fallback), scenes, double-press remote buttons and lights-off-with-TV: **[docs/LIGHTS.md](docs/LIGHTS.md)**.

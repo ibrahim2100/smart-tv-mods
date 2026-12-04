@@ -295,6 +295,52 @@ final class StatusBar extends LinearLayout {
             if (cec != null) state = TvInputManager.INPUT_STATE_CONNECTED;
             hdmiBox.addView(chip(i, n, state, cec));
         }
+        if (Lights.configured(getContext())) {
+            hdmiBox.addView(lightsChip());
+            Lights.refreshThrottled(getContext(), new Lights.Done() { public void onDone(String error) { refreshInputs(); } });
+        }
+    }
+
+    /** A small chip next to the inputs: how many lights are on; OK opens the lights panel. */
+    private View lightsChip() {
+        int[] k = Lights.counts(getContext());
+        final FrameLayout f = new FrameLayout(getContext());
+        f.setFocusable(true);
+        f.setClickable(true);
+        f.setBackground(round(Theme.black ? 0xFF1A1A1A : 0xFF0F1730, 10));
+        LinearLayout row = new LinearLayout(getContext());
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(px(10), px(6), px(12), px(6));
+        android.widget.ImageView ic = new android.widget.ImageView(getContext());
+        ic.setImageResource(R.drawable.ic_bulb);
+        ic.setColorFilter(k[0] > 0 ? GOLD : MUTED);
+        row.addView(ic, new LinearLayout.LayoutParams(px(18), px(18)));
+        TextView t = tv(14, k[0] > 0 ? WHITE : MUTED, true);
+        t.setText(k[1] == 0 ? "الإضاءة" : "الإضاءة " + k[0] + "/" + k[1]);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT);
+        lp.leftMargin = px(7);
+        row.addView(t, lp);
+        f.addView(row);
+        final GradientDrawable ring = new GradientDrawable();
+        ring.setColor(0);
+        ring.setCornerRadius(px(10));
+        ring.setStroke(px(2), 0xFFFFFFFF);
+        ring.setAlpha(0);
+        f.setForeground(new android.graphics.drawable.InsetDrawable(ring, Math.round(3 * getResources().getDisplayMetrics().density)));
+        LinearLayout.LayoutParams fl = new LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT);
+        fl.leftMargin = px(5);
+        fl.rightMargin = px(5);
+        f.setLayoutParams(fl);
+        f.setOnFocusChangeListener(new View.OnFocusChangeListener() {
+            @Override public void onFocusChange(View v, boolean has) {
+                f.animate().scaleX(has ? 1.1f : 1f).scaleY(has ? 1.1f : 1f).setDuration(120).start();
+                ring.setAlpha(has ? 255 : 0);
+            }
+        });
+        f.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { QuickSettings.lights(getContext(), f, null); }
+        });
+        return f;
     }
 
     /** Turns what a device reports over CEC ("Playstation 5", "Denon AVR") into a short friendly name. */

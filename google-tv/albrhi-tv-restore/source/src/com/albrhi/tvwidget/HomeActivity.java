@@ -174,6 +174,8 @@ public class HomeActivity extends Activity {
         prefs = getSharedPreferences("layout", MODE_PRIVATE);
         LayoutBackup.ensureImportDir(this);
         LayoutBackup.importPending(this);     // a layout.json pushed from the Mac (see restore.sh)
+        final android.content.Context healCtx = getApplicationContext();
+        new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(new Runnable() { public void run() { ControlService.heal(healCtx); } }, 6000);
         loadHidden();
         loadNames();
         Fixtures.init(this);

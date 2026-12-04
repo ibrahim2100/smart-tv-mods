@@ -35,6 +35,32 @@ public class ControlService extends AccessibilityService {
         } catch (Throwable ignored) { }
     }
 
+    private static long lastHeal = 0;
+
+    /**
+     * If the service is not running (after an app update, for example) and we may write secure settings, switch it off
+     * and on again so Android binds it. At most once a minute; does nothing without the WRITE_SECURE_SETTINGS grant.
+     */
+    static void heal(final android.content.Context c) {
+        if (ready() || System.currentTimeMillis() - lastHeal < 60000L) return;
+        lastHeal = System.currentTimeMillis();
+        try {
+            if (c.checkSelfPermission("android.permission.WRITE_SECURE_SETTINGS") != android.content.pm.PackageManager.PERMISSION_GRANTED) return;
+            final String me = c.getPackageName() + "/" + ControlService.class.getName();
+            final android.content.ContentResolver cr = c.getContentResolver();
+            String cur = android.provider.Settings.Secure.getString(cr, android.provider.Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
+            final String others = cur == null ? "" : cur.replace(me, "").replace("::", ":").replaceAll("^:|:$", "");
+            android.provider.Settings.Secure.putString(cr, android.provider.Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES, others);
+            new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(new Runnable() { public void run() {
+                try {
+                    android.provider.Settings.Secure.putString(cr, android.provider.Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES,
+                            others.length() == 0 ? me : others + ":" + me);
+                    android.provider.Settings.Secure.putInt(cr, android.provider.Settings.Secure.ACCESSIBILITY_ENABLED, 1);
+                } catch (Throwable ignored) { }
+            } }, 900);
+        } catch (Throwable ignored) { }
+    }
+
     static ControlService get() { return inst; }
 
     private android.content.BroadcastReceiver screenOff;
