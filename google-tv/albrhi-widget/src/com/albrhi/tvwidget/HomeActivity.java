@@ -138,6 +138,10 @@ public class HomeActivity extends Activity {
         heroSub.setVisibility(Theme.rows == 2 || Theme.clean ? View.GONE : View.VISIBLE);
         heroName.setVisibility(Theme.clean ? View.GONE : View.VISIBLE);       // the clean layout drops the name, the two buttons and the artwork
         heroBtns.setVisibility(Theme.clean ? View.GONE : View.VISIBLE);
+        int titles = Theme.calm ? View.GONE : View.VISIBLE;                  // the calm style drops the section titles
+        if (appsHeadView != null) appsHeadView.setVisibility(titles);
+        if (toolsLabel != null) toolsLabel.setVisibility(titles);
+        if (vendorLabel != null) vendorLabel.setVisibility(titles);
     }
 
     /** Fallback (settings changed while the home was not on screen): rebuild once. */
@@ -146,7 +150,7 @@ public class HomeActivity extends Activity {
         if (header != null && (Safe.level(this) != appliedSafe || !look().equals(appliedLook))) recreate();
     }
 
-    private static String look() { return Theme.index + "|" + Theme.rows + "|" + Theme.clean + "|" + Theme.sports + Theme.hijri + Theme.weather + Theme.clock24 + Theme.follow + "|" + Theme.name; }
+    private static String look() { return Theme.index + "|" + Theme.rows + "|" + Theme.clean + "|" + Theme.calm + "|" + Theme.sports + Theme.hijri + Theme.weather + Theme.clock24 + Theme.follow + "|" + Theme.name; }
     private float dn;
 
     /** Tile width in dp: smaller with larger screen margins, and smaller again with two rows so both fit. */
@@ -684,12 +688,12 @@ public class HomeActivity extends Activity {
         for (App a : mine) listApps.addView(tile(a));
         List<App> tools = group(true);
         for (App a : tools) listTools.addView(tile(a));
-        toolsLabel.setVisibility(tools.isEmpty() ? View.GONE : View.VISIBLE);
+        toolsLabel.setVisibility(tools.isEmpty() || Theme.calm ? View.GONE : View.VISIBLE);
         rowTools.setVisibility(tools.isEmpty() ? View.GONE : View.VISIBLE);
         if (listVendor != null) {
             List<App> mk = vendorGroup();
             for (App a : mk) listVendor.addView(tile(a));
-            vendorLabel.setVisibility(mk.isEmpty() ? View.GONE : View.VISIBLE);
+            vendorLabel.setVisibility(mk.isEmpty() || Theme.calm ? View.GONE : View.VISIBLE);
             rowVendor.setVisibility(mk.isEmpty() ? View.GONE : View.VISIBLE);
         }
 
@@ -731,7 +735,7 @@ public class HomeActivity extends Activity {
             Bitmap out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
             Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
             p.setShader(new BitmapShader(src, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP));
-            new Canvas(out).drawRoundRect(0, 0, w, h, px(14), px(14), p);
+            new Canvas(out).drawRoundRect(0, 0, w, h, px(Theme.calm ? 22 : 14), px(Theme.calm ? 22 : 14), p);
             src.recycle();
             return out;
         } catch (Throwable t) {
@@ -783,18 +787,18 @@ public class HomeActivity extends Activity {
         t.setAlpha(dim ? 0.4f : 1f);
         GradientDrawable bg = new GradientDrawable();
         bg.setColor(0xFF1A1E2B);
-        bg.setCornerRadius(px(14));
+        bg.setCornerRadius(px(Theme.calm ? 22 : 14));
         if (a.tile == null) {          // no prepared picture: fall back to clipping the live drawable
             t.setBackground(bg);
             t.setClipToOutline(true);
             t.setOutlineProvider(new ViewOutlineProvider() {
-                @Override public void getOutline(View v, Outline o) { o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), px(14)); }
+                @Override public void getOutline(View v, Outline o) { o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), px(Theme.calm ? 22 : 14)); }
             });
         }
 
         if (special) {
             GradientDrawable sg = new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{0xFF2A2F3F, 0xFF1B1F2B});
-            sg.setCornerRadius(px(14));
+            sg.setCornerRadius(px(Theme.calm ? 22 : 14));
             t.setBackground(sg);
             TextView g = new TextView(this);
             g.setText(showHidden ? "رجوع" : hidden.size() + " مخفية");
@@ -823,7 +827,7 @@ public class HomeActivity extends Activity {
 
         final GradientDrawable ring = new GradientDrawable();   // drawn over the tile, never changes its size
         ring.setColor(0);
-        ring.setCornerRadius(px(14));
+        ring.setCornerRadius(px(Theme.calm ? 22 : 14));
         ring.setStroke(px(2.5f), isMoving ? GOLD : 0xFFFFFFFF);
         ring.setAlpha(isMoving ? 255 : 0);
         final android.graphics.drawable.Drawable fgd = Theme.clean && !isMoving ? focusFrame()

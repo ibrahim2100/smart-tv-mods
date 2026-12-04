@@ -113,7 +113,7 @@ final class TopPills extends LinearLayout {
         LinearLayout timeRow = new LinearLayout(getContext());
         timeRow.setLayoutDirection(LAYOUT_DIRECTION_LTR);
         timeRow.setGravity(Gravity.BOTTOM);
-        clock = tv(42, WHITE, false);
+        clock = tv(Theme.calm ? 68 : 42, WHITE, false);
         clock.setTypeface(Fonts.medium);
         ampm = tv(15, GOLD, true);
         timeRow.addView(clock);
@@ -126,7 +126,7 @@ final class TopPills extends LinearLayout {
         LinearLayout line = new LinearLayout(getContext());          // date and weather on one line
         line.setLayoutDirection(LAYOUT_DIRECTION_LTR);
         line.setGravity(Gravity.CENTER_VERTICAL);
-        date = tv(16, WHITE, true);
+        date = Theme.calm ? tv(16, 0xFFB4BED6, false) : tv(16, WHITE, true);
         weather = tv(14, MUTED, false);
         line.addView(date, wrap());
         LinearLayout.LayoutParams wl = wrap();

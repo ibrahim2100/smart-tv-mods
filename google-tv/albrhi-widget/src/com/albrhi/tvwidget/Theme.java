@@ -25,6 +25,8 @@ final class Theme {
     static int rows = 1;
     /** The clean layout: no app name, no Open/Options buttons, no big artwork behind; bigger tiles and a framed focus. */
     static boolean clean;
+    /** The calm cinematic style: a big quiet clock, no section titles, rounder glass tiles, softer focus. */
+    static boolean calm;
     /** Free memory by ending background apps before opening an app when RAM is low. Off by default: it can close the app you just left. */
     static boolean autoClean;
     static String name = "";
@@ -50,6 +52,7 @@ final class Theme {
         sports = p.getBoolean("sports", false);
         rows = p.getInt("rows", 1) >= 2 ? 2 : 1;
         clean = p.getBoolean("clean", false);
+        calm = p.getBoolean("calm", false);
         autoClean = p.getBoolean("autoclean", false);
         name = p.getString("name", "");
         WidgetView.CARD = black ? 0xFF161616 : 0xFF121B38;

@@ -212,6 +212,7 @@ final class StatusBar extends LinearLayout {
     private void buildBottom() {
         TextView title = tv(15, MUTED, true);
         title.setText("المداخل");
+        if (Theme.calm) title.setVisibility(GONE);              // the calm style drops the captions
         LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT);
         tl.setMarginEnd(px(14));
         addView(title, tl);
