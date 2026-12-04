@@ -1390,28 +1390,29 @@ public class HomeActivity extends Activity {
     }
 
     /**
-     * The four scenes, worked out from your own switches: "all on" skips the yellow bulb (the manual one), "all off" really
-     * switches everything off, "calm" leaves only the small lights on, "bright" switches everything on, the yellow one too.
+     * The four scenes, worked out from your own switches: "bright" switches everything on (the yellow bulb too), "calm"
+     * leaves only the small lights on, "sleep" switches everything off but the yellow bulb, "all off" really switches
+     * everything off.
      */
     private List<Scene> scenes() {
-        Scene on = scene("تشغيل الكل", "يشغّل كل اللمبات ما عدا الصفراء", R.drawable.ic_bulb);
-        Scene off = scene("إطفاء الكل", "يطفئ كل اللمبات حتى الصفراء", R.drawable.ic_power);
-        Scene calm = scene("هادئ", "اللمبات الصغيرة فقط، وكل الباقي مطفأ", R.drawable.ic_moon);
         Scene bright = scene("مضيء", "يشغّل كل اللمبات مع الصفراء", R.drawable.ic_sun);
+        Scene calm = scene("هادئ", "اللمبات الصغيرة فقط، وكل الباقي مطفأ", R.drawable.ic_moon);
+        Scene sleep = scene("نوم", "يطفئ كل شيء ويبقي الصفراء فقط", R.drawable.ic_bed);
+        Scene off = scene("إطفاء الكل", "يطفئ كل اللمبات حتى الصفراء", R.drawable.ic_power);
         for (Lights.Dev d : Lights.devices(this)) {
             for (Lights.Gang g : d.gangs) {
                 boolean small = g.name != null && g.name.contains("صغير");
-                if (!g.manual) act(on, d, g, true);
-                act(off, d, g, false);
-                act(calm, d, g, small);
                 act(bright, d, g, true);
+                act(calm, d, g, small);
+                act(sleep, d, g, g.manual);              // the manual (yellow) bulb is the one that stays on
+                act(off, d, g, false);
             }
         }
         List<Scene> out = new ArrayList<Scene>();
-        out.add(on);
-        out.add(off);
-        out.add(calm);
         out.add(bright);
+        out.add(calm);
+        out.add(sleep);
+        out.add(off);
         return out;
     }
 
