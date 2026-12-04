@@ -68,6 +68,8 @@ final class QuickSettings {
             // the rest, as quiet rows
             items.add(Sheet.Item.of("المفتوحة", R.drawable.ic_apps, new Runnable() { public void run() { Sheet.chained = true; recents(c, anchor, onClose); } })
                     .value("التطبيقات").tile());
+            items.add(Sheet.Item.of("النوم", R.drawable.ic_power, new Runnable() { public void run() { Sheet.chained = true; sleep(c, anchor, onClose); } })
+                    .value(SleepTimer.remaining(c) == null ? "مؤقت" : SleepTimer.remaining(c)).tile());
             items.add(Sheet.Item.of("المكيف", R.drawable.ic_snow, new Runnable() { public void run() { Sheet.chained = true; ac(c, anchor, onClose); } })
                     .value(!Ac.hasToken(c) ? "غير مربوط" : Ac.list(c).size() + " أوامر").tile());
             items.add(Sheet.Item.of("الإضاءة", R.drawable.ic_bulb, new Runnable() { public void run() { Sheet.chained = true; lights(c, anchor, onClose); } })
@@ -115,6 +117,8 @@ final class QuickSettings {
             items.add(flag(c, "تخطيط مبسّط", "clean", Theme.clean, "بدون اسم التطبيق وأزرار فتح وخيارات وصورة الخلفية، وبلاطات أكبر بإطار أنيق"));
             items.add(flag(c, "التصميم الجديد «لوحة»", "calm", Theme.calm, "بطل كبير يتبع التطبيق، ورصيف من خمسة تطبيقات وزر «كل التطبيقات»، وبدون صفوف وعناوين"));
             items.add(Sheet.Item.header("الشريط العلوي"));
+            items.add(flag(c, "مواقيت الصلاة", "prayer", Theme.prayer, "الصلاة القادمة تحت التاريخ، تُحسب على التلفزيون حسب موقعك"));
+            if (Theme.prayer) items.add(flag(c, "بطاقة عند كل صلاة", "prayerAlert", Theme.prayerAlert, "بطاقة صغيرة وقت الصلاة دون أي صوت"));
             items.add(flag(c, "الوقت بنظام 24 ساعة", "clock24", Theme.clock24, null));
             items.add(flag(c, "التاريخ الهجري", "hijri", Theme.hijri, null));
             items.add(flag(c, "الطقس", "weather", Theme.weather, "حسب موقعك من الـIP"));
@@ -137,7 +141,7 @@ final class QuickSettings {
 
     /** A row with a real switch; OK flips it, saves it, and the panel redraws. */
     private static Sheet.Item flag(final Context c, String title, final String key, final boolean on, String sub) {
-        Sheet.Item it = Sheet.Item.of(title, R.drawable.ic_eye, new Runnable() { public void run() { Theme.set(c, key, !on); } }).toggle(on);
+        Sheet.Item it = Sheet.Item.of(title, R.drawable.ic_eye, new Runnable() { public void run() { Theme.set(c, key, !on); if ("prayerAlert".equals(key)) Prayer.schedule(c); } }).toggle(on);
         return sub == null ? it : it.sub(sub);
     }
 
@@ -268,6 +272,31 @@ final class QuickSettings {
                 Lights.disconnect(c);
                 Panel.refresh();
             } }).sub("يمسح الأجهزة والمفاتيح من التلفزيون").danger().stay());
+            return items;
+        } }, null, closer(c, onClose));
+    }
+
+    // ---- sleep timer ------------------------------------------------------------------------
+
+    /** Pick a time: the TV goes to standby after it (a card warns a minute before) and the lights follow. */
+    private static void sleep(final Context c, final View anchor, final Runnable onClose) {
+        Panel.show(c, "مؤقت النوم", "يُطفأ التلفزيون بعد المدة، وتنطفئ الإضاءة معه", new Panel.Builder() { public List<Sheet.Item> items() {
+            List<Sheet.Item> items = Sheet.list();
+            items.add(back(c, anchor, onClose));
+            String left = SleepTimer.remaining(c);
+            if (left != null) {
+                items.add(Sheet.Item.header("يعمل الآن · " + left));
+                items.add(Sheet.Item.of("إيقاف المؤقت", R.drawable.ic_trash, new Runnable() { public void run() { SleepTimer.cancel(c); } }).danger());
+            }
+            items.add(Sheet.Item.header("اختر المدة"));
+            final int[] mins = {15, 30, 45, 60, 90, 120};
+            for (final int m : mins) {
+                items.add(Sheet.Item.of(m == 60 ? "ساعة" : m == 120 ? "ساعتان" : m == 90 ? "ساعة ونصف" : m + " دقيقة", R.drawable.ic_power,
+                        new Runnable() { public void run() { SleepTimer.start(c, m); } }));
+            }
+            items.add(Sheet.Item.header("الآن"));
+            items.add(Sheet.Item.of("إطفاء التلفزيون الآن", R.drawable.ic_power, new Runnable() { public void run() { SleepTimer.off(c); } })
+                    .sub("نفس زر الإطفاء في الجوال").danger());
             return items;
         } }, null, closer(c, onClose));
     }

@@ -37,7 +37,7 @@ final class TopPills extends LinearLayout {
     };
     private final Runnable onData = new Runnable() { public void run() { update(); } };
 
-    private TextView clock, ampm, date, hijri, weather;
+    private TextView clock, ampm, date, hijri, weather, prayerLine;
     private TextView mMeta, mHome, mAway, mTime, mCount;
     private ImageView bHome, bAway;
     private boolean mSoon;
@@ -135,6 +135,10 @@ final class TopPills extends LinearLayout {
         LinearLayout.LayoutParams dp = wrap();
         dp.topMargin = px(2);
         block.addView(line, dp);
+        prayerLine = tv(14, 0xFF8AA4FF, false);
+        LinearLayout.LayoutParams pp = wrap();
+        pp.topMargin = px(3);
+        block.addView(prayerLine, pp);
         hijri = tv(13, MUTED, false);
         LinearLayout.LayoutParams hp = wrap();
         hp.topMargin = px(3);
@@ -263,6 +267,11 @@ final class TopPills extends LinearLayout {
         date.setText(fmt("EEEE d MMMM", GREG, now));
         hijri.setText(fmt("d MMMM y", HIJRI, now) + " هـ");
         hijri.setVisibility(Theme.hijri ? VISIBLE : GONE);
+        if (Theme.prayer) {
+            long[] n = Prayer.next(getContext(), now);
+            prayerLine.setText(PrayerTimes.NAMES[(int) n[0]] + " " + fmt(Theme.clock24 ? "HH:mm" : "h:mm a", GREG, n[1]) + " · " + Prayer.left(n[1] - now));
+            prayerLine.setVisibility(VISIBLE);
+        } else prayerLine.setVisibility(GONE);
         boolean wx = Theme.weather && Weather.text != null;
         String wtxt = wx ? Weather.text : "";
         if (wx && Theme.calm) { String[] w = wtxt.split("\\s+"); if (w.length >= 2) wtxt = w[0] + " " + w[1]; }      // the poster keeps the icon and the degrees

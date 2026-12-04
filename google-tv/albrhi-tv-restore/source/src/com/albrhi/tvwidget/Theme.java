@@ -27,6 +27,8 @@ final class Theme {
     static boolean clean;
     /** The calm cinematic style: a big quiet clock, no section titles, rounder glass tiles, softer focus. */
     static boolean calm;
+    /** Next prayer under the date, worked out on the TV; the alert is a quiet card at each prayer. */
+    static boolean prayer, prayerAlert;
     /** Free memory by ending background apps before opening an app when RAM is low. Off by default: it can close the app you just left. */
     static boolean autoClean;
     static String name = "";
@@ -53,6 +55,8 @@ final class Theme {
         rows = p.getInt("rows", 1) >= 2 ? 2 : 1;
         clean = p.getBoolean("clean", false);
         calm = p.getBoolean("calm", false);
+        prayer = p.getBoolean("prayer", true);
+        prayerAlert = p.getBoolean("prayerAlert", false);
         if (calm) {                                                 // the poster style: its own hero, a flat near-black background, no app tint
             clean = false;
             base = 0xFF07090F;

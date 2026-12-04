@@ -53,6 +53,7 @@ public class AppService extends Service {
     @Override public int onStartCommand(Intent i, int flags, int startId) {
         Fixtures.init(this);
         Alerts.schedule(this);
+        Prayer.schedule(this);
         String a = i == null ? null : i.getAction();
         if (Alerts.ACTION_PRE.equals(a) || ACTION_TEST.equals(a)) alertPre();
         else if (Alerts.ACTION_KICK.equals(a)) { alertKick(); startPolling(); }
