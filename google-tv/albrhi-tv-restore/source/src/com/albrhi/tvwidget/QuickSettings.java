@@ -68,6 +68,8 @@ final class QuickSettings {
             // the rest, as quiet rows
             items.add(Sheet.Item.of("المفتوحة", R.drawable.ic_apps, new Runnable() { public void run() { Sheet.chained = true; recents(c, anchor, onClose); } })
                     .value("التطبيقات").tile());
+            items.add(Sheet.Item.of("الصلاة", R.drawable.ic_pin, new Runnable() { public void run() { Sheet.chained = true; prayer(c, anchor, onClose); } })
+                    .value(!Theme.prayer ? "متوقفة" : Theme.prayerMethod == 1 ? "الجعفري" : "أم القرى").tile());
             items.add(Sheet.Item.of("النوم", R.drawable.ic_power, new Runnable() { public void run() { Sheet.chained = true; sleep(c, anchor, onClose); } })
                     .value(SleepTimer.remaining(c) == null ? "مؤقت" : SleepTimer.remaining(c)).tile());
             items.add(Sheet.Item.of("المكيف", R.drawable.ic_snow, new Runnable() { public void run() { Sheet.chained = true; ac(c, anchor, onClose); } })
@@ -117,14 +119,6 @@ final class QuickSettings {
             items.add(flag(c, "تخطيط مبسّط", "clean", Theme.clean, "بدون اسم التطبيق وأزرار فتح وخيارات وصورة الخلفية، وبلاطات أكبر بإطار أنيق"));
             items.add(flag(c, "التصميم الجديد «لوحة»", "calm", Theme.calm, "بطل كبير يتبع التطبيق، ورصيف من خمسة تطبيقات وزر «كل التطبيقات»، وبدون صفوف وعناوين"));
             items.add(Sheet.Item.header("الشريط العلوي"));
-            items.add(flag(c, "مواقيت الصلاة", "prayer", Theme.prayer, "الصلاة القادمة تحت التاريخ، تُحسب على التلفزيون حسب موقعك"));
-            if (Theme.prayer) {
-                items.add(Sheet.Item.of("طريقة الحساب", R.drawable.ic_pin, new Runnable() { public void run() {
-                    Theme.set(c, "prayerMethod", Theme.prayerMethod == 1 ? 0 : 1);
-                    Prayer.schedule(c);
-                } }).value(PrayerTimes.METHODS[Theme.prayerMethod]).sub("أم القرى، أو الجعفري (معهد ليفا، قم)").stay());
-                items.add(flag(c, "بطاقة عند كل صلاة", "prayerAlert", Theme.prayerAlert, "بطاقة صغيرة وقت الصلاة دون أي صوت"));
-            }
             items.add(flag(c, "بطاقة عند تشغيل جهاز", "inputoffer", InputOffer.enabled(c), "مثل PS5: بطاقة تعرض التحويل إليه بزر OK"));
             items.add(flag(c, "الدوك الذكي", "smartdock", Theme.smartDock, "أكثر خمسة تطبيقات تفتحها تصعد للدوك تلقائيًا"));
             items.add(flag(c, "الوقت بنظام 24 ساعة", "clock24", Theme.clock24, null));
@@ -282,6 +276,33 @@ final class QuickSettings {
             } }).sub("يمسح الأجهزة والمفاتيح من التلفزيون").danger().stay());
             return items;
         } }, null, closer(c, onClose));
+    }
+
+    // ---- prayer times -----------------------------------------------------------------------
+
+    /** Switch the prayer times on or off, pick the method (Umm al-Qura or Jafari), and the optional card at each prayer. */
+    static void prayer(final Context c, final View anchor, final Runnable onClose) {
+        Panel.show(c, "مواقيت الصلاة", "تُحسب على التلفزيون حسب موقعك، بدون إنترنت", new Panel.Builder() { public List<Sheet.Item> items() {
+            List<Sheet.Item> items = Sheet.list();
+            items.add(back(c, anchor, onClose));
+            items.add(flag(c, "إظهار مواقيت الصلاة", "prayer", Theme.prayer, "الصلاة القادمة تحت التاريخ، وصفحة «اليوم»، وشاشة التوقف"));
+            if (Theme.prayer) {
+                items.add(Sheet.Item.header("طريقة الحساب"));
+                items.add(method(c, 0, "أم القرى", "خمس صلوات: الفجر، الظهر، العصر، المغرب، العشاء"));
+                items.add(method(c, 1, "الجعفري (معهد ليفا، قم)", "ثلاثة أوقات: الفجر، الظهر والعصر، المغرب والعشاء"));
+                items.add(Sheet.Item.header("التنبيه"));
+                items.add(flag(c, "بطاقة عند كل وقت صلاة", "prayerAlert", Theme.prayerAlert, "بطاقة صغيرة دون أي صوت"));
+            }
+            return items;
+        } }, null, closer(c, onClose));
+    }
+
+    /** One choice of method: a tick shows the one in use. */
+    private static Sheet.Item method(final Context c, final int m, String title, String sub) {
+        return Sheet.Item.of(title, R.drawable.ic_pin, new Runnable() { public void run() {
+            Theme.set(c, "prayerMethod", m);
+            Prayer.schedule(c);
+        } }).value(Theme.prayerMethod == m ? "✓ مختارة" : null).sub(sub).stay();
     }
 
     // ---- sleep timer ------------------------------------------------------------------------

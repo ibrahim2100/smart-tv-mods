@@ -75,12 +75,21 @@ final class PrayerTimes {
 
     private static long at(long dayStart, double hours) { return dayStart + Math.round(hours * 60) * 60000L; }
 
-    /** The next prayer after {@code now}: {name index 0..4, time}. After Isha it is tomorrow's Fajr. */
+    /** The name shown for prayer {@code idx} (0..4): Jafari prays in three times, so Dhuhr+Asr and Maghrib+Isha share a name. */
+    static String nameOf(int idx, int method) {
+        if (method == 1) return idx == 0 ? "الفجر" : idx == 1 ? "الظهر والعصر" : "المغرب والعشاء";
+        return NAMES[idx];
+    }
+
+    /** The prayers that start a time of prayer: all five for Umm al-Qura, Fajr / Dhuhr / Maghrib for Jafari. */
+    static boolean starts(int idx, int method) { return method != 1 || idx == 0 || idx == 1 || idx == 3; }
+
+    /** The next time of prayer after {@code now}: {name index 0..4, time}. After the last one it is tomorrow's Fajr. */
     static long[] next(long now, double lat, double lon, TimeZone tz, int method) {
         Calendar c = Calendar.getInstance(tz);
         c.setTimeInMillis(now);
         long[] t = day(c.get(Calendar.YEAR), c.get(Calendar.MONTH) + 1, c.get(Calendar.DAY_OF_MONTH), lat, lon, tz, method);
-        for (int i = 0; i < 5; i++) if (t[i] > now) return new long[]{i, t[i]};
+        for (int i = 0; i < 5; i++) if (starts(i, method) && t[i] > now) return new long[]{i, t[i]};
         c.add(Calendar.DAY_OF_MONTH, 1);
         t = day(c.get(Calendar.YEAR), c.get(Calendar.MONTH) + 1, c.get(Calendar.DAY_OF_MONTH), lat, lon, tz, method);
         return new long[]{0, t[0]};

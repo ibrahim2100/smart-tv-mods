@@ -77,7 +77,7 @@ final class Prayer {
         Theme.load(c);
         if (Theme.prayerAlert && idx >= 0 && idx < 5) {
             java.text.SimpleDateFormat f = new java.text.SimpleDateFormat(Theme.clock24 ? "HH:mm" : "h:mm a", java.util.Locale.forLanguageTag("ar"));
-            Notice.show(c, Notice.DONE, R.drawable.ic_bell, 0xFF8DB4FF, "مواقيت الصلاة", "حان وقت صلاة " + PrayerTimes.NAMES[idx],
+            Notice.show(c, Notice.DONE, R.drawable.ic_bell, 0xFF8DB4FF, "مواقيت الصلاة", "حان وقت صلاة " + PrayerTimes.nameOf(idx, Theme.prayerMethod),
                     f.format(new java.util.Date(at)), null);
         }
         schedule(c);

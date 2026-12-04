@@ -80,18 +80,27 @@ final class Panel {
         int w = Math.round((calm ? 400 : 430) * dn);
         int topMargin = Safe.v(c) + Math.round(6 * dn);
         int reserve = Math.round((36 + 34 + (subtitle != null ? 22 : 0) + (footer != null ? 58 : 0) + 10) * dn);
-        final int maxList = calm ? dm.heightPixels - Safe.v(c) * 2 - Math.round((14 + 8 + 36 + (subtitle != null ? 22 : 0) + (footer != null ? 38 : 0) + 4) * dn)
+        final int maxList = calm ? dm.heightPixels - Safe.v(c) * 2 - Math.round((14 + 8 + 36 + (subtitle != null ? 22 : 0) + (footer != null ? 38 : 0) + 20) * dn)
                 : dm.heightPixels - topMargin * 2 - reserve;
         ScrollView sv = new ScrollView(c);
         sv.setVerticalScrollBarEnabled(false);
-        sv.setVerticalFadingEdgeEnabled(true);                 // the list melts away at its edges instead of being cut
-        sv.setFadingEdgeLength(Math.round(34 * dn));
         sv.setClipToPadding(false);
         sv.setPadding(0, calm ? Math.round(10 * dn) : 0, 0, Math.round(2 * dn));
         sv.addView(list);
         LinearLayout.LayoutParams capLp = new LinearLayout.LayoutParams(-1, -2);
-        if (calm) capLp.topMargin = Math.round(8 * dn);
+        if (calm) {                                                  // a hairline above and below: the list scrolls inside a clean window
+            View top = new View(c);
+            top.setBackgroundColor(0x1AFFFFFF);
+            LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(-1, Math.max(1, Math.round(dn * 0.7f)));
+            tl.topMargin = Math.round(10 * dn);
+            panel.addView(top, tl);
+        }
         panel.addView(new Sheet.Capped(c, sv, maxList), capLp);
+        if (calm) {
+            View bot = new View(c);
+            bot.setBackgroundColor(0x1AFFFFFF);
+            panel.addView(bot, new LinearLayout.LayoutParams(-1, Math.max(1, Math.round(dn * 0.7f))));
+        }
         if (footer != null) {
             LinearLayout.LayoutParams fp = new LinearLayout.LayoutParams(-1, -2);
             fp.topMargin = Math.round(14 * dn);

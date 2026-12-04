@@ -64,54 +64,60 @@ final class TodayScreen {
         final int cw = screenW - 2 * Safe.h(c);
 
         // prayer times
-        col.addView(sectionLabel(c, dn, Theme.prayer ? "مواقيت الصلاة · " + PrayerTimes.METHODS[Theme.prayerMethod] : "مواقيت الصلاة"));
+        col.addView(prayerHeader(c, dn, d));
         if (Theme.prayer) {
-            long[] t = Prayer.today(c, now);
+            long[] tm = Prayer.today(c, now);                              // Fajr, Sunrise, Dhuhr, Asr, Maghrib, Isha, Midnight
             long[] nx = Prayer.next(c, now);
-            final int[] map = {0, 2, 3, 4, 5};                              // prayer index -> position in the day's list
-            // cards: Fajr, Sunrise, Dhuhr, Asr, Maghrib, Isha; the next prayer is lit
-            int lit = map[(int) nx[0]];                                     // the card of the next prayer
+            final boolean jaf = Theme.prayerMethod == 1;
+            // the cards: five prayers with the sunrise (Umm al-Qura), or the three times of the Jafari prayer
+            String[] names = jaf ? new String[]{"الفجر", "الظهر والعصر", "المغرب والعشاء"} : PrayerTimes.DAY_NAMES;
+            int[] at = jaf ? new int[]{0, 2, 4} : new int[]{0, 1, 2, 3, 4, 5};
+            int[] prayerOf = jaf ? new int[]{0, 1, 3} : new int[]{0, -1, 1, 2, 3, 4};      // which prayer index each card holds
+            int lit = -1;
+            for (int i = 0; i < names.length; i++) if (prayerOf[i] == (int) nx[0]) lit = i;
             LinearLayout row = new LinearLayout(c);
             row.setClipChildren(false);
-            int tw = (cw - 5 * gap) / 6;
-            for (int i = 0; i < 6; i++) {
+            int n = names.length;
+            int tw = (cw - (n - 1) * gap) / n;
+            for (int i = 0; i < n; i++) {
                 boolean next = i == lit;
-                long time = next ? nx[1] : t[i];
+                long time = next ? nx[1] : tm[at[i]];
                 boolean past = !next && time < now;
                 LinearLayout card = new LinearLayout(c);
                 card.setOrientation(LinearLayout.VERTICAL);
                 card.setGravity(Gravity.CENTER);
                 card.setBackground(box(dn, next ? 0xFFEEF1F8 : CARD, 22, next ? 0 : HAIR, 1));
                 card.setAlpha(past ? 0.45f : 1f);
-                TextView nm = Sheet.text(c, PrayerTimes.DAY_NAMES[i], 16, next ? 0xFF3A4358 : MUTE, true);
+                TextView nm = Sheet.text(c, names[i], 16, next ? 0xFF3A4358 : MUTE, true);
                 nm.setGravity(Gravity.CENTER);
                 nm.setTextAlignment(View.TEXT_ALIGNMENT_CENTER);
                 card.addView(nm);
-                TextView tm = Sheet.text(c, fmt(Theme.clock24 ? "HH:mm" : "h:mm", GREG, time), 28, next ? 0xFF07090F : 0xFFFFFFFF, true);
-                tm.setGravity(Gravity.CENTER);
-                tm.setTextAlignment(View.TEXT_ALIGNMENT_CENTER);
+                TextView tx = Sheet.text(c, fmt(Theme.clock24 ? "HH:mm" : "h:mm", GREG, time), 28, next ? 0xFF07090F : 0xFFFFFFFF, true);
+                tx.setGravity(Gravity.CENTER);
+                tx.setTextAlignment(View.TEXT_ALIGNMENT_CENTER);
                 LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(-2, -2);
                 tl.topMargin = Math.round(3 * dn);
-                card.addView(tm, tl);
-                TextView sub = Sheet.text(c, next ? Prayer.left(time - now) : (Theme.clock24 ? " " : fmt("a", GREG, time)), 13, next ? 0xFF3A4358 : MUTE, false);
+                card.addView(tx, tl);
+                String subText = next ? Prayer.left(time - now) : jaf && i == 0 ? "الشروق " + fmt(Theme.clock24 ? "HH:mm" : "h:mm a", GREG, tm[1]) : (Theme.clock24 ? " " : fmt("a", GREG, time));
+                TextView sub = Sheet.text(c, subText, 13, next ? 0xFF3A4358 : MUTE, false);
                 sub.setGravity(Gravity.CENTER);
                 sub.setTextAlignment(View.TEXT_ALIGNMENT_CENTER);
                 LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(-2, -2);
                 sl.topMargin = Math.round(2 * dn);
                 card.addView(sub, sl);
                 LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(tw, Math.round(92 * dn));
-                if (i < 5) cl.setMarginEnd(gap);
+                if (i < n - 1) cl.setMarginEnd(gap);
                 row.addView(card, cl);
             }
             LinearLayout.LayoutParams rl = new LinearLayout.LayoutParams(-1, -2);
             rl.topMargin = Math.round(8 * dn);
             col.addView(row, rl);
-            TextView mid = Sheet.text(c, "منتصف الليل الشرعي  " + fmt(Theme.clock24 ? "HH:mm" : "h:mm a", GREG, t[6]), 14, MUTE, false);
+            TextView mid = Sheet.text(c, "منتصف الليل الشرعي  " + fmt(Theme.clock24 ? "HH:mm" : "h:mm a", GREG, tm[6]), 14, MUTE, false);
             LinearLayout.LayoutParams ml = new LinearLayout.LayoutParams(-2, -2);
             ml.topMargin = Math.round(8 * dn);
             col.addView(mid, ml);
         } else {
-            TextView off = Sheet.text(c, "مواقيت الصلاة متوقفة. فعّلها من الإعدادات السريعة ← المظهر.", 16, MUTE, false);
+            TextView off = Sheet.text(c, "مواقيت الصلاة متوقفة. فعّلها من الإعدادات السريعة ← الصلاة.", 16, MUTE, false);
             LinearLayout.LayoutParams ol = new LinearLayout.LayoutParams(-2, -2);
             ol.topMargin = Math.round(10 * dn);
             col.addView(off, ol);
@@ -202,10 +208,6 @@ final class TodayScreen {
         cardsLp.topMargin = Math.round(8 * dn);
         col.addView(cards, cardsLp);
 
-        TextView hint = Sheet.text(c, "رجوع للعودة إلى الرئيسية", 13, 0xFF59627A, false);
-        LinearLayout.LayoutParams hl = new LinearLayout.LayoutParams(-2, -2);
-        hl.topMargin = Math.round(12 * dn);
-        col.addView(hint, hl);
 
         d.setContentView(root);
         Window win = d.getWindow();
@@ -215,6 +217,42 @@ final class TodayScreen {
         root.setTranslationY(40 * dn);
         root.animate().alpha(1f).translationY(0f).setDuration(320).setInterpolator(new android.view.animation.PathInterpolator(0.2f, 0.9f, 0.25f, 1f)).start();
         if (first != null) first.requestFocus();
+    }
+
+    /** "Prayer times · method" with a button that switches the method right here. */
+    private static View prayerHeader(final Context c, final float dn, final Dialog d) {
+        LinearLayout row = new LinearLayout(c);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        TextView l = Sheet.text(c, "مواقيت الصلاة", 14, MUTE, true);
+        row.addView(l);
+        if (Theme.prayer) {
+            final TextView pill = Sheet.text(c, "الطريقة: " + PrayerTimes.METHODS[Theme.prayerMethod] + "  ‹", 13, LABEL, true);
+            pill.setPadding(Math.round(14 * dn), Math.round(6 * dn), Math.round(14 * dn), Math.round(6 * dn));
+            pill.setBackground(box(dn, 0xFF10141F, 18, HAIR, 1));
+            pill.setFocusable(true);
+            pill.setClickable(true);
+            pill.setOnFocusChangeListener(new View.OnFocusChangeListener() {
+                @Override public void onFocusChange(View v, boolean f) {
+                    pill.setBackground(f ? box(dn, 0xFFEEF1F8, 18, 0, 0) : box(dn, 0xFF10141F, 18, HAIR, 1));
+                    pill.setTextColor(f ? 0xFF07090F : LABEL);
+                }
+            });
+            pill.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    Theme.set(c, "prayerMethod", Theme.prayerMethod == 1 ? 0 : 1);
+                    Prayer.schedule(c);
+                    d.dismiss();
+                    show(c);
+                }
+            });
+            LinearLayout.LayoutParams pl = new LinearLayout.LayoutParams(-2, -2);
+            pl.setMarginStart(Math.round(14 * dn));
+            row.addView(pill, pl);
+        }
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
+        lp.topMargin = Math.round(20 * dn);
+        row.setLayoutParams(lp);
+        return row;
     }
 
     private static TextView sectionLabel(Context c, float dn, String s) {

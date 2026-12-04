@@ -98,7 +98,7 @@ final class SaverView extends FrameLayout {
         date.setText(fmt("EEEE d MMMM", GREG, now) + (Theme.hijri ? "   ·   " + fmt("d MMMM y", HIJRI, now) + " هـ" : ""));
         if (Theme.prayer) {
             long[] n = Prayer.next(getContext(), now);
-            prayer.setText(PrayerTimes.NAMES[(int) n[0]] + " " + fmt(Theme.clock24 ? "HH:mm" : "h:mm a", GREG, n[1]) + " · " + Prayer.left(n[1] - now));
+            prayer.setText(PrayerTimes.nameOf((int) n[0], Theme.prayerMethod) + " " + fmt(Theme.clock24 ? "HH:mm" : "h:mm a", GREG, n[1]) + " · " + Prayer.left(n[1] - now));
             prayer.setVisibility(VISIBLE);
         } else prayer.setVisibility(GONE);
         String w = Theme.weather ? Weather.text : null;
