@@ -35,15 +35,31 @@ public class ControlService extends AccessibilityService {
         } catch (Throwable ignored) { }
     }
 
-    private static long lastHeal = 0;
+    private static final long[] HEAL_AT = {6000, 20000, 45000, 90000, 150000, 240000, 360000};
+    private static int healStep = 0;
+    private static boolean healing = false;
 
     /**
-     * If the service is not running (after an app update, for example) and we may write secure settings, switch it off
-     * and on again so Android binds it. At most once a minute; does nothing without the WRITE_SECURE_SETTINGS grant.
+     * Keeps trying to get the service bound after the app starts, for the first minutes: on a TCL TV the system's own
+     * app-boot manager forbids the binding at boot, and a later switch off/on works. Each try switches the service off
+     * and on again (only the accessibility settings) and stops as soon as the service is running. Needs the
+     * WRITE_SECURE_SETTINGS grant; does nothing without it.
      */
-    static void heal(final android.content.Context c) {
-        if (ready() || System.currentTimeMillis() - lastHeal < 60000L) return;
-        lastHeal = System.currentTimeMillis();
+    static void healLoop(final android.content.Context c) {
+        if (healing) return;
+        healing = true;
+        healStep = 0;
+        final android.os.Handler h = new android.os.Handler(android.os.Looper.getMainLooper());
+        h.postDelayed(new Runnable() { public void run() {
+            if (ready() || healStep >= HEAL_AT.length) { healing = false; return; }
+            toggle(c);
+            healStep++;
+            if (healStep < HEAL_AT.length) h.postDelayed(this, HEAL_AT[healStep] - HEAL_AT[healStep - 1]);
+            else healing = false;
+        } }, HEAL_AT[0]);
+    }
+
+    private static void toggle(final android.content.Context c) {
         try {
             if (c.checkSelfPermission("android.permission.WRITE_SECURE_SETTINGS") != android.content.pm.PackageManager.PERMISSION_GRANTED) return;
             final String me = c.getPackageName() + "/" + ControlService.class.getName();
@@ -57,7 +73,7 @@ public class ControlService extends AccessibilityService {
                             others.length() == 0 ? me : others + ":" + me);
                     android.provider.Settings.Secure.putInt(cr, android.provider.Settings.Secure.ACCESSIBILITY_ENABLED, 1);
                 } catch (Throwable ignored) { }
-            } }, 900);
+            } }, 1500);
         } catch (Throwable ignored) { }
     }
 

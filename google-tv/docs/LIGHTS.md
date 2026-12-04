@@ -26,7 +26,7 @@
 **تخصيص:** افتح `~/.albrhi/lights-import.json` وعدّل: `gangs[].name` لتسمية الأزرار، `gangs[].manual: true` لجعل زر يدويًا، و`routines` لمشاهد مخصصة: `{"name":"…","actions":[{"dev":"<id>","dp":"1","on":false}]}`. ثم `push` من جديد.
 
 **أعطال شائعة**
-- الأزرار الخاصة بالريموت لا تعمل بعد تحديث التطبيق: `./albrhi-tv-restore/tcl-rebind.sh <ip:port>` (والتطبيق يحاول وحده بعد 6 ثوانٍ لو مُنح `WRITE_SECURE_SETTINGS`).
+- الأزرار الخاصة بالريموت لا تعمل بعد تحديث التطبيق: `./albrhi-tv-restore/tcl-rebind.sh <ip:port>` (والتطبيق يعيد ربطها وحده في الدقائق الأولى بعد تشغيله لو مُنح `WRITE_SECURE_SETTINGS`).
 - سويتش لا يرد محليًا: غالبًا عزل أجهزة في mesh. السحابة تغطيه.
 
 ## English
@@ -41,4 +41,4 @@ Controls **Smart Life / Tuya** switches from the Albrhi Home launcher (tested on
 
 **Customize:** edit `~/.albrhi/lights-import.json` (`gangs[].name`, `gangs[].manual`, `routines`) and push again.
 
-**Troubleshooting:** remote special buttons dead after an app update → `./albrhi-tv-restore/tcl-rebind.sh <ip:port>` (the app also retries by itself 6 s after start when it holds `WRITE_SECURE_SETTINGS`). A switch that never answers locally is usually mesh client isolation; the cloud covers it.
+**Troubleshooting:** remote special buttons dead after an app update → `./albrhi-tv-restore/tcl-rebind.sh <ip:port>` (the app also re-binds it by itself during its first minutes after start when it holds `WRITE_SECURE_SETTINGS`; TCL's own app-boot manager forbids the binding at boot). A switch that never answers locally is usually mesh client isolation; the cloud covers it.
