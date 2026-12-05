@@ -26,6 +26,9 @@ Platform (محوّل المنصة): AndroidTv عام ← Tcl …   كل ما ي�
 - **أول تشغيل:** إعداد قصير: ① الجهاز (ما اكتُشف) ② الخدمات ③ المظهر ④ تم. كله قابل للتخطي، ويُعاد من الخدمات. التحديث فوق نسخة قديمة **لا يطلب الإعداد** (يُعدّ منتهيًا تلقائيًا).
 - **الإعدادات** تُحفظ في تخزين التطبيق وتبقى بعد كل تحديث. `Migrations` يرحّلها عند تغيّر شكلها. النسخة الاحتياطية (`layout.json`) تشمل الآن حالة الخدمات، والأسرار (رمز المكيف) لا تدخلها أبدًا.
 
+### الصلاحيات
+الإعدادات السريعة ← **الصلاحيات**: كل ما يحتاجه التطبيق (الظهور فوق التطبيقات، تثبيت التطبيقات، خدمة أزرار الريموت، التنبيهات الدقيقة، آخر التطبيقات المستخدمة، إشعار الخدمة، اسم الشبكة) بحالته وما يتعطل بدونه، والضغط على السطر الناقص يفتح شاشة النظام التي تمنحه. التثبيت من التلفزيون وحده يترك بعضها مغلقًا، لذلك هي الخطوة الثانية في الإعداد الأولي. وإن لم يكن في تلفزيونك شاشة لإذن ما، يعرض التطبيق أمر `adb` الذي يمنحه من الكمبيوتر.
+
 ### التحديثات (OTA) من GitHub Releases
 ```
 الإعدادات السريعة ← التحديثات
@@ -69,6 +72,9 @@ The screens only ask; they never probe anything. **`Registry`** is the one place
 
 ### What the user sees
 No empty sections: with no linked lights the scenes row and the lights chip are gone; with no AC token the AC is gone. Disabling a service hides it at once and stops its commands (remote buttons, the PS5 routine, lights-off-with-TV) while its link stays. Quick settings → **Services** lists every service your TV supports, with a switch and its state in words. First run: a short setup (device, services, look, done), all skippable and repeatable from Services; an app updated over an old install never asks. Settings survive updates (`Migrations`), and the layout backup now includes which services are on; secrets (the AC token) never enter it.
+
+### Permissions
+Quick settings → **Permissions** lists everything the app needs (appear on top, install apps, the remote-button service, exact alarms, usage access, the service notification, Wi-Fi name) with its state and what stops working without it; pressing a missing line opens the system screen that grants it (or, when this TV has no such screen, shows the `adb` command to run from a computer). Installing from the TV alone leaves some of these off, so this is step 2 of the first-run setup.
 
 ### Updates (OTA) from GitHub Releases
 Quick settings → **Updates**. The app reads the GitHub API for the newest `tv-vX.Y.Z` release in your channel (stable, or beta with `-beta.N`), reads that release's `manifest.json` (version, versionCode, minSdk, SHA-256, size, notes, mandatory), downloads the APK, verifies it, and installs it with your confirmation. **An update must pass all of this first:** a https link inside this repository · SHA-256 and size match the manifest · same package · the announced versionCode · not asking for a newer Android than yours · **signed by the same certificate as the installed app** (Android also refuses any other signature, so a file on GitHub alone is never enough). Nothing is installed from a partial download (`.part`, verified, then renamed).

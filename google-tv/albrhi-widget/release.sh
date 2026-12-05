@@ -37,6 +37,7 @@ GOT="$("$BT/aapt2" dump badging albrhi-widget.apk | sed -n "s/.*versionName='\([
 rm -rf dist && mkdir dist
 APK="albrhi-widget-$VER.apk"
 cp albrhi-widget.apk "dist/$APK"
+cp albrhi-widget.apk dist/albrhi-home.apk       # the same file under a fixed name, so releases/latest/download/albrhi-home.apk is a stable short link
 SHA="$(shasum -a 256 "dist/$APK" | cut -d' ' -f1)"
 SIZE="$(wc -c < "dist/$APK" | tr -d ' ')"
 python3 - "$VER" "$APK" "$SHA" "$SIZE" "$MANDATORY" "$PRE" "$NOTES" > dist/manifest.json <<'PY'
@@ -58,8 +59,8 @@ git fetch -q origin main
 [ -z "$(git status --porcelain -- .)" ] || { echo "uncommitted changes here: commit and push first"; exit 1; }
 git merge-base --is-ancestor HEAD origin/main || { echo "HEAD is not on origin/main: push first"; exit 1; }
 echo
-echo "About to create the PUBLIC GitHub release $TAG (pre-release: $PRE, mandatory: $MANDATORY) with $APK and manifest.json."
+echo "About to create the PUBLIC GitHub release $TAG (pre-release: $PRE, mandatory: $MANDATORY) with $APK, albrhi-home.apk (same file, fixed name) and manifest.json."
 printf 'Type "yes" to publish: '; read -r ANS; [ "$ANS" = yes ] || { echo "cancelled"; exit 1; }
 FLAGS=(); [ "$PRE" = true ] && FLAGS+=(--prerelease)
-gh release create "$TAG" "dist/$APK" dist/manifest.json --title "Google TV $VER" --notes-file "$NOTES" ${FLAGS[@]+"${FLAGS[@]}"}
+gh release create "$TAG" "dist/$APK" dist/albrhi-home.apk dist/manifest.json --title "Google TV $VER" --notes-file "$NOTES" ${FLAGS[@]+"${FLAGS[@]}"}
 echo "published: $TAG"

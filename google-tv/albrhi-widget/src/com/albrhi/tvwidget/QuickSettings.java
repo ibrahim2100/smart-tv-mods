@@ -86,6 +86,8 @@ final class QuickSettings {
             }
             items.add(Sheet.Item.of("الخدمات", R.drawable.ic_apps, new Runnable() { public void run() { Sheet.chained = true; services(c, anchor, onClose); } })
                     .value(servicesSummary(c)));
+            items.add(Sheet.Item.of("الصلاحيات", R.drawable.ic_access, new Runnable() { public void run() { Sheet.chained = true; permissions(c, anchor, onClose); } })
+                    .value(Perms.missing(c) == 0 ? "كلها تمام" : Perms.missing(c) + " ناقصة"));
             items.add(Sheet.Item.of("التحديثات", R.drawable.ic_refresh, new Runnable() { public void run() { Sheet.chained = true; updates(c, anchor, onClose); } })
                     .value(Updater.offer(c) != null ? "متاح " + Updater.offer(c).version : Updater.currentName(c)));
             items.add(Sheet.Item.of("أزرار الريموت", R.drawable.ic_keyboard, new Runnable() { public void run() { Sheet.chained = true; remoteKeys(c, anchor, onClose); } })
@@ -94,6 +96,24 @@ final class QuickSettings {
             items.add(Sheet.Item.of("أدوات وصيانة", R.drawable.ic_more, new Runnable() { public void run() { Sheet.chained = true; more(c, anchor, onClose); } }));
             return items;
         } }, Theme.calm ? summary(c, hi) : meters, done);
+    }
+
+    /** What the app is allowed to do: each permission, its state, and a press opens the screen that grants it. */
+    static void permissions(final Context c, final View anchor, final Runnable onClose) {
+        Panel.show(c, "الصلاحيات", "ما يحتاجه التطبيق ليعمل كاملًا", new Panel.Builder() { public List<Sheet.Item> items() {
+            List<Sheet.Item> items = Sheet.list();
+            items.add(back(c, anchor, onClose));
+            int lastLevel = -1;
+            for (final Perms.Item p : Perms.list(c)) {
+                if (p.level != lastLevel) {
+                    items.add(Sheet.Item.header(p.level == Perms.REQUIRED ? "لازمة" : p.level == Perms.RECOMMENDED ? "موصى بها" : "اختيارية"));
+                    lastLevel = p.level;
+                }
+                items.add(Sheet.Item.of(p.title, R.drawable.ic_access, new Runnable() { public void run() { Perms.press(c, p); Panel.refresh(); } })
+                        .value(p.ok ? "تمام" : "اضغط للتفعيل").sub(p.ok ? null : p.why).stay());
+            }
+            return items;
+        } }, null, closer(c, onClose));
     }
 
     /** The Updates page: what is installed, what is offered, and the controls. It redraws itself while a check or download runs. */

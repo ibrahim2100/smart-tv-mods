@@ -72,5 +72,7 @@ if [ -n "$LAYOUT" ]; then
     echo "    WARNING: could not hand the settings over; set them from Quick settings instead"
   fi
 fi
+echo "==> permission check (the app shows the same list in Quick settings > Permissions)"
+for op in SYSTEM_ALERT_WINDOW REQUEST_INSTALL_PACKAGES GET_USAGE_STATS; do echo "    $op: $(A "appops get $APP $op" | head -1)"; done
 echo "==> done. Open it: adb -s $DEV shell am start -n $APP/.HomeActivity"
 echo "    Your TV's own Home is unchanged. Making Albrhi Home the default Home is a separate, deliberate step (see google-tv/README.md)."

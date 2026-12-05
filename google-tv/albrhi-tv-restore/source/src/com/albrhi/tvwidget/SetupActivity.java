@@ -15,7 +15,7 @@ import android.widget.TextView;
  * Built for the remote: arrows move, OK toggles or presses, Back goes one step back.
  */
 public class SetupActivity extends Activity {
-    private static final int STEPS = 4;
+    private static final int STEPS = 5;
     private float dn;
     private int step;
     private LinearLayout column;
@@ -47,8 +47,9 @@ public class SetupActivity extends Activity {
         column.addView(label((step + 1) + " / " + STEPS, 13, Ds.TEXT3, false));
         View first;
         if (step == 0) first = stepDevice();
-        else if (step == 1) first = stepServices();
-        else if (step == 2) first = stepLook();
+        else if (step == 1) first = stepPerms();
+        else if (step == 2) first = stepServices();
+        else if (step == 3) first = stepLook();
         else first = stepDone();
         if (first != null) first.requestFocus();
     }
@@ -67,7 +68,52 @@ public class SetupActivity extends Activity {
         return buttons("ابدأ", null, true);
     }
 
-    // ---- 2: the services ------------------------------------------------------------------------
+    // ---- 2: the permissions ---------------------------------------------------------------------
+
+    private View stepPerms() {
+        title("الصلاحيات");
+        body("هذه ما يحتاجه التطبيق ليعمل كاملًا. اضغط على أي سطر ناقص لتفعيله، وتقدر تتخطى وترجع لها من الإعدادات السريعة ← الصلاحيات.");
+        View first = null;
+        for (final Perms.Item p : Perms.list(this)) {
+            View r = permRow(p);
+            column.addView(r, rowParams());
+            if (first == null || (!p.ok && first.getTag() == null)) { first = r; }
+            if (!p.ok) r.setTag("missing");
+        }
+        buttons("التالي", "رجوع", false);
+        return first;
+    }
+
+    private View permRow(final Perms.Item p) {
+        final LinearLayout r = new LinearLayout(this);
+        r.setGravity(Gravity.CENTER_VERTICAL);
+        r.setFocusable(true);
+        r.setClickable(true);
+        r.setPadding(px(16), px(10), px(16), px(10));
+        final android.graphics.drawable.GradientDrawable idle = Ds.fill(dn, Ds.SURFACE, 14);
+        final android.graphics.drawable.GradientDrawable focus = Ds.fill(dn, Ds.SURFACE2, 14, Ds.TEXT, 2);
+        r.setBackground(idle);
+        LinearLayout col = new LinearLayout(this);
+        col.setOrientation(LinearLayout.VERTICAL);
+        col.addView(label(p.title, 17, Ds.TEXT, true));
+        if (!p.ok) col.addView(label(p.why, 12.5f, Ds.TEXT2, false));
+        r.addView(col, new LinearLayout.LayoutParams(0, -2, 1f));
+        TextView pill = label(p.ok ? "تمام" : p.level == Perms.OPTIONAL ? "اختياري" : "فعّل", 13, p.ok ? Ds.INK : Ds.TEXT2, true);
+        pill.setGravity(Gravity.CENTER);
+        pill.setPadding(px(14), px(5), px(14), px(5));
+        pill.setBackground(Ds.fill(dn, p.ok ? Ds.ACCENT : Ds.SURFACE3, 14));
+        r.addView(pill, new LinearLayout.LayoutParams(-2, -2));
+        r.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { Perms.press(SetupActivity.this, p); } });
+        r.setOnFocusChangeListener(new View.OnFocusChangeListener() { public void onFocusChange(View v, boolean f) { r.setBackground(f ? focus : idle); } });
+        return r;
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        if (column != null && step == 1) render();           // back from a system screen: show what changed
+    }
+
+    // ---- 3: the services ------------------------------------------------------------------------
 
     private View stepServices() {
         title("الخدمات");

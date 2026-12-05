@@ -108,8 +108,8 @@ adb -s <ip:port> shell am start -n com.albrhi.tvwidget/.HomeActivity
 
 ### Route 2: from the TV only
 1. On the TV install **Downloader** (Google Play).
-2. Open it, type the APK URL of the latest `tv-v…` release (shown on the install page and in the release assets), let it download, install, and **confirm on screen**. Android will ask to allow Downloader to install apps: the user must allow it.
-3. The app is then in the TV's app list. Open it. A short setup runs: the user chooses services and the look there (the answers from Stage C are the guide).
+2. Open it, type the short link `ibrahim2100.github.io/smart-tv-mods/get` (it downloads the newest APK; the install page shows the direct link too), let it download, install, and **confirm on screen**. Android will ask to allow Downloader to install apps: the user must allow it.
+3. The app is then in the TV's app list. Open it. A short setup runs (device, **permissions**, services, look, done): the user chooses services and the look there (the answers from Stage C are the guide), and on the **Permissions** step presses each missing line to grant it: installing from the TV alone leaves "appear on top" and "install apps" off until then. If a row says the TV has no screen for it, give the user the computer-side `adb` command shown on screen (or those in Route 1).
 4. Verify the file: the release page lists the SHA-256 in `manifest.json`; offering this check is optional for this route.
 
 ## 5. The settings file (Route 1, optional)
