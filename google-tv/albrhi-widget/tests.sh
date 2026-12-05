@@ -8,5 +8,5 @@ export PATH="$JAVA_HOME/bin:$PATH"
 OUT=build/tests
 rm -rf "$OUT" && mkdir -p "$OUT"
 P=src/com/albrhi/tvwidget
-javac --release 8 -Xlint:-options -d "$OUT" $P/Version.java $P/ServiceState.java $P/UpdateLogic.java $P/PrayerTimes.java tests/TestMain.java
+javac --release 8 -Xlint:-options -d "$OUT" $P/Version.java $P/ServiceState.java $P/UpdateLogic.java $P/PrayerTimes.java $P/Adb.java tests/TestMain.java
 java -cp "$OUT" com.albrhi.tvwidget.TestMain

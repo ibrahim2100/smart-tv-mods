@@ -141,6 +141,10 @@ Rules: booleans are `true`/`false`; `prayerMethod` is 0 (Umm al-Qura), 1 (Jafari
 
 ## 6. Optional: make it the main Home
 
+**Easiest (from version 1.0.3, no computer needed once it is installed):** Quick settings → **Home screen** → "Make Albrhi Home the main one". It needs **USB debugging** on in Developer options; the TV then shows an "Allow USB debugging?" box for the app: the user must press "Always allow" themselves. The same page has "Restore everything to the original". The emergency screen also has a restore button. If the user's TV has an older version, update first (Quick settings → Updates).
+
+**From a computer (any version):**
+
 Only if the user asked. Albrhi Home installs beside the stock launcher. To make it the Home button's target:
 - **TCL Google TV:** `google-tv/albrhi-tv-restore/tcl-home.sh <ip:port> on` (disables only Google TV's launcher with `pm disable-user`, reversible with `off`). Run `tcl-install.sh` first (it records the original state).
 - **Haier:** `google-tv/albrhi-tv-restore/restore.sh <ip:port>` (see `google-tv/albrhi-tv-restore/README.md` first, explain what it disables, and get a yes).

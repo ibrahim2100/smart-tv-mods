@@ -716,6 +716,12 @@ public class HomeActivity extends Activity {
         col.addView(m, mp);
         View first = emergencyButton(col, "إعادة المحاولة", BLUE, new Runnable() { public void run() { CrashGuard.reset(HomeActivity.this); recreate(); } });
         emergencyButton(col, "الرجوع لواجهة Google TV (زر Enable)", Ds.ACCENT, new Runnable() { public void run() { openGoogleTvPage(); } });
+        emergencyButton(col, "استرجاع واجهة Google تلقائيًا", Ds.ACCENT, new Runnable() { public void run() {
+            Notice.show(HomeActivity.this, Notice.WORKING, R.drawable.ic_home, Ds.ACCENT, "الشاشة الرئيسية", "جاري الاسترجاع…", null, null);
+            HomeSwitch.restore(HomeActivity.this, new HomeSwitch.Result() { public void done(boolean ok, String message) {
+                Notice.show(HomeActivity.this, ok ? Notice.DONE : Notice.FAIL, R.drawable.ic_home, ok ? Ds.ACCENT : Ds.DANGER, "الشاشة الرئيسية", message, null, null);
+            } });
+        } });
         emergencyButton(col, "الإعدادات", Ds.SURFACE3, new Runnable() { public void run() {
             try { startActivity(new Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Throwable ignored) { }
         } });

@@ -86,6 +86,8 @@ final class QuickSettings {
             }
             items.add(Sheet.Item.of("الخدمات", R.drawable.ic_apps, new Runnable() { public void run() { Sheet.chained = true; services(c, anchor, onClose); } })
                     .value(servicesSummary(c)));
+            items.add(Sheet.Item.of("الشاشة الرئيسية", R.drawable.ic_home, new Runnable() { public void run() { Sheet.chained = true; mainHome(c, anchor, onClose); } })
+                    .value(HomeSwitch.describe(c, HomeSwitch.currentHome(c))));
             items.add(Sheet.Item.of("الصلاحيات", R.drawable.ic_access, new Runnable() { public void run() { Sheet.chained = true; permissions(c, anchor, onClose); } })
                     .value(Perms.missing(c) == 0 ? "كلها تمام" : Perms.missing(c) + " ناقصة"));
             items.add(Sheet.Item.of("التحديثات", R.drawable.ic_refresh, new Runnable() { public void run() { Sheet.chained = true; updates(c, anchor, onClose); } })
@@ -96,6 +98,57 @@ final class QuickSettings {
             items.add(Sheet.Item.of("أدوات وصيانة", R.drawable.ic_more, new Runnable() { public void run() { Sheet.chained = true; more(c, anchor, onClose); } }));
             return items;
         } }, Theme.calm ? summary(c, hi) : meters, done);
+    }
+
+    /**
+     * Which launcher answers the Home button, and the two switches: make Albrhi Home the main one (Google's launcher is
+     * switched off), or give everything back. Each asks for a confirmation first and says what it will do.
+     */
+    static void mainHome(final Context c, final View anchor, final Runnable onClose) {
+        Panel.show(c, "الشاشة الرئيسية", "من يرد على زر Home في الريموت", new Panel.Builder() { public List<Sheet.Item> items() {
+            List<Sheet.Item> items = Sheet.list();
+            items.add(back(c, anchor, onClose));
+            boolean main = HomeSwitch.isMain(c);
+            items.add(Sheet.Item.header("الحالة"));
+            items.add(Sheet.Item.of(HomeSwitch.describe(c, HomeSwitch.currentHome(c)), R.drawable.ic_home, new Runnable() { public void run() { } })
+                    .sub(main ? "Albrhi Home هي الرئيسية" : "واجهة Google هي الرئيسية").stay());
+            List<String> on = HomeSwitch.toSwitchOff(c), off = HomeSwitch.toSwitchOn(c);
+            if (!main) {
+                items.add(Sheet.Item.of("اجعل Albrhi Home الرئيسية", R.drawable.ic_home, new Runnable() { public void run() {
+                    Sheet.chained = true;
+                    confirmHome(c, anchor, onClose, true);
+                } }).sub(on.isEmpty() ? "ستختارها الرئيسية" : "يُعطَّل لانشر Google (يمكن إرجاعه دائمًا)"));
+            }
+            if (!off.isEmpty() || main) {
+                items.add(Sheet.Item.of("استرجاع كل شيء للأصل", R.drawable.ic_refresh, new Runnable() { public void run() {
+                    Sheet.chained = true;
+                    confirmHome(c, anchor, onClose, false);
+                } }).sub("يُفعَّل لانشر Google ويرجع هو الرئيسية"));
+            }
+            items.add(Sheet.Item.header("كيف يعمل"));
+            items.add(Sheet.Item.header("يطلب التطبيق من تلفزيونك نفسه (تصحيح USB) تعطيل لانشر Google أو تفعيله، ولا يحذف شيئًا."));
+            items.add(Sheet.Item.header("أول مرة يظهر مربع «السماح بتصحيح USB»: اختر «السماح دائمًا»."));
+            if (!HomeSwitch.adbOn(c)) items.add(Sheet.Item.header("تصحيح USB مطفأ الآن: فعّله من خيارات المطوّر."));
+            return items;
+        } }, null, closer(c, onClose));
+    }
+
+    private static void confirmHome(final Context c, final View anchor, final Runnable onClose, final boolean makeMain) {
+        Panel.show(c, makeMain ? "تأكيد: اجعلها الرئيسية" : "تأكيد: استرجاع الأصل", makeMain ? "سيُعطَّل لانشر Google ويُصبح Albrhi Home الرئيسية" : "سيُفعَّل لانشر Google ويرجع هو الرئيسية", new Panel.Builder() { public List<Sheet.Item> items() {
+            List<Sheet.Item> items = Sheet.list();
+            items.add(Sheet.Item.of("إلغاء", R.drawable.ic_back, new Runnable() { public void run() { Sheet.chained = true; mainHome(c, anchor, onClose); } }));
+            items.add(Sheet.Item.of(makeMain ? "نعم، اجعلها الرئيسية" : "نعم، استرجع الأصل", R.drawable.ic_power, new Runnable() { public void run() {
+                Notice.show(c, Notice.WORKING, R.drawable.ic_home, Ds.ACCENT, "الشاشة الرئيسية", "جاري التنفيذ…", "قد يظهر مربع السماح على الشاشة", null);
+                HomeSwitch.Result r = new HomeSwitch.Result() { public void done(boolean ok, String message) {
+                    Notice.show(c, ok ? Notice.DONE : Notice.FAIL, R.drawable.ic_home, ok ? Ds.ACCENT : Ds.DANGER, "الشاشة الرئيسية", message, null, null);
+                    Panel.refresh();
+                } };
+                if (makeMain) HomeSwitch.makeMain(c, r); else HomeSwitch.restore(c, r);
+                Sheet.chained = true;
+                mainHome(c, anchor, onClose);
+            } }).sub(makeMain ? "لا يُحذف شيء، ويمكنك الاسترجاع من نفس الصفحة" : "ترجع الواجهة كما كانت قبل التعديل"));
+            return items;
+        } }, null, closer(c, onClose));
     }
 
     /** What the app is allowed to do: each permission, its state, and a press opens the screen that grants it. */

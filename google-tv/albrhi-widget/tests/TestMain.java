@@ -17,6 +17,7 @@ public final class TestMain {
         state();
         update();
         prayer();
+        adb();
         System.out.println(ran + " checks, " + failed + " failed");
         if (failed > 0) System.exit(1);
     }
@@ -69,6 +70,40 @@ public final class TestMain {
         check("foreign url rejected", !UpdateLogic.trustedUrl("https://evil.example/a.apk"));
         check("other repo rejected", !UpdateLogic.trustedUrl("https://github.com/someone/else/releases/download/x/a.apk"));
         check("http rejected", !UpdateLogic.trustedUrl("http://github.com/ibrahim2100/smart-tv-mods/releases/download/x/a.apk"));
+    }
+
+    private static void adb() {
+        byte[] m = Adb.message(Adb.CNXN, Adb.VERSION, Adb.MAXDATA, "host::\0".getBytes());
+        check("adb header length", m.length == 24 + 7);
+        check("adb magic is cmd xor -1", java.nio.ByteBuffer.wrap(m).order(java.nio.ByteOrder.LITTLE_ENDIAN).getInt(20) == (Adb.CNXN ^ 0xffffffff));
+        check("adb checksum is the byte sum", Adb.checksum(new byte[]{1, 2, (byte) 200}) == 203);
+        try {
+            java.security.KeyPairGenerator g = java.security.KeyPairGenerator.getInstance("RSA");
+            g.initialize(2048);
+            java.security.KeyPair kp = g.generateKeyPair();
+            java.security.interfaces.RSAPublicKey pub = (java.security.interfaces.RSAPublicKey) kp.getPublic();
+            byte[] blob = Adb.androidPublicKey(pub);
+            check("adb key blob size", blob.length == 4 + 4 + 256 + 256 + 4);
+            java.nio.ByteBuffer b = java.nio.ByteBuffer.wrap(blob).order(java.nio.ByteOrder.LITTLE_ENDIAN);
+            check("adb key words", b.getInt() == 64);
+            long n0inv = b.getInt() & 0xffffffffL;
+            long n0 = pub.getModulus().mod(java.math.BigInteger.ONE.shiftLeft(32)).longValue();
+            check("adb n0inv * n0 == -1 mod 2^32", ((n0inv * n0) & 0xffffffffL) == 0xffffffffL);
+            byte[] sig = Adb.sign(kp.getPrivate(), new byte[20]);
+            check("adb signature is 256 bytes", sig.length == 256);
+            java.security.Signature v = java.security.Signature.getInstance("SHA1withRSA");
+            v.initVerify(pub);
+            // the device checks the signature as if the token were a SHA-1 digest: verify with the same convention
+            java.security.Signature raw = java.security.Signature.getInstance("NONEwithRSA");
+            raw.initVerify(pub);
+            byte[] prefix = {0x30, 0x21, 0x30, 0x09, 0x06, 0x05, 0x2b, 0x0e, 0x03, 0x02, 0x1a, 0x05, 0x00, 0x04, 0x14};
+            byte[] in = new byte[prefix.length + 20];
+            System.arraycopy(prefix, 0, in, 0, prefix.length);
+            raw.update(in);
+            check("adb signature verifies", raw.verify(sig));
+        } catch (Exception e) {
+            check("adb crypto: " + e, false);
+        }
     }
 
     private static void prayer() {
