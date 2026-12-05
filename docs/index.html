@@ -107,17 +107,15 @@ https://ibrahim2100.github.io/smart-tv-mods/AI-INSTALL.md
       if (!bv || v[0] > bv[0] || (v[0] == bv[0] && (v[1] > bv[1] || (v[1] == bv[1] && v[2] > bv[2])))) { best = r; bv = v; }
     });
     if (!best) throw new Error("no release");
-    var man = null;
-    for (var i = 0; i < best.assets.length; i++) if (best.assets[i].name === "manifest.json") man = best.assets[i];
-    var mj = await (await fetch(man.browser_download_url)).json();
-    var apk = best.assets.filter(function (a) { return a.name === mj.apk; })[0];
-    ver.textContent = "الإصدار " + mj.version;
-    notes.textContent = (mj.notes || "").split("\n")[0];
+    // the release list from the API already carries each file's link and SHA-256 (the manifest itself cannot be fetched from a page: GitHub blocks it by CORS)
+    var apk = best.assets.filter(function (a) { return /\.apk$/.test(a.name); })[0];
+    ver.textContent = "الإصدار " + best.tag_name.replace(/^tv-v/, "");
+    notes.textContent = (best.body || "").split("\n")[0];
     document.getElementById("apkurl").textContent = apk.browser_download_url;
-    document.getElementById("sha").textContent = mj.sha256;
+    document.getElementById("sha").textContent = (apk.digest || "").replace(/^sha256:/, "") || "انظر manifest.json في صفحة الإصدار";
   } catch (e) {
-    ver.textContent = "لا يوجد إصدار منشور بعد";
-    notes.textContent = "يمكنك البناء من المصدر (التعليمات في المستودع).";
+    ver.textContent = "تعذّر قراءة آخر إصدار الآن";
+    notes.textContent = "افتح صفحة الإصدارات وخذ ملف الـ APK من آخر إصدار يبدأ وسمه بـ tv-v.";
     document.getElementById("apkurl").textContent = "https://github.com/ibrahim2100/smart-tv-mods/releases";
     document.getElementById("sha").textContent = "—";
   }
