@@ -639,7 +639,7 @@ public class HomeActivity extends Activity {
     }
 
     @Override protected void onResume() {
-        try { Updater.remind(this); Updater.check(this, false, null); } catch (Throwable ignored) { }
+        try { Updater.afterUpdate(this); Updater.remind(this); Updater.check(this, false, null); } catch (Throwable ignored) { }
         resumedAt = android.os.SystemClock.uptimeMillis();
         super.onResume();
         if (header == null) return;                          // emergency screen is showing

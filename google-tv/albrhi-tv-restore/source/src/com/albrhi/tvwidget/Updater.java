@@ -389,6 +389,23 @@ final class Updater {
         } catch (Throwable ignored) { }
     }
 
+    /**
+     * After an update, once: a quiet card says which version is now running, and the downloaded file is removed.
+     * The first run ever only records the version (no card).
+     */
+    static void afterUpdate(Context c) {
+        SharedPreferences p = prefs(c);
+        String seen = p.getString("seen", ""), now = currentName(c);
+        if (seen.equals(now)) return;
+        p.edit().putString("seen", now).apply();
+        File[] fs = dir(c).listFiles();
+        if (fs != null) for (File f : fs) f.delete();
+        if (seen.length() > 0) {
+            Notice.show(c, Notice.DONE, R.drawable.ic_info, Ds.ACCENT, "Albrhi Home", "تم التحديث إلى " + now,
+                    "التفاصيل: الإعدادات السريعة ← التحديثات", null);
+        }
+    }
+
     /** A mandatory update keeps asking: called when the home screen opens. */
     static void remind(Context c) {
         Offer o = offer(c);

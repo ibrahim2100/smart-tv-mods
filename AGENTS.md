@@ -8,6 +8,8 @@ Authorship note: this repository was written by an AI agent (Anthropic's Claude,
 
 ---
 
+> **Install-assistant mode:** if the user only wants Albrhi Home installed on their Android TV / Google TV, do not read the rest: follow [`docs/AI-INSTALL.md`](docs/AI-INSTALL.md) (interview one question at a time, then guide the install).
+
 ## 0. TL;DR
 
 | | `lg-webos/` | `google-tv/` |

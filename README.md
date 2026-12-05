@@ -45,6 +45,9 @@ Two open-source projects: **a home screen for LG webOS** and **a launcher for Go
 | **التفاصيل** | [lg-webos/README.md](lg-webos/README.md) و[`docs/`](lg-webos/docs) | [google-tv/README.md](google-tv/README.md) |
 | **الحالة** | قيد التطوير | مستقر |
 
+### 🤖 ثبّت بمساعدة ذكاء اصطناعي
+أعطِ رابط المستودع لـ ChatGPT أو Claude أو أي مساعد يفتح الروابط: يسألك عن تلفزيونك وجهازك وخدماتك وتفضيلاتك واحدًا واحدًا، ثم يرشدك للتثبيت حتى يشتغل بالشكل اللي تبغاه (لا يفعل شيئًا بدون موافقتك). انسخ الرسالة من [docs/AI-INSTALL.md](docs/AI-INSTALL.md). أو ثبّت بنفسك: [صفحة التثبيت](docs/index.html) · `google-tv/install.sh`.
+
 ### 🆕 آخر التحديثات
 - 🧩 **Google TV: صارت منصة (1.0.0):** خدمات مستقلة (إضاءة، مكيف، صلاة، مباريات، طقس، AirPlay، عرض HDMI) تظهر فقط ما يدعمه جهازك وما فعّلته وربطته (بلا أقسام فارغة)، **الإعدادات السريعة ← الخدمات** للتفعيل والتعطيل، إعداد أولي قصير، **تحديثات OTA** من GitHub Releases بتحقق SHA-256 والتوقيع، و`install.sh` وصفحة تثبيت وبناء بأرقام إصدارات واختبارات وCI. التفصيل: [google-tv/docs/PLATFORM.md](google-tv/docs/PLATFORM.md).
 - 🖼️ **Google TV: الواجهة الجديدة (Poster):** داكنة وهادئة بنظام تصميم واحد (`Ds.java`): ساعة وطقس وصلاة قادمة، شريط مدخلات HDMI وAirPlay، شريط ودجت بثلاث صفحات (مباراة · مدخلات · صلاة)، مشاهد إضاءة بأربعة أزرار، وصفحة ثانية مضغوطة لكل التطبيقات (7 في الصف بأسمائها) مع وضع ترتيب ونقل بين المجموعات. الشرح: [google-tv/docs/POSTER.md](google-tv/docs/POSTER.md) · التصميم: [google-tv/docs/DESIGN.md](google-tv/docs/DESIGN.md).
@@ -230,6 +233,9 @@ MIT (انظر [`LICENSE`](LICENSE) و[`lg-webos/LICENSE`](lg-webos/LICENSE)). ا
 | **Tooling** | telnet port 23, `scripts/*.sh`, `npm test` | `adb`, `build.sh`, `restore.sh` |
 | **Docs** | [lg-webos/README.md](lg-webos/README.md) and [`docs/`](lg-webos/docs) | [google-tv/README.md](google-tv/README.md) |
 | **Status** | active | stable |
+
+### 🤖 Install with an AI assistant
+Give the repo link to ChatGPT, Claude or any assistant that can open links: it asks about your TV, your computer, your services and your wishes one question at a time, then guides the install until it works the way you want (it does nothing without your approval). Copy the message from [docs/AI-INSTALL.md](docs/AI-INSTALL.md). Or install yourself: [install page](docs/index.html) · `google-tv/install.sh`.
 
 ### 🆕 Latest updates
 - 🧩 **Google TV is now a platform (1.0.0):** independent services (lights, AC, prayer, sports, weather, AirPlay, HDMI offer) that show only what your TV supports and what you enabled and linked (no empty sections), **Quick settings → Services** to switch them, a short first-run setup, **OTA updates** from GitHub Releases with SHA-256 and signature checks, plus `install.sh`, an install page, versioned builds, tests and CI. Details: [google-tv/docs/PLATFORM.md](google-tv/docs/PLATFORM.md).

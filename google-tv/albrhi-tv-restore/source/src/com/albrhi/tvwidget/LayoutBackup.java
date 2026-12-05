@@ -78,16 +78,19 @@ final class LayoutBackup {
             while ((n = in.read(b)) > 0) bo.write(b, 0, n);
             in.close();
             JSONObject o = new JSONObject(bo.toString("UTF-8"));
-            c.getSharedPreferences("layout", Context.MODE_PRIVATE).edit()
-                    .putString("order", o.optString("order")).putString("hidden", o.optString("hidden"))
-                    .putString("names", o.optString("names", "{}")).apply();
-            SharedPreferences.Editor e = c.getSharedPreferences("hdmi", Context.MODE_PRIVATE).edit().clear();
+            // only what the file actually contains is applied: a small settings file (just "ui" and "modules") must never wipe your layout
+            SharedPreferences.Editor le = c.getSharedPreferences("layout", Context.MODE_PRIVATE).edit();
+            if (o.has("order")) le.putString("order", o.optString("order"));
+            if (o.has("hidden")) le.putString("hidden", o.optString("hidden"));
+            if (o.has("names")) le.putString("names", o.optString("names", "{}"));
+            le.apply();
             JSONObject names = o.optJSONObject("hdmi");
             if (names != null) {
+                SharedPreferences.Editor e = c.getSharedPreferences("hdmi", Context.MODE_PRIVATE).edit().clear();
                 java.util.Iterator<String> it = names.keys();
                 while (it.hasNext()) { String k = it.next(); e.putString(k, names.optString(k)); }
+                e.apply();
             }
-            e.apply();
             if (o.has("safe")) c.getSharedPreferences("ui", Context.MODE_PRIVATE).edit().putInt("safe", o.optInt("safe", 0)).apply();
             org.json.JSONArray km = o.optJSONArray("keymap");
             if (km != null) KeyMap.importJson(c, km.toString());
