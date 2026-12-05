@@ -26,6 +26,9 @@ Platform (محوّل المنصة): AndroidTv عام ← Tcl …   كل ما ي�
 - **أول تشغيل:** إعداد قصير: ① الجهاز (ما اكتُشف) ② الخدمات ③ المظهر ④ تم. كله قابل للتخطي، ويُعاد من الخدمات. التحديث فوق نسخة قديمة **لا يطلب الإعداد** (يُعدّ منتهيًا تلقائيًا).
 - **الإعدادات** تُحفظ في تخزين التطبيق وتبقى بعد كل تحديث. `Migrations` يرحّلها عند تغيّر شكلها. النسخة الاحتياطية (`layout.json`) تشمل الآن حالة الخدمات، والأسرار (رمز المكيف) لا تدخلها أبدًا.
 
+### يعمل بجانب واجهة Google أيضًا
+Albrhi Home يظهر كتطبيق عادي (بأيقونة وشعار) في صف **تطبيقاتك** داخل واجهة Google TV الأصلية ويُفتح منها بدون أي تعديل على النظام، وزر Home يرجعك لواجهة Google. جعله الرئيسية خيار منفصل في الأسفل.
+
 ### الشاشة الرئيسية الأساسية (واجهة Google وزر الاسترجاع)
 الإعدادات السريعة ← **الشاشة الرئيسية**: تعرض من يرد الآن على زر Home، وفيها **«اجعل Albrhi Home الرئيسية»** (يُعطَّل لانشر Google بـ`pm disable-user`، ولا يُحذف شيء) و**«استرجاع كل شيء للأصل»** (يُفعَّل لانشر Google ويُمسح اختيارنا). كل زر يسبقه تأكيد، وبعد "اجعلها الرئيسية" يُفحص الناتج، **وإن لم تصبح هي الرئيسية يتراجع التطبيق تلقائيًا** فلا يبقى زر Home بلا مجيب (لانشر Android الاحتياطي لا يُمس). وفي شاشة الطوارئ (لو انهار التطبيق ثلاث مرات) زر «استرجاع واجهة Google تلقائيًا».
 **كيف؟** تعطيل تطبيق آخر يحتاج صلاحية الشل، فيطلب التطبيق من تلفزيونك نفسه (خدمة ADB على 127.0.0.1:5555، بعميل ADB صغير مكتوب داخل التطبيق `Adb.java`) تنفيذ أوامر ثابتة فقط. أول مرة يعرض التلفزيون مربع «هل تريد السماح بتصحيح USB؟» لمفتاح التطبيق: اختر «السماح دائمًا». لازم **تصحيح USB** مفعّلًا في خيارات المطوّر. المفتاح محفوظ في مجلد التطبيق الخاص، وللإلغاء: خيارات المطوّر ← «إلغاء تراخيص تصحيح USB». الأوامر المسموحة فقط: `pm disable-user/enable` على لانشرات Google المعروفة (`launcherx`, `tvlauncher`, `leanbacklauncher` وشاشة الإعداد الأولي عند الحاجة)، و`cmd package set-home-activity`، و`pm clear-package-preferred-activities`، وضغطة Home.
@@ -76,6 +79,9 @@ The screens only ask; they never probe anything. **`Registry`** is the one place
 
 ### What the user sees
 No empty sections: with no linked lights the scenes row and the lights chip are gone; with no AC token the AC is gone. Disabling a service hides it at once and stops its commands (remote buttons, the PS5 routine, lights-off-with-TV) while its link stays. Quick settings → **Services** lists every service your TV supports, with a switch and its state in words. First run: a short setup (device, services, look, done), all skippable and repeatable from Services; an app updated over an old install never asks. Settings survive updates (`Migrations`), and the layout backup now includes which services are on; secrets (the AC token) never enter it.
+
+### Also works beside Google's launcher
+Albrhi Home appears as a normal app (with an icon and a banner) in the **Your apps** row of the stock Google TV home and opens from there with no change to the system; the Home button returns to Google's. Making it the main Home is a separate option below.
 
 ### Main Home (Google's launcher, and the restore button)
 Quick settings → **Home screen** shows who answers the Home button, with **"Make Albrhi Home the main one"** (Google's launcher is switched off with `pm disable-user`; nothing is deleted) and **"Restore everything to the original"** (Google's launcher is switched on and our choice cleared). Each asks to confirm first; after "make main" the result is checked and, **if it did not become the Home, the app rolls itself back**, so the Home button is never left without an owner (Android's own fallback Home is never touched). The emergency screen (after three crashes) has a "restore Google's launcher automatically" button.
