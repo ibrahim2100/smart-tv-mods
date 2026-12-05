@@ -49,10 +49,7 @@ final class Dropdown {
         final LinearLayout panel = new LinearLayout(c);
         panel.setOrientation(LinearLayout.VERTICAL);
         panel.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
-        GradientDrawable pb = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0xFA1D2742, 0xFA121A2E});
-        pb.setCornerRadius(26 * dn);
-        pb.setStroke(Math.max(1, Math.round(dn)), 0x33FFFFFF);
-        panel.setBackground(pb);
+        panel.setBackground(Ds.fill(dn, Ds.SURFACE, Ds.R_PANEL));
         panel.setElevation(30 * dn);
         panel.setPadding(Math.round(10 * dn), Math.round(10 * dn), Math.round(10 * dn), Math.round(10 * dn));
 
@@ -60,17 +57,18 @@ final class Dropdown {
             LinearLayout head = new LinearLayout(c);
             head.setOrientation(LinearLayout.VERTICAL);
             head.setPadding(Math.round(14 * dn), Math.round(6 * dn), Math.round(14 * dn), Math.round(8 * dn));
-            TextView t = Sheet.text(c, title, 18, WHITE, true);
+            TextView t = Sheet.text(c, title, 18, Ds.TEXT, true);
+            t.setTypeface(Fonts.medium);
             head.addView(t);
             if (subtitle != null && subtitle.length() > 0) {
-                TextView s = Sheet.text(c, subtitle, 12.5f, MUTED, false);
+                TextView s = Sheet.text(c, subtitle, 12.5f, Ds.TEXT2, false);
                 LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(-2, -2);
                 sp.topMargin = Math.round(2 * dn);
                 head.addView(s, sp);
             }
             panel.addView(head, new LinearLayout.LayoutParams(-1, -2));
             View line = new View(c);
-            line.setBackgroundColor(0x22FFFFFF);
+            line.setBackgroundColor(Ds.HAIR);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, Math.max(1, Math.round(dn)));
             lp.setMargins(Math.round(14 * dn), 0, Math.round(14 * dn), Math.round(4 * dn));
             panel.addView(line, lp);
@@ -82,7 +80,7 @@ final class Dropdown {
         if (custom == null) {
             for (final Sheet.Item it : items) {
                 if (it.header) {
-                    TextView h = Sheet.text(c, it.title, 12.5f, MUTED, true);
+                    TextView h = Sheet.text(c, it.title, 12.5f, Ds.TEXT2, false);
                     h.setPadding(Math.round(14 * dn), Math.round(10 * dn), 0, Math.round(2 * dn));
                     list.addView(h, new LinearLayout.LayoutParams(-2, -2));
                     continue;
@@ -108,7 +106,7 @@ final class Dropdown {
         }
 
         // what is left under the menu's top edge, minus the header, footer and padding
-        int reserve = Math.round(((title != null ? 64 : 12) + (footer != null ? 44 : 0) + 20) * dn);
+        int reserve = Math.round(((title != null ? 64 : 12) + (footer != null ? 44 : 0) + 20 + 36) * dn);
         int maxList = dm.heightPixels - y - reserve;
         View body = custom != null ? custom : list;
         ScrollView sv = new ScrollView(c);
@@ -151,8 +149,8 @@ final class Dropdown {
         panel.setPivotX(w / 2f);
         panel.setPivotY(0f);
         panel.setAlpha(0f);
-        panel.setScaleX(0.88f);
-        panel.setScaleY(0.88f);
+        panel.setScaleX(0.96f);
+        panel.setScaleY(0.96f);
         panel.setTranslationY(-Math.round(10 * dn));
         panel.animate().alpha(1f).scaleX(1f).scaleY(1f).translationY(0f).setDuration(240)
                 .setInterpolator(new DecelerateInterpolator(1.6f)).start();
@@ -173,15 +171,15 @@ final class Dropdown {
         r.setPadding(Math.round(14 * dn), Math.round(2 * dn), Math.round(14 * dn), Math.round(2 * dn));
         final GradientDrawable idle = new GradientDrawable();
         idle.setColor(0);
-        idle.setCornerRadius(17 * dn);
+        idle.setCornerRadius(Ds.R_TILE * dn * 0.75f);
         final GradientDrawable on = new GradientDrawable();
-        on.setColor(it.danger ? Ds.DANGER : 0xFAFFFFFF);
-        on.setCornerRadius(17 * dn);
+        on.setColor(it.danger ? Ds.DANGER : Ds.TEXT);
+        on.setCornerRadius(Ds.R_TILE * dn * 0.75f);
         r.setBackground(idle);
 
         final ImageView ic = new ImageView(c);
         ic.setImageResource(it.icon);
-        final int idleTint = it.danger ? Ds.DANGER : 0xCCFFFFFF;
+        final int idleTint = it.danger ? Ds.DANGER : Ds.ICON;
         Sheet.tint(ic, idleTint);
         LinearLayout.LayoutParams ip = new LinearLayout.LayoutParams(Math.round(24 * dn), Math.round(24 * dn));
         ip.setMarginEnd(Math.round(14 * dn));
@@ -189,12 +187,13 @@ final class Dropdown {
 
         LinearLayout col = new LinearLayout(c);
         col.setOrientation(LinearLayout.VERTICAL);
-        final int idleText = it.danger ? Ds.DANGER : WHITE;
-        final TextView title = Sheet.text(c, it.title, 17, idleText, true);
+        final int idleText = it.danger ? Ds.DANGER : Ds.TEXT;
+        final TextView title = Sheet.text(c, it.title, 17, idleText, false);
+        title.setTypeface(Fonts.medium);
         title.setSingleLine(true);
         title.setEllipsize(TextUtils.TruncateAt.END);
         col.addView(title);
-        final TextView sub = it.subtitle == null ? null : Sheet.text(c, it.subtitle, 12.5f, MUTED, false);
+        final TextView sub = it.subtitle == null ? null : Sheet.text(c, it.subtitle, 12.5f, Ds.TEXT2, false);
         if (sub != null) {
             sub.setSingleLine(true);
             sub.setEllipsize(TextUtils.TruncateAt.END);
@@ -204,7 +203,7 @@ final class Dropdown {
         }
         r.addView(col, new LinearLayout.LayoutParams(0, -2, 1f));
 
-        final TextView val = it.value == null ? null : Sheet.text(c, it.value, 13.5f, MUTED, false);
+        final TextView val = it.value == null ? null : Sheet.text(c, it.value, 13.5f, Ds.TEXT2, false);
         if (val != null) {
             val.setSingleLine(true);
             val.setEllipsize(TextUtils.TruncateAt.END);
@@ -219,8 +218,8 @@ final class Dropdown {
                 r.setBackground(f ? on : idle);
                 int fg = it.danger ? Ds.TEXT : Ds.INK;
                 title.setTextColor(f ? fg : idleText);
-                if (sub != null) sub.setTextColor(f ? (it.danger ? 0xDDFFFFFF : Ds.SURFACE3) : MUTED);
-                if (val != null) val.setTextColor(f ? (it.danger ? 0xDDFFFFFF : Ds.SURFACE3) : MUTED);
+                if (sub != null) sub.setTextColor(f ? (it.danger ? 0xDDFFFFFF : Ds.INK2) : Ds.TEXT2);
+                if (val != null) val.setTextColor(f ? (it.danger ? 0xDDFFFFFF : Ds.INK2) : Ds.TEXT2);
                 Sheet.tint(ic, f ? fg : idleTint);
                 r.animate().scaleX(f ? 1.02f : 1f).scaleY(f ? 1.02f : 1f).setDuration(120).start();
             }

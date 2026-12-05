@@ -380,7 +380,7 @@ final class Panel {
         if (subText != null) {
             TextView sub = Sheet.text(c, subText, 12.5f, lit ? Ds.ACCENT : MUTED, false);
             subView0 = sub;
-            sub.setSingleLine(true);
+            sub.setMaxLines(2);
             sub.setEllipsize(TextUtils.TruncateAt.END);
             LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(-2, -2);
             sp.topMargin = Math.round(2 * dn);
@@ -396,7 +396,7 @@ final class Panel {
             valView0 = val;
             val.setSingleLine(true);
             val.setEllipsize(TextUtils.TruncateAt.END);
-            val.setMaxWidth(Math.round(170 * dn));
+            val.setMaxWidth(Math.round(128 * dn));
             LinearLayout.LayoutParams vp = new LinearLayout.LayoutParams(-2, -2);
             vp.setMarginStart(Math.round(10 * dn));
             r.addView(val, vp);

@@ -33,12 +33,8 @@ final class LearnDialog {
         box.setOrientation(LinearLayout.VERTICAL);
         box.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
         box.setGravity(Gravity.CENTER_HORIZONTAL);
-        GradientDrawable bg = new GradientDrawable();
-        bg.setColor(Color.argb(0xF5, Color.red(Theme.base) + 10, Color.green(Theme.base) + 10, Color.blue(Theme.base) + 14));
-        bg.setCornerRadius(26 * dn);
-        bg.setStroke(Math.max(1, Math.round(dn)), 0x22FFFFFF);
-        box.setBackground(bg);
-        box.setPadding(Math.round(30 * dn), Math.round(26 * dn), Math.round(30 * dn), Math.round(22 * dn));
+        box.setBackground(Ds.dialogBg(dn));
+        box.setPadding(Math.round(34 * dn), Math.round(28 * dn), Math.round(34 * dn), Math.round(24 * dn));
 
         TextView title = Sheet.text(c, "اضغط الزر في الريموت الآن", 22, WHITE, false);
         title.setTypeface(Fonts.medium);
@@ -51,7 +47,7 @@ final class LearnDialog {
         LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(-1, -2);
         sp.topMargin = Math.round(8 * dn);
         box.addView(sub, sp);
-        final TextView count = Sheet.text(c, String.valueOf(SECONDS), 40, Theme.accent, false);
+        final TextView count = Sheet.text(c, String.valueOf(SECONDS), 40, Ds.ACCENT, false);
         count.setTypeface(Fonts.medium);
         count.setGravity(Gravity.CENTER);
         count.setTextAlignment(View.TEXT_ALIGNMENT_CENTER);
@@ -59,26 +55,7 @@ final class LearnDialog {
         cp.topMargin = Math.round(14 * dn);
         box.addView(count, cp);
 
-        TextView cancel = new TextView(c);
-        cancel.setText("إلغاء");
-        cancel.setTextColor(WHITE);
-        cancel.setTypeface(Fonts.bold);
-        cancel.setTextSize(15);
-        cancel.setGravity(Gravity.CENTER);
-        cancel.setFocusable(true);
-        cancel.setClickable(true);
-        cancel.setPadding(Math.round(40 * dn), Math.round(10 * dn), Math.round(40 * dn), Math.round(10 * dn));
-        final GradientDrawable idle = new GradientDrawable();
-        idle.setColor(0x1AFFFFFF);
-        idle.setCornerRadius(16 * dn);
-        final GradientDrawable on = new GradientDrawable();
-        on.setColor(0x2AFFFFFF);
-        on.setCornerRadius(16 * dn);
-        on.setStroke(Math.max(2, Math.round(2 * dn)), (Theme.accent & 0x00FFFFFF) | 0xCC000000);
-        cancel.setBackground(idle);
-        cancel.setOnFocusChangeListener(new View.OnFocusChangeListener() {
-            public void onFocusChange(View v, boolean f) { v.setBackground(f ? on : idle); }
-        });
+        TextView cancel = Ds.button(c, "إلغاء", false, false);
         LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(-2, -2);
         bp.topMargin = Math.round(18 * dn);
         box.addView(cancel, bp);

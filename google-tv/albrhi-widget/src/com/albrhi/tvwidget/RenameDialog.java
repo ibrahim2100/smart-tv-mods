@@ -37,18 +37,14 @@ final class RenameDialog {
         LinearLayout box = new LinearLayout(c);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
-        GradientDrawable bg = new GradientDrawable();
-        bg.setColor(Ds.INK);
-        bg.setCornerRadius(18 * dn);
-        bg.setStroke(Math.round(dn), 0x33FFFFFF);
-        box.setBackground(bg);
-        box.setPadding(Math.round(20 * dn), Math.round(16 * dn), Math.round(20 * dn), Math.round(14 * dn));
+        box.setBackground(Ds.dialogBg(dn));
+        box.setPadding(Math.round(24 * dn), Math.round(20 * dn), Math.round(24 * dn), Math.round(18 * dn));
 
         TextView t = new TextView(c);
         t.setText(title);
-        t.setTextColor(GOLD);
-        t.setTypeface(Fonts.bold);
-        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
+        t.setTextColor(Ds.TEXT);
+        t.setTypeface(Fonts.medium);
+        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
         box.addView(t);
 
         final EditText in = new EditText(c);
@@ -61,8 +57,8 @@ final class RenameDialog {
         in.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
         in.setImeOptions(EditorInfo.IME_ACTION_DONE);
         GradientDrawable ib = new GradientDrawable();
-        ib.setColor(Ds.SURFACE);
-        ib.setCornerRadius(10 * dn);
+        ib.setColor(Ds.SURFACE2);
+        ib.setCornerRadius(12 * dn);
         in.setBackground(ib);
         in.setPadding(Math.round(14 * dn), Math.round(10 * dn), Math.round(14 * dn), Math.round(10 * dn));
         LinearLayout.LayoutParams ip = new LinearLayout.LayoutParams(-1, -2);
@@ -71,9 +67,9 @@ final class RenameDialog {
 
         LinearLayout row = new LinearLayout(c);
         row.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
-        TextView save = button(c, "حفظ", dn, BLUE);
-        TextView orig = button(c, "الاسم الأصلي", dn, Ds.SURFACE3);
-        TextView cancel = button(c, "إلغاء", dn, Ds.SURFACE3);
+        TextView save = Ds.button(c, "حفظ", true, false);
+        TextView orig = Ds.button(c, "الاسم الأصلي", false, false);
+        TextView cancel = Ds.button(c, "إلغاء", false, false);
         row.addView(save, new LinearLayout.LayoutParams(0, -2, 1f));
         LinearLayout.LayoutParams m1 = new LinearLayout.LayoutParams(0, -2, 1.3f);
         m1.setMarginStart(Math.round(8 * dn));

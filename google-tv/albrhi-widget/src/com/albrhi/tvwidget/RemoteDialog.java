@@ -34,14 +34,10 @@ final class RemoteDialog {
         LinearLayout box = new LinearLayout(c);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
-        GradientDrawable bg = new GradientDrawable();
-        bg.setColor(Ds.INK);
-        bg.setCornerRadius(20 * dn);
-        bg.setStroke(Math.round(dn), 0x33FFFFFF);
-        box.setBackground(bg);
-        box.setPadding(Math.round(26 * dn), Math.round(20 * dn), Math.round(26 * dn), Math.round(16 * dn));
+        box.setBackground(Ds.dialogBg(dn));
+        box.setPadding(Math.round(30 * dn), Math.round(24 * dn), Math.round(30 * dn), Math.round(20 * dn));
 
-        box.addView(text(c, "ربط الجوال والتثبيت عن بعد", 17, GOLD, true, Gravity.START));
+        box.addView(text(c, "ربط الجوال والتثبيت عن بعد", 21, Ds.TEXT, true, Gravity.START));
         box.addView(text(c, "على جوالك (نفس الواي فاي) افتح هذا العنوان:", 13, MUTED, false, Gravity.START), lp(dn, 12));
         final TextView url = text(c, "http://" + RemoteServer.localIp() + ":" + RemoteServer.PORT, 24, WHITE, true, Gravity.CENTER);
         url.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
@@ -57,8 +53,8 @@ final class RemoteDialog {
 
         LinearLayout buttons = new LinearLayout(c);
         buttons.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
-        TextView close = button(c, "إغلاق", dn, false);
-        TextView revoke = button(c, "فصل كل الأجهزة", dn, true);
+        TextView close = Ds.button(c, "إغلاق", true, false);
+        TextView revoke = Ds.button(c, "فصل كل الأجهزة", false, true);
         close.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { d.dismiss(); } });
         revoke.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
@@ -80,7 +76,8 @@ final class RemoteDialog {
                 int n = srv.pairedCount();
                 info.setText(p == null ? "انتهى الرمز (أو تم استخدامه). أغلق وافتح هذه الشاشة لرمز جديد."
                         : "الرمز يصلح لجهاز واحد ولمدة 10 دقائق") ;
-                status.setText("الأجهزة المرتبطة: " + n + (n > 0 ? "  ·  " + join(srv.pairedNames()) : "") + "\n" + srv.status);
+                String st = srv.status == null || "جاهز".equals(srv.status) ? "" : "\n" + srv.status;
+                status.setText("الأجهزة المرتبطة: " + n + (n > 0 ? "  ·  " + join(srv.pairedNames()) : "") + st);
                 if (d.isShowing()) h.postDelayed(this, 1000);
             }
         };
@@ -104,8 +101,19 @@ final class RemoteDialog {
 
     private static String join(String[] names) {
         StringBuilder b = new StringBuilder();
-        for (String n : names) { if (b.length() > 0) b.append("، "); b.append(n.length() > 22 ? n.substring(0, 22) + "…" : n); }
+        for (String n : names) { if (b.length() > 0) b.append("، "); b.append(friendly(n)); }
         return b.toString();
+    }
+
+    /** A browser's long user-agent string, shortened to the device it names. */
+    private static String friendly(String n) {
+        String l = n.toLowerCase();
+        if (l.contains("iphone")) return "iPhone";
+        if (l.contains("ipad")) return "iPad";
+        if (l.contains("android")) return "Android";
+        if (l.contains("mac")) return "Mac";
+        if (l.contains("windows")) return "Windows";
+        return n.length() > 22 ? n.substring(0, 22) + "…" : n;
     }
 
     private static LinearLayout.LayoutParams lp(float dn, int top) {
