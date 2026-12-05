@@ -51,7 +51,16 @@ final class WidgetPager extends LinearLayout {
         dl.topMargin = Math.round(6 * dn);
         addView(dots, dl);
 
-        if (matchView != null) { FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(-1, -2, Gravity.CENTER); stage.addView(matchView, lp); pages.add(matchView); targets.add(matchView); }
+        if (matchView != null) {
+            // the match card is wrapped, so only the pager decides whether this page is shown: the card keeps toggling its own
+            // visibility (TopPills does it on every refresh) and that used to bring it back behind the other pages
+            FrameLayout wrap = new FrameLayout(c);
+            wrap.setClipChildren(false);
+            wrap.addView(matchView, new FrameLayout.LayoutParams(-1, -2, Gravity.CENTER));
+            stage.addView(wrap, new FrameLayout.LayoutParams(-1, -2, Gravity.CENTER));
+            pages.add(wrap);
+            targets.add(matchView);
+        }
         inputsCard = card(c, true);
         stage.addView(inputsCard, new FrameLayout.LayoutParams(-1, -2, Gravity.CENTER));
         pages.add(inputsCard);
