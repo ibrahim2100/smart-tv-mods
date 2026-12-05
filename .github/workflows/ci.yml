@@ -1,0 +1,36 @@
+name: google-tv CI
+
+# Runs on every push and pull request that touches the Google TV app: unit tests, then a full build.
+# Releases are signed on the maintainer's computer (release.sh), never here: the signing key is not stored on GitHub.
+on:
+  push:
+    paths: ["google-tv/albrhi-widget/**", ".github/workflows/ci.yml"]
+  pull_request:
+    paths: ["google-tv/albrhi-widget/**", ".github/workflows/ci.yml"]
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: google-tv/albrhi-widget
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Install the Android build tools
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;34.0.0" "platforms;android-34"
+      - name: Unit tests
+        run: ./tests.sh
+      - name: Build
+        run: JAVA_HOME="$JAVA_HOME" ./build.sh
+      - name: The APK carries the version from VERSION
+        run: |
+          want="$(tr -d ' \n\r' < VERSION)"
+          got="$("$ANDROID_HOME/build-tools/34.0.0/aapt2" dump badging albrhi-widget.apk | sed -n "s/.*versionName='\([^']*\)'.*/\1/p" | head -1)"
+          echo "VERSION=$want APK=$got"
+          [ "$want" = "$got" ]

@@ -159,7 +159,7 @@ public class HomeActivity extends Activity {
         if (header != null && (Safe.level(this) != appliedSafe || !look().equals(appliedLook))) recreate();
     }
 
-    private static String look() { return Theme.index + "|" + Theme.rows + "|" + Theme.clean + "|" + Theme.calm + "|" + Theme.prayer + "|" + Theme.sports + Theme.hijri + Theme.weather + Theme.clock24 + Theme.follow + "|" + Theme.name; }
+    private String look() { return Registry.signature(this) + "|" + Theme.index + "|" + Theme.rows + "|" + Theme.clean + "|" + Theme.calm + "|" + Theme.prayer + "|" + Theme.sports + Theme.hijri + Theme.weather + Theme.clock24 + Theme.follow + "|" + Theme.name; }
     private float dn;
 
     /** Tile width in dp: smaller with larger screen margins, and smaller again with two rows so both fit. */
@@ -192,7 +192,9 @@ public class HomeActivity extends Activity {
         if (CrashGuard.tripped(this)) { showEmergency(); return; }
         appliedSafe = Safe.level(this);
         Theme.load(this);
-        if ("TCL".equalsIgnoreCase(android.os.Build.MANUFACTURER)) { vendorTitle = "TCL"; vendorPrefix = "com.tcl."; }
+        if (Setup.due(this)) Setup.start(this);          // a fresh install gets the short setup once; an update never does
+        vendorTitle = Platform.get().vendorTitle();
+        vendorPrefix = Platform.get().vendorPrefix();
         appliedLook = look();
         prefs = getSharedPreferences("layout", MODE_PRIVATE);
         loadGroups();
@@ -637,6 +639,7 @@ public class HomeActivity extends Activity {
     }
 
     @Override protected void onResume() {
+        try { Updater.remind(this); Updater.check(this, false, null); } catch (Throwable ignored) { }
         resumedAt = android.os.SystemClock.uptimeMillis();
         super.onResume();
         if (header == null) return;                          // emergency screen is showing
@@ -1432,7 +1435,7 @@ public class HomeActivity extends Activity {
 
     private void buildScenes() {
         scenesRow.removeAllViews();
-        if (!Lights.configured(this)) { scenesRow.setVisibility(View.GONE); return; }
+        if (!Registry.show(this, "lights")) { scenesRow.setVisibility(View.GONE); return; }
         scenesRow.setVisibility(View.VISIBLE);
         List<Scene> rs = scenes();
         for (int i = 0; i < rs.size(); i++) {

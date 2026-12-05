@@ -6,6 +6,10 @@
 > هذا المجلد مشروع منفصل عن [`../lg-webos`](../lg-webos). · This folder is separate from [`../lg-webos`](../lg-webos).
 > مشروع مستقر: غير مرتبط بأي خدمة سحابية، ولا يجمع بيانات. · Stable; no cloud service, no data collection.
 
+## المنصة · The platform
+
+الخدمات (إضاءة، مكيف، صلاة، مباريات، طقس، AirPlay…) تظهر فقط إن كان جهازك يدعمها وفعّلتها وربطتها، مع إعداد أولي قصير وتحديثات آمنة من GitHub Releases. · Services appear only when your TV supports them and you enabled and linked them, with a short first-run setup and safe updates from GitHub Releases. **[docs/PLATFORM.md](docs/PLATFORM.md)** · [install page](../docs/index.html) · `./install.sh <ip:port>`
+
 ## لقطات · Screenshots
 
 الواجهة الجديدة (Poster): تفاصيلها كلها في **[docs/POSTER.md](docs/POSTER.md)** ونظام تصميمها في **[docs/DESIGN.md](docs/DESIGN.md)**.

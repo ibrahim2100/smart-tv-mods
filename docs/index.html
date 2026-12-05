@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Albrhi Home · تثبيت على Android TV / Google TV</title>
+<style>
+  :root { --bg:#131416; --s1:#1b1c1f; --s2:#242529; --hair:#2c2d31; --t1:#eae8e3; --t2:#a2a2a7; --t3:#6f7075; --acc:#d4b483; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--t1); font:16px/1.7 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 40px 20px 80px; }
+  h1 { font-size: 30px; font-weight: 600; margin: 0 0 6px; }
+  h2 { font-size: 20px; font-weight: 600; margin: 34px 0 10px; }
+  p, li { color: var(--t2); }
+  .card { background: var(--s1); border-radius: 20px; padding: 20px 22px; margin: 14px 0; }
+  .row { display:flex; gap:18px; align-items:center; flex-wrap:wrap; }
+  .grow { flex:1; min-width: 220px; }
+  code, pre { direction:ltr; text-align:left; font: 14px/1.6 ui-monospace, Menlo, Consolas, monospace; color: var(--t1); }
+  pre { background: var(--s2); border-radius: 12px; padding: 12px 14px; overflow-x:auto; margin: 10px 0; white-space: pre-wrap; word-break: break-all; }
+  a { color: var(--acc); }
+  .btn { display:inline-block; background: var(--acc); color:#17181b; font-weight:600; border-radius:12px; padding: 10px 18px; text-decoration:none; border:0; cursor:pointer; font: inherit; font-weight:600; }
+  .btn.ghost { background: var(--s2); color: var(--t1); }
+  .tag { display:inline-block; background: var(--s2); color: var(--acc); border-radius: 999px; padding: 2px 12px; font-size: 13px; }
+  .note { border-right: 3px solid var(--acc); padding: 4px 14px; color: var(--t2); margin: 14px 0; }
+  .qr { width: 148px; height: 148px; flex: none; }
+  .qr svg { width:100%; height:100%; }
+  small { color: var(--t3); }
+  .ltr { direction:ltr; unicode-bidi: isolate; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Albrhi Home</h1>
+  <p>لانشر وواجهة تلفزيون ذكية لأجهزة <b>Android TV</b> و<b>Google TV</b>: خدمات تتكيف مع جهازك، وتحديثات آمنة من GitHub. · A calm launcher for Android TV and Google TV, with services that adapt to your TV and safe updates from GitHub.</p>
+
+  <div class="card row">
+    <div class="grow">
+      <span class="tag" id="ver">...</span>
+      <p id="notes" style="margin:8px 0 0">جاري قراءة آخر إصدار…</p>
+    </div>
+    <div class="qr" title="QR" aria-label="QR code of this page"><svg xmlns="http://www.w3.org/2000/svg" width="148" height="148" class="segno"><path transform="scale(4)" class="qrline" stroke="#eae8e3" d="M2 2.5h7m1 0h1m2 0h2m1 0h1m1 0h1m1 0h4m1 0h1m2 0h7m-33 1h1m5 0h1m4 0h2m3 0h1m1 0h1m1 0h3m1 0h1m1 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m2 0h1m2 0h2m1 0h2m1 0h4m2 0h1m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m4 0h1m1 0h2m3 0h1m3 0h2m2 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h1m1 0h2m1 0h2m3 0h2m2 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m1 0h2m3 0h1m4 0h1m1 0h2m4 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-24 1h3m1 0h1m5 0h4m-22 1h7m1 0h2m1 0h1m1 0h2m1 0h1m1 0h1m2 0h3m2 0h2m3 0h1m-33 1h2m3 0h1m1 0h1m2 0h1m1 0h1m2 0h3m1 0h3m1 0h1m2 0h2m1 0h2m1 0h1m-32 1h3m2 0h3m3 0h2m2 0h2m4 0h1m5 0h1m1 0h2m-30 1h4m1 0h1m1 0h4m4 0h5m2 0h3m1 0h4m-31 1h1m1 0h5m3 0h1m1 0h3m3 0h1m4 0h2m2 0h2m1 0h1m-32 1h3m1 0h1m3 0h1m1 0h2m3 0h5m3 0h2m1 0h1m3 0h3m-33 1h1m4 0h3m2 0h3m1 0h1m5 0h3m1 0h3m1 0h1m2 0h1m-32 1h2m1 0h3m5 0h3m1 0h1m2 0h2m1 0h2m2 0h2m1 0h1m1 0h1m-30 1h2m2 0h2m5 0h7m5 0h2m1 0h2m3 0h1m-30 1h2m2 0h1m2 0h3m3 0h1m1 0h2m2 0h2m2 0h2m1 0h4m-33 1h2m1 0h5m1 0h1m1 0h3m2 0h1m4 0h2m1 0h5m1 0h2m-31 1h1m1 0h2m2 0h1m1 0h1m2 0h1m1 0h5m2 0h5m1 0h4m-31 1h1m3 0h5m4 0h5m2 0h1m1 0h1m2 0h1m1 0h3m2 0h1m-33 1h5m4 0h3m1 0h4m2 0h3m1 0h1m2 0h2m1 0h1m2 0h1m-33 1h1m2 0h5m1 0h1m2 0h1m1 0h1m1 0h2m6 0h1m1 0h1m1 0h1m2 0h1m-32 1h1m1 0h1m1 0h2m4 0h1m1 0h1m3 0h1m3 0h2m1 0h3m2 0h3m-31 1h1m1 0h3m1 0h2m3 0h2m1 0h1m2 0h1m2 0h1m3 0h5m2 0h2m-25 1h1m3 0h1m2 0h2m2 0h1m2 0h3m3 0h1m1 0h1m1 0h1m-33 1h7m1 0h1m1 0h1m1 0h2m7 0h4m1 0h1m1 0h1m1 0h2m-32 1h1m5 0h1m1 0h5m1 0h1m1 0h1m4 0h4m3 0h3m-31 1h1m1 0h3m1 0h1m1 0h1m1 0h2m2 0h1m2 0h1m4 0h1m1 0h6m1 0h1m-32 1h1m1 0h3m1 0h1m1 0h1m2 0h1m1 0h3m3 0h3m3 0h1m2 0h1m3 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h2m2 0h1m1 0h1m1 0h2m2 0h1m1 0h2m1 0h2m-31 1h1m5 0h1m1 0h2m1 0h3m2 0h1m1 0h6m4 0h3m-31 1h7m3 0h1m1 0h3m1 0h2m1 0h2m2 0h3m1 0h1m3 0h1"/></svg></div>
+  </div>
+
+  <div class="note">
+    <b>مهم:</b> المتصفح لا يستطيع تنفيذ أوامر ADB على التلفزيون، لذلك لا يوجد تثبيت بنقرة واحدة من هذه الصفحة. اختر إحدى الطريقتين أدناه. كل تثبيت يحتاج موافقتك على التلفزيون، والتطبيق لا يغيّر شاشتك الرئيسية الأصلية دون خطوة صريحة منك.
+  </div>
+
+  <h2>1) من الكمبيوتر (الأكمل)</h2>
+  <p>فعّل <b>Developer options</b> ثم <b>Wireless debugging</b> (أو USB debugging) على التلفزيون، وانسخ عنوانه (مثل <code class="ltr">192.168.1.50:5555</code>).</p>
+<pre>git clone https://github.com/ibrahim2100/smart-tv-mods.git
+cd smart-tv-mods/google-tv
+./install.sh 192.168.1.50:5555</pre>
+  <p>يُنزّل آخر إصدار، ويتحقق من بصمته (SHA-256) مقابل بيان الإصدار، ويثبّته بجانب واجهتك الحالية ويمنحه الصلاحيات التي يطلبها. أضف <code>--accessibility</code> إن أردت أزرار الريموت المخصصة تعمل تلقائيًا.</p>
+
+  <h2>2) من التلفزيون فقط (بدون كمبيوتر)</h2>
+  <ol>
+    <li>ثبّت تطبيق <b>Downloader</b> من متجر Google Play على التلفزيون.</li>
+    <li>افتحه واكتب الرابط التالي، ثم ثبّت الملف وأكّد على الشاشة. (سيطلب Android السماح لـ Downloader بتثبيت التطبيقات.)</li>
+  </ol>
+  <pre id="apkurl">…</pre>
+  <p><small>بصمة SHA-256 للملف: </small><code id="sha" class="ltr">…</code></p>
+  <p>بهذه الطريقة يعمل التطبيق، لكن تفعيل خدمة أزرار الريموت يتم يدويًا من الإعدادات ← إمكانية الوصول.</p>
+
+  <h2>بعد التثبيت</h2>
+  <ul>
+    <li>أول تشغيل: إعداد قصير من أربع خطوات (الجهاز، الخدمات، المظهر، تم)، وكلها قابلة للتخطي.</li>
+    <li>الخدمات (إضاءة، مكيف، صلاة…) تظهر فقط ما يناسب جهازك وما فعّلته أنت. تُدار من الإعدادات السريعة ← <b>الخدمات</b>.</li>
+    <li>التحديثات: الإعدادات السريعة ← <b>التحديثات</b>. يُنزَّل التحديث ويُتحقق منه في الخلفية، ويُثبَّت بتأكيدك.</li>
+    <li>للرجوع للواجهة الأصلية: <code>google-tv/albrhi-tv-restore/revert.sh</code>.</li>
+  </ul>
+
+  <h2>المتطلبات · Requirements</h2>
+  <ul>
+    <li>Android TV / Google TV بنظام Android 8.0 (API 26) أو أحدث · Android 8.0+.</li>
+    <li>Developer options مفعّلة للتثبيت من الكمبيوتر · for the computer route.</li>
+  </ul>
+
+  <p><small>المشروع مفتوح المصدر (MIT): <a href="https://github.com/ibrahim2100/smart-tv-mods">github.com/ibrahim2100/smart-tv-mods</a> · <a href="https://github.com/ibrahim2100/smart-tv-mods/releases">كل الإصدارات</a></small></p>
+</main>
+<script>
+(async function () {
+  var ver = document.getElementById("ver"), notes = document.getElementById("notes");
+  try {
+    var rels = await (await fetch("https://api.github.com/repos/ibrahim2100/smart-tv-mods/releases?per_page=20")).json();
+    var best = null, bv = null;
+    rels.forEach(function (r) {
+      var m = /^tv-v(\d+)\.(\d+)\.(\d+)$/.exec(r.tag_name || "");     // stable releases only
+      if (!m || r.draft || r.prerelease) return;
+      var v = [+m[1], +m[2], +m[3]];
+      if (!bv || v[0] > bv[0] || (v[0] == bv[0] && (v[1] > bv[1] || (v[1] == bv[1] && v[2] > bv[2])))) { best = r; bv = v; }
+    });
+    if (!best) throw new Error("no release");
+    var man = null;
+    for (var i = 0; i < best.assets.length; i++) if (best.assets[i].name === "manifest.json") man = best.assets[i];
+    var mj = await (await fetch(man.browser_download_url)).json();
+    var apk = best.assets.filter(function (a) { return a.name === mj.apk; })[0];
+    ver.textContent = "الإصدار " + mj.version;
+    notes.textContent = (mj.notes || "").split("\n")[0];
+    document.getElementById("apkurl").textContent = apk.browser_download_url;
+    document.getElementById("sha").textContent = mj.sha256;
+  } catch (e) {
+    ver.textContent = "لا يوجد إصدار منشور بعد";
+    notes.textContent = "يمكنك البناء من المصدر (التعليمات في المستودع).";
+    document.getElementById("apkurl").textContent = "https://github.com/ibrahim2100/smart-tv-mods/releases";
+    document.getElementById("sha").textContent = "—";
+  }
+})();
+</script>
+</body>
+</html>

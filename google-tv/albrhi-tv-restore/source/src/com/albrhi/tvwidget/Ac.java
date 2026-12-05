@@ -157,6 +157,7 @@ final class Ac {
     /** Fires one command and shows a status card; "done" only means Voice Monkey accepted it (nothing is read back from the AC). */
     static void send(final Context c, final String id) {
         final Context app = c.getApplicationContext();
+        if (!Registry.get("ac").enabled(c)) return;
         final String name = nameOf(c, id);
         if (!hasToken(c)) { status(app, name, Notice.FAIL, "ادخل الرمز من صفحة الجوال"); return; }
         status(app, name, Notice.WORKING, null);

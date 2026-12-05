@@ -55,6 +55,9 @@ final class Lights {
 
     static boolean configured(Context c) { return devices(c).size() > 0; }
 
+    /** Linked and not switched off in Services: only then do remote buttons, the PS5 routine and lights-off-with-TV act. */
+    static boolean usable(Context c) { return configured(c) && Registry.get("lights").enabled(c); }
+
     static boolean hasCloud(Context c) { return prefs(c).getString("cid", "").length() > 0; }
 
     // ---- data ------------------------------------------------------------------------------------
@@ -429,7 +432,7 @@ final class Lights {
      */
     static void onTvOff(Context c) {
         final Context app = c.getApplicationContext();
-        if (!configured(app) || !offWithTv(app)) return;
+        if (!usable(app) || !offWithTv(app)) return;
         if (System.currentTimeMillis() - lastTvOff < 20000L) return;
         lastTvOff = System.currentTimeMillis();
         List<Routine> rs = routines(app);
@@ -446,7 +449,7 @@ final class Lights {
      * (for example: everything off, only the small lights on). Ignored within 15 s of the last run.
      */
     static void onInputOpened(Context c, String label) {
-        if (label == null || !label.trim().equalsIgnoreCase("PS5") || !configured(c)) return;
+        if (label == null || !label.trim().equalsIgnoreCase("PS5") || !usable(c)) return;
         if (System.currentTimeMillis() - lastScene < 15000L) return;
         for (Routine r : routines(c)) {
             if (r.name.startsWith("PS5")) { lastScene = System.currentTimeMillis(); run(c, r, null); return; }
@@ -460,6 +463,7 @@ final class Lights {
 
     /** A key linked to "lt:..." was pressed. */
     static void runToken(Context c, String token) {
+        if (!usable(c)) return;
         if (token.startsWith("r:")) {
             try {
                 List<Routine> rs = routines(c);

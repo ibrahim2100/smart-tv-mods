@@ -24,6 +24,7 @@ Rules:
 - "Albrhi TV" in old notes = the Google TV launcher; the LG project is Aljalsa / WebOS.
 
 ## Public repo hygiene (the repo is PUBLIC)
+- APKs are never committed; they are published only as GitHub Release assets by `google-tv/albrhi-widget/release.sh --publish`, and only after the user says yes in chat (a public release is outward-facing).
 - Never commit: real IPs (use the `*.example` files), `*.keystore`, `backups/`, `*.apk`, tokens, personal email. Commits use the GitHub noreply address `31652152+ibrahim2100@users.noreply.github.com`.
 - Before every push run `git ls-files | grep -iE 'keystore|\.apk|backups|tv\.conf|device\.conf'` (must be empty) and `git grep -nE '192\.168\.(1\.54|8\.112)'` (must be empty).
 - Local machine files stay ignored: `lg-webos/scripts/tv.conf`, `google-tv/albrhi-tv-restore/device.conf`.

@@ -48,6 +48,9 @@ final class LayoutBackup {
             JSONObject ui = new JSONObject();                                   // theme, clock format, name, sports...
             for (java.util.Map.Entry<String, ?> e : c.getSharedPreferences("ui", Context.MODE_PRIVATE).getAll().entrySet()) ui.put(e.getKey(), e.getValue());
             o.put("ui", ui);
+            JSONObject mods = new JSONObject();                                 // which services are on or off, and the setup state
+            for (java.util.Map.Entry<String, ?> e : Module.prefs(c).getAll().entrySet()) mods.put(e.getKey(), e.getValue());
+            o.put("modules", mods);
             o.put("keymap", new org.json.JSONArray(KeyMap.exportJson(c)));
             o.put("sportsKey", c.getSharedPreferences("fx", Context.MODE_PRIVATE).getString("key", "123"));
             JSONObject names = new JSONObject();
@@ -100,6 +103,18 @@ final class LayoutBackup {
                     else if (v instanceof String) ue.putString(k, (String) v);
                 }
                 ue.apply();
+            }
+            JSONObject mods = o.optJSONObject("modules");
+            if (mods != null) {
+                SharedPreferences.Editor me = Module.prefs(c).edit();
+                java.util.Iterator<String> mi = mods.keys();
+                while (mi.hasNext()) {
+                    String k = mi.next();
+                    Object v = mods.opt(k);
+                    if (v instanceof Boolean) me.putBoolean(k, (Boolean) v);
+                    else if (v instanceof Integer && !"schema".equals(k)) me.putInt(k, (Integer) v);
+                }
+                me.apply();
             }
             JSONObject ac = o.optJSONObject("ac");                              // import only: export() never writes the token
             if (ac != null && ac.optString("token").length() > 0) Ac.setToken(c, ac.optString("token"));

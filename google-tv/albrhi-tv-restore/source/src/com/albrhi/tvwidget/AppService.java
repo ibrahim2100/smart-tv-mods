@@ -48,6 +48,7 @@ public class AppService extends Service {
         }
         Fixtures.init(this);
         RemoteServer.get(this).start();
+        Updater.startBackground(this);
     }
 
     @Override public int onStartCommand(Intent i, int flags, int startId) {

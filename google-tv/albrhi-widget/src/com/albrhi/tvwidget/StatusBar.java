@@ -43,8 +43,6 @@ import static com.albrhi.tvwidget.WidgetView.*;
 /** Row above the app grid: "My apps" title, HDMI inputs (one press to switch) and the internet status. */
 final class StatusBar extends LinearLayout {
     private static final int GOOD = Ds.ACCENT, WARN = Ds.ACCENT, BAD = Ds.DANGER;
-    private static final String TV_APP = "com.mediatek.wwtv.tvcenter";
-    private static final String TV_ACTIVITY = "com.mediatek.wwtv.tvcenter.nav.TurnkeyUiMainActivity";
 
     private final float dn;
     private final Handler h = new Handler(Looper.getMainLooper());
@@ -352,7 +350,7 @@ final class StatusBar extends LinearLayout {
             al.rightMargin = px(1);
             hdmiBox.addView(af, al);
         }
-        if (!allInputs && Lights.configured(getContext())) {
+        if (!allInputs && Registry.show(getContext(), "lights")) {
             hdmiBox.addView(lightsChip());
         }
     }
@@ -539,16 +537,13 @@ final class StatusBar extends LinearLayout {
         healthFrame.setVisibility(VISIBLE);
     }
 
-    static final String AIRPLAY_PKG = "com.mediatek.AirplayAPK", AIRPLAY_ACTIVITY = "com.mediatek.activity.TVActivity";
-
-    static boolean airPlayInstalled(Context c) {
-        try { c.getPackageManager().getPackageInfo(AIRPLAY_PKG, 0); return true; } catch (Throwable t) { return false; }
-    }
+    /** Is the AirPlay input offered here: this TV has the receiver and you have not turned it off in Services. */
+    static boolean airPlayInstalled(Context c) { return Registry.show(c, "airplay"); }
 
     /** Opens the TV's Apple AirPlay receiver (the screen an iPhone or Mac sends to). */
     static void openAirPlay(Context c) {
         try {
-            c.startActivity(new Intent(Intent.ACTION_MAIN).setComponent(new ComponentName(AIRPLAY_PKG, AIRPLAY_ACTIVITY)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            c.startActivity(new Intent(Intent.ACTION_MAIN).setComponent(new ComponentName(Platform.get().airPlayPackage(), Platform.get().airPlayActivity())).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         } catch (Throwable t) {
             Notice.toast(c, "تعذّر فتح AirPlay على هذا التلفزيون");
         }
@@ -560,7 +555,7 @@ final class StatusBar extends LinearLayout {
      */
     static void openAirPlaySettings(Context c) {
         try {
-            c.sendBroadcast(new Intent("Show.Settings.AirplayAPK").setPackage("com.tcl.airplay2").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            c.sendBroadcast(new Intent("Show.Settings.AirplayAPK").setPackage(Platform.get().airPlaySettingsPackage()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         } catch (Throwable t) {
             Notice.toast(c, "تعذّر فتح إعدادات AirPlay");
         }
@@ -570,7 +565,7 @@ final class StatusBar extends LinearLayout {
         Intent i = new Intent(Intent.ACTION_VIEW, TvContract.buildChannelUriForPassthroughInput(inputId))
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         try {
-            c.startActivity(new Intent(i).setComponent(new ComponentName(TV_APP, TV_ACTIVITY)));   // this TV's Live TV app
+            c.startActivity(new Intent(i).setComponent(Platform.get().liveTv()));   // this TV's Live TV app
         } catch (Throwable t) {
             try { c.startActivity(i); } catch (Throwable ignored) { }
         }

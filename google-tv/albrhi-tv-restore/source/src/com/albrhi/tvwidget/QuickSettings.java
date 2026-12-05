@@ -76,16 +76,138 @@ final class QuickSettings {
                     .value(!Theme.prayer ? "متوقفة" : Theme.prayerMethod == 0 ? "أم القرى" : "الجعفري").tile());
             items.add(Sheet.Item.of("النوم", R.drawable.ic_power, new Runnable() { public void run() { Sheet.chained = true; sleep(c, anchor, onClose); } })
                     .value(SleepTimer.remaining(c) == null ? "مؤقت" : SleepTimer.remaining(c)).tile());
-            items.add(Sheet.Item.of("المكيف", R.drawable.ic_snow, new Runnable() { public void run() { Sheet.chained = true; ac(c, anchor, onClose); } })
-                    .value(!Ac.hasToken(c) ? "غير مربوط" : Ac.list(c).size() + " أوامر").tile());
-            items.add(Sheet.Item.of("الإضاءة", R.drawable.ic_bulb, new Runnable() { public void run() { Sheet.chained = true; lights(c, anchor, onClose); } })
-                    .value(!Lights.configured(c) ? "غير مربوط" : Lights.targets(c).size() + " عناصر").tile());
+            if (Registry.show(c, "ac")) {                   // a service that is not linked, or that you turned off, has no row here: Services manages it
+                items.add(Sheet.Item.of("المكيف", R.drawable.ic_snow, new Runnable() { public void run() { Sheet.chained = true; ac(c, anchor, onClose); } })
+                        .value(Ac.list(c).size() + " أوامر").tile());
+            }
+            if (Registry.show(c, "lights")) {
+                items.add(Sheet.Item.of("الإضاءة", R.drawable.ic_bulb, new Runnable() { public void run() { Sheet.chained = true; lights(c, anchor, onClose); } })
+                        .value(Lights.targets(c).size() + " عناصر").tile());
+            }
+            items.add(Sheet.Item.of("الخدمات", R.drawable.ic_apps, new Runnable() { public void run() { Sheet.chained = true; services(c, anchor, onClose); } })
+                    .value(servicesSummary(c)));
+            items.add(Sheet.Item.of("التحديثات", R.drawable.ic_refresh, new Runnable() { public void run() { Sheet.chained = true; updates(c, anchor, onClose); } })
+                    .value(Updater.offer(c) != null ? "متاح " + Updater.offer(c).version : Updater.currentName(c)));
             items.add(Sheet.Item.of("أزرار الريموت", R.drawable.ic_keyboard, new Runnable() { public void run() { Sheet.chained = true; remoteKeys(c, anchor, onClose); } })
                     .value(keyCount == 0 ? "غير مخصصة" : keyCount + " مخصّصة"));
             items.add(Sheet.Item.of("كل إعدادات التلفزيون", R.drawable.ic_gear, open(c, Settings.ACTION_SETTINGS)));
             items.add(Sheet.Item.of("أدوات وصيانة", R.drawable.ic_more, new Runnable() { public void run() { Sheet.chained = true; more(c, anchor, onClose); } }));
             return items;
         } }, Theme.calm ? summary(c, hi) : meters, done);
+    }
+
+    /** The Updates page: what is installed, what is offered, and the controls. It redraws itself while a check or download runs. */
+    static void updates(final Context c, final View anchor, final Runnable onClose) {
+        final android.os.Handler h = new android.os.Handler(android.os.Looper.getMainLooper());
+        final Runnable[] tick = new Runnable[1];
+        tick[0] = new Runnable() { public void run() {
+            if (Updater.busy != Updater.IDLE) { Panel.refresh(); h.postDelayed(tick[0], 700); }
+        } };
+        Panel.show(c, "التحديثات", "الإصدار الحالي " + Updater.currentName(c), new Panel.Builder() { public List<Sheet.Item> items() {
+            List<Sheet.Item> items = Sheet.list();
+            items.add(back(c, anchor, onClose));
+            final Updater.Offer o = Updater.offer(c);
+            String status;
+            if (Updater.busy == Updater.CHECKING) status = "جاري التحقق…";
+            else if (Updater.busy == Updater.DOWNLOADING) status = "جاري التنزيل " + Updater.percent + "%";
+            else if (Updater.lastError != null) status = Updater.lastError;
+            else if (o != null) status = Updater.downloaded(c) != null ? "الإصدار " + o.version + " جاهز للتثبيت" : "الإصدار " + o.version + " متاح";
+            else if (Updater.blockedByAndroid(c)) status = "يوجد إصدار أحدث يحتاج نظام Android أحدث من جهازك";
+            else status = "أنت على آخر إصدار";
+            items.add(Sheet.Item.header("الحالة"));
+            items.add(Sheet.Item.of(status, R.drawable.ic_info, new Runnable() { public void run() { } }).sub("آخر تحقق: " + Updater.lastCheckText(c)).stay());
+            if (o != null && o.mandatory) items.add(Sheet.Item.header("هذا التحديث مطلوب (إصلاح مهم)"));
+            if (o != null && Updater.busy == Updater.IDLE) {
+                if (Updater.downloaded(c) != null) {
+                    items.add(Sheet.Item.of("تثبيت " + o.version, R.drawable.ic_refresh, new Runnable() { public void run() {
+                        String err = Updater.install(c);
+                        if (err != null) { Updater.lastError = err; Panel.refresh(); }
+                        else Notice.toast(c, Updater.silentPossible(c) ? "جاري التحديث…" : "أكّد التثبيت على الشاشة");
+                    } }).sub(Updater.silentPossible(c) ? "يُثبَّت مباشرة" : "سيطلب Android تأكيدك مرة واحدة").stay());
+                } else {
+                    items.add(Sheet.Item.of("تنزيل " + o.version, R.drawable.ic_refresh, new Runnable() { public void run() {
+                        new Thread(new Runnable() { public void run() {
+                            Updater.downloadNow(c);
+                            new android.os.Handler(android.os.Looper.getMainLooper()).post(new Runnable() { public void run() { Panel.refresh(); } });
+                        } }).start();
+                        Panel.refresh();
+                        h.postDelayed(tick[0], 700);
+                    } }).sub(Updater.sizeText(o.size)).stay());
+                }
+            }
+            if (Updater.busy == Updater.IDLE) {
+                items.add(Sheet.Item.of("التحقق من التحديثات", R.drawable.ic_refresh, new Runnable() { public void run() {
+                    Updater.check(c, true, new Updater.Done() { public void onDone() { Panel.refresh(); } });
+                    Panel.refresh();
+                    h.postDelayed(tick[0], 700);
+                } }).stay());
+            }
+            if (o != null && o.notes.length() > 0) {
+                items.add(Sheet.Item.header("ما الجديد في " + o.version));
+                for (String line : o.notes.split("\n")) if (line.trim().length() > 0) items.add(Sheet.Item.header(line.trim()));
+            }
+            items.add(Sheet.Item.header("الإعدادات"));
+            items.add(Sheet.Item.of("تنزيل التحديثات تلقائيًا", R.drawable.ic_eye, new Runnable() { public void run() {
+                Updater.setAuto(c, !Updater.auto(c));
+                Panel.refresh();
+            } }).toggle(Updater.auto(c)).sub("يُنزَّل ويُفحص في الخلفية، والتثبيت بتأكيدك"));
+            items.add(Sheet.Item.of("القناة التجريبية (Beta)", R.drawable.ic_eye, new Runnable() { public void run() {
+                Updater.setChannel(c, "beta".equals(Updater.channel(c)) ? "stable" : "beta");
+                Panel.refresh();
+            } }).toggle("beta".equals(Updater.channel(c))).sub("إصدارات أبكر وقد لا تكون مستقرة"));
+            String[] hist = Updater.history(c);
+            if (hist.length > 0) {
+                items.add(Sheet.Item.header("الإصدارات المنشورة"));
+                for (String hl : hist) items.add(Sheet.Item.header(hl));
+            }
+            return items;
+        } }, null, closer(c, onClose));
+    }
+
+    /** Opens a service's own page by name (used by the registry, so it does not need to know these screens). */
+    static Runnable opener(final String page, final Context c, final View anchor, final Runnable onClose) {
+        return new Runnable() { public void run() {
+            Sheet.chained = true;
+            if ("lights".equals(page)) lights(c, anchor, onClose);
+            else if ("ac".equals(page)) ac(c, anchor, onClose);
+            else if ("prayer".equals(page)) prayer(c, anchor, onClose);
+        } };
+    }
+
+    private static String servicesSummary(Context c) {
+        int ready = 0, todo = 0;
+        for (Module m : Registry.offered(c)) {
+            ServiceState s = Registry.state(c, m);
+            if (s == ServiceState.READY) ready++; else if (s == ServiceState.UNLINKED) todo++;
+        }
+        return ready + " جاهزة" + (todo > 0 ? " · " + todo + " للربط" : "");
+    }
+
+    /**
+     * Every service this TV can run, with its state. A switch turns it on or off (off = gone from the screen, but its link stays);
+     * a service that needs linking opens its setup. Services this TV cannot run are not listed.
+     */
+    static void services(final Context c, final View anchor, final Runnable onClose) {
+        Panel.show(c, "الخدمات", "فعّل ما تحتاجه فقط", new Panel.Builder() { public List<Sheet.Item> items() {
+            List<Sheet.Item> items = Sheet.list();
+            items.add(back(c, anchor, onClose));
+            for (final Module m : Registry.offered(c)) {
+                ServiceState s = Registry.state(c, m);
+                Runnable setup = m.setup(c, anchor, onClose);
+                if (s == ServiceState.UNLINKED && setup != null) {
+                    items.add(Sheet.Item.of(m.title, m.icon, setup).value("اربطها الآن").sub(m.about));
+                } else {
+                    items.add(Sheet.Item.of(m.title, m.icon, new Runnable() { public void run() {
+                        m.setEnabled(c, !m.enabled(c));
+                        Panel.refresh();
+                    } }).toggle(m.enabled(c)).sub(Registry.label(s) + "  ·  " + m.about).stay());
+                }
+            }
+            items.add(Sheet.Item.header("الإعداد"));
+            items.add(Sheet.Item.of("إعادة الإعداد الأولي", R.drawable.ic_refresh, new Runnable() { public void run() { Setup.start(c); } })
+                    .sub("اختر الخدمات والمظهر من البداية"));
+            return items;
+        } }, null, closer(c, onClose));
     }
 
     /** The poster style's footer: one quiet line instead of two bars. */
@@ -444,8 +566,8 @@ final class QuickSettings {
                     .sub("يفتح لوحة الرجوع للتطبيقات وإغلاقها"));
             items.add(Sheet.Item.of("شاشة الانتظار", R.drawable.ic_eye, new Runnable() { public void run() { Sheet.chained = true; cb.pick(KeyMap.ACT_SAVER); } })
                     .sub("تشغّل شاشة الانتظار فوراً (اضغط أي زر لتخرج)"));
-            List<Ac.Cmd> acs = Ac.hasToken(c) ? Ac.list(c) : new java.util.ArrayList<Ac.Cmd>();
-            List<Lights.Target> lts = Lights.configured(c) ? Lights.targets(c) : new java.util.ArrayList<Lights.Target>();
+            List<Ac.Cmd> acs = Registry.show(c, "ac") ? Ac.list(c) : new java.util.ArrayList<Ac.Cmd>();
+            List<Lights.Target> lts = Registry.show(c, "lights") ? Lights.targets(c) : new java.util.ArrayList<Lights.Target>();
             if (!lts.isEmpty()) {
                 items.add(Sheet.Item.header("الإضاءة"));
                 for (final Lights.Target t : lts) {

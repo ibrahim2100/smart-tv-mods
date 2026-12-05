@@ -115,7 +115,7 @@ public class ControlService extends AccessibilityService {
         try { if (KeyMap.onKey(this, e)) return true; } catch (Throwable ignored) { }      // your own remote buttons; never blocks the other keys
         int k = e.getKeyCode();
         // The Haier remote's gear button sends KEYCODE_NOTIFICATION (83); other remotes send KEYCODE_SETTINGS.
-        if (k == KeyEvent.KEYCODE_SETTINGS || k == KeyEvent.KEYCODE_NOTIFICATION) {
+        if (Platform.get().isSettingsKey(k)) {
             if (e.getAction() == KeyEvent.ACTION_UP) {
                 try {
                     startActivity(new Intent(this, QuickSettingsActivity.class)

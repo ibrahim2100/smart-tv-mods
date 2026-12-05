@@ -7,6 +7,7 @@ public class AlbrhiApp extends Application {
         super.onCreate();
         Fonts.init(this);
         Theme.load(this);
+        Migrations.run(this);
         CrashGuard.install(this);
     }
 }

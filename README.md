@@ -46,6 +46,7 @@ Two open-source projects: **a home screen for LG webOS** and **a launcher for Go
 | **الحالة** | قيد التطوير | مستقر |
 
 ### 🆕 آخر التحديثات
+- 🧩 **Google TV: صارت منصة (1.0.0):** خدمات مستقلة (إضاءة، مكيف، صلاة، مباريات، طقس، AirPlay، عرض HDMI) تظهر فقط ما يدعمه جهازك وما فعّلته وربطته (بلا أقسام فارغة)، **الإعدادات السريعة ← الخدمات** للتفعيل والتعطيل، إعداد أولي قصير، **تحديثات OTA** من GitHub Releases بتحقق SHA-256 والتوقيع، و`install.sh` وصفحة تثبيت وبناء بأرقام إصدارات واختبارات وCI. التفصيل: [google-tv/docs/PLATFORM.md](google-tv/docs/PLATFORM.md).
 - 🖼️ **Google TV: الواجهة الجديدة (Poster):** داكنة وهادئة بنظام تصميم واحد (`Ds.java`): ساعة وطقس وصلاة قادمة، شريط مدخلات HDMI وAirPlay، شريط ودجت بثلاث صفحات (مباراة · مدخلات · صلاة)، مشاهد إضاءة بأربعة أزرار، وصفحة ثانية مضغوطة لكل التطبيقات (7 في الصف بأسمائها) مع وضع ترتيب ونقل بين المجموعات. الشرح: [google-tv/docs/POSTER.md](google-tv/docs/POSTER.md) · التصميم: [google-tv/docs/DESIGN.md](google-tv/docs/DESIGN.md).
 - 🕌 **مواقيت الصلاة (اختيارية، بدون إنترنت):** **أم القرى** (خمس صلوات) أو **الجعفري** (ثلاثة أوقات: ليفا 16° أو محلي 18°) مع ضبط بالدقائق وتنبيه، وتظهر في الرئيسية والودجت وشاشة الانتظار.
 - 😴 **مؤقت النوم · عرض جهاز HDMI · AirPlay:** مؤقت نوم بتحذير، وبطاقة تعرض التحويل لجهاز يشتغل (PS5) بـOK خلال 15 ثانية، ومدخل AirPlay مع إعداداته.
@@ -231,6 +232,7 @@ MIT (انظر [`LICENSE`](LICENSE) و[`lg-webos/LICENSE`](lg-webos/LICENSE)). ا
 | **Status** | active | stable |
 
 ### 🆕 Latest updates
+- 🧩 **Google TV is now a platform (1.0.0):** independent services (lights, AC, prayer, sports, weather, AirPlay, HDMI offer) that show only what your TV supports and what you enabled and linked (no empty sections), **Quick settings → Services** to switch them, a short first-run setup, **OTA updates** from GitHub Releases with SHA-256 and signature checks, plus `install.sh`, an install page, versioned builds, tests and CI. Details: [google-tv/docs/PLATFORM.md](google-tv/docs/PLATFORM.md).
 - 🖼️ **Google TV: the new Poster home:** dark and calm with one design system (`Ds.java`): clock, weather and next prayer, an inputs bar (HDMI and AirPlay), a three-page widget band (match · inputs · prayer), four lights scenes, and a compact second page for all apps (7 per row, with names) with an arranging mode and moves between groups. Guide: [google-tv/docs/POSTER.md](google-tv/docs/POSTER.md) · design: [google-tv/docs/DESIGN.md](google-tv/docs/DESIGN.md).
 - 🕌 **Prayer times (optional, offline):** **Umm al-Qura** (five prayers) or **Jafari** (three times: Leva 16° or local 18°) with minute adjustments and an alert, shown on the home, the widget band and the screensaver.
 - 😴 **Sleep timer · HDMI device offer · AirPlay:** a sleep timer with a warning, a card that offers to switch to a device that just came on (a PS5) with OK within 15 seconds, and an AirPlay input with its settings.
