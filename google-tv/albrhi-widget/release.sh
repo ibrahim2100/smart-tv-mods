@@ -61,5 +61,5 @@ echo
 echo "About to create the PUBLIC GitHub release $TAG (pre-release: $PRE, mandatory: $MANDATORY) with $APK and manifest.json."
 printf 'Type "yes" to publish: '; read -r ANS; [ "$ANS" = yes ] || { echo "cancelled"; exit 1; }
 FLAGS=(); [ "$PRE" = true ] && FLAGS+=(--prerelease)
-gh release create "$TAG" "dist/$APK" dist/manifest.json --title "Google TV $VER" --notes-file "$NOTES" "${FLAGS[@]}"
+gh release create "$TAG" "dist/$APK" dist/manifest.json --title "Google TV $VER" --notes-file "$NOTES" ${FLAGS[@]+"${FLAGS[@]}"}
 echo "published: $TAG"
