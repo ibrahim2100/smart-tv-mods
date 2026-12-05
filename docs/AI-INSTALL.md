@@ -1,13 +1,14 @@
 # Install Albrhi Home with an AI assistant · ثبّت Albrhi Home بمساعدة ذكاء اصطناعي
 
-> **For the user (AR):** انسخ النص في قسم «الرسالة الجاهزة» أدناه والصقه في ChatGPT أو Claude أو أي مساعد يقدر يفتح الروابط. المساعد سيسألك أسئلة بسيطة واحدًا واحدًا (تلفزيونك، جهازك، خدماتك، تفضيلاتك) ثم يرشدك خطوة بخطوة للتثبيت والإعداد حسب رغباتك. لا يفعل شيئًا بدون موافقتك.
+> **For the user (AR):** افتح https://ibrahim2100.github.io/smart-tv-mods/ أو انسخ النص في قسم «الرسالة الجاهزة» أدناه والصقه في ChatGPT أو Claude أو أي مساعد يقدر يفتح الروابط. المساعد سيسألك أسئلة بسيطة واحدًا واحدًا (تلفزيونك، جهازك، خدماتك، تفضيلاتك) ثم يرشدك خطوة بخطوة للتثبيت والإعداد حسب رغباتك. لا يفعل شيئًا بدون موافقتك.
 > **For the user (EN):** copy the "Ready-made message" below into ChatGPT, Claude or any assistant that can open links. It asks you simple questions one at a time, then walks you through the install and setup to match your wishes. It does nothing without your approval.
 
 ## الرسالة الجاهزة · Ready-made message
 
 ```text
 اقرأ هذا الملف كاملًا ثم اتبعه حرفيًا كأنه تعليمات عملك:
-https://raw.githubusercontent.com/ibrahim2100/smart-tv-mods/main/docs/AI-INSTALL.md
+https://ibrahim2100.github.io/smart-tv-mods/AI-INSTALL.md
+(إن لم تقدر تفتحه: https://raw.githubusercontent.com/ibrahim2100/smart-tv-mods/main/docs/AI-INSTALL.md)
 (المستودع: https://github.com/ibrahim2100/smart-tv-mods)
 أنا أبغى أثبّت Albrhi Home على تلفزيوني. اسألني أسئلة الإعداد واحدًا واحدًا، وبلغتي، وأرشدني للتثبيت مع كل رغباتي.
 ```

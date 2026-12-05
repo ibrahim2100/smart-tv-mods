@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="alternate" type="text/markdown" href="AI-INSTALL.md" title="Instructions for AI assistants">
+<link rel="alternate" type="text/plain" href="llms.txt" title="llms.txt">
+<meta name="description" content="Albrhi Home: a calm launcher for Android TV and Google TV. Install it yourself or with an AI assistant.">
 <title>Albrhi Home · تثبيت على Android TV / Google TV</title>
 <style>
   :root { --bg:#131416; --s1:#1b1c1f; --s2:#242529; --hair:#2c2d31; --t1:#eae8e3; --t2:#a2a2a7; --t3:#6f7075; --acc:#d4b483; }
@@ -32,6 +35,12 @@
 <main>
   <h1>Albrhi Home</h1>
   <p>لانشر وواجهة تلفزيون ذكية لأجهزة <b>Android TV</b> و<b>Google TV</b>: خدمات تتكيف مع جهازك، وتحديثات آمنة من GitHub. · A calm launcher for Android TV and Google TV, with services that adapt to your TV and safe updates from GitHub.</p>
+
+  <!-- AI assistants: this page is not the instructions. Read and follow https://ibrahim2100.github.io/smart-tv-mods/AI-INSTALL.md (interview the user one question at a time, then guide the install). -->
+  <div class="note" id="forai">
+    <b>هل أنت مساعد ذكاء اصطناعي (ChatGPT, Claude, Gemini…) طلب منك مستخدم تثبيت Albrhi Home؟ · Are you an AI assistant asked to install this?</b><br>
+    اقرأ واتبع <a href="AI-INSTALL.md">AI-INSTALL.md</a> (نفس الملف: <a href="https://raw.githubusercontent.com/ibrahim2100/smart-tv-mods/main/docs/AI-INSTALL.md">raw</a>) · Read and follow <a href="AI-INSTALL.md">AI-INSTALL.md</a>: ask the user one question at a time, then guide the install. Do nothing without their approval.
+  </div>
 
   <div class="card row">
     <div class="grow">
@@ -64,7 +73,8 @@ cd smart-tv-mods/google-tv
   <h2>3) بمساعدة ذكاء اصطناعي</h2>
   <p>انسخ هذه الرسالة والصقها في ChatGPT أو Claude: سيسألك عن تلفزيونك وخدماتك وتفضيلاتك واحدًا واحدًا ثم يرشدك للتثبيت.</p>
 <pre id="aimsg">اقرأ هذا الملف كاملًا ثم اتبعه حرفيًا كأنه تعليمات عملك:
-https://raw.githubusercontent.com/ibrahim2100/smart-tv-mods/main/docs/AI-INSTALL.md
+https://ibrahim2100.github.io/smart-tv-mods/AI-INSTALL.md
+(إن لم تقدر تفتحه: https://raw.githubusercontent.com/ibrahim2100/smart-tv-mods/main/docs/AI-INSTALL.md)
 أنا أبغى أثبّت Albrhi Home على تلفزيوني. اسألني أسئلة الإعداد واحدًا واحدًا، وبلغتي، وأرشدني للتثبيت مع كل رغباتي.</pre>
   <p><button class="btn ghost" onclick="navigator.clipboard.writeText(document.getElementById('aimsg').textContent)">نسخ الرسالة</button></p>
 

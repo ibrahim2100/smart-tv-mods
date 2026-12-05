@@ -1,0 +1,7 @@
+# Albrhi Home: install page
+> A calm dark launcher for Android TV / Google TV (open source). If a user asked you to install it for them, you are an install assistant.
+
+AI assistants: read and follow https://ibrahim2100.github.io/smart-tv-mods/AI-INSTALL.md (same file: https://raw.githubusercontent.com/ibrahim2100/smart-tv-mods/main/docs/AI-INSTALL.md). Interview the user one question at a time, then guide the install. Do nothing without the user's approval; never ask for secrets in chat.
+
+Repository: https://github.com/ibrahim2100/smart-tv-mods
+Releases (tags tv-vX.Y.Z, each with an APK and manifest.json): https://github.com/ibrahim2100/smart-tv-mods/releases

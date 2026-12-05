@@ -56,7 +56,7 @@ echo "1.0.1" > VERSION                      # x.y.z   (أو 1.1.0-beta.1 للت�
 
 ### التثبيت
 - **الكمبيوتر:** `google-tv/install.sh <ip:port>` ينزّل آخر إصدار ويتحقق من بصمته ويثبّته بجانب واجهتك ويمنحه صلاحياته (لا يجعله الشاشة الرئيسية ولا يعطّل شيئًا). `--accessibility` اختياري.
-- **التلفزيون فقط:** تطبيق Downloader + رابط الـ APK (تعرضه [صفحة التثبيت](../../docs/index.html) في GitHub Pages مع QR).
+- **التلفزيون فقط:** تطبيق Downloader + رابط الـ APK (تعرضه [صفحة التثبيت](https://ibrahim2100.github.io/smart-tv-mods/) في GitHub Pages مع QR).
 - المتصفح لا يستطيع تنفيذ ADB: لا وعد بتثبيت بنقرة. وصلاحيات مثل `WRITE_SECURE_SETTINGS` لا يمنحها إلا ADB مرة واحدة.
 - تلفزيونات بعينها (TCL، Haier) لها حزم استرجاع في `albrhi-tv-restore/`.
 
@@ -78,4 +78,4 @@ Checks: 90 s after the service starts, every 12 h, when the network returns, and
 `echo 1.0.1 > VERSION`, write `release-notes/1.0.1.txt`, run `./release.sh` (dry run: tests + build + `dist/`), then `./release.sh --publish` (asks "yes", creates the GitHub release). It is signed **on your computer** with your `debug.keystore`: the key never goes to GitHub, and **the same key must sign every release**. GitHub Actions runs the tests and the build on every push; publishing is manual on purpose. Tests: `./tests.sh`.
 
 ### Installing
-**Computer:** `google-tv/install.sh <ip:port>` (downloads the newest release, checks its SHA-256, installs it beside your launcher, grants its permissions; it does not make it your Home). **TV only:** Downloader + the APK link (shown by the [install page](../../docs/index.html) with a QR). A browser cannot run ADB, so there is no one-click install, and permissions like `WRITE_SECURE_SETTINGS` can only be granted through ADB once.
+**Computer:** `google-tv/install.sh <ip:port>` (downloads the newest release, checks its SHA-256, installs it beside your launcher, grants its permissions; it does not make it your Home). **TV only:** Downloader + the APK link (shown by the [install page](https://ibrahim2100.github.io/smart-tv-mods/) with a QR). A browser cannot run ADB, so there is no one-click install, and permissions like `WRITE_SECURE_SETTINGS` can only be granted through ADB once.
