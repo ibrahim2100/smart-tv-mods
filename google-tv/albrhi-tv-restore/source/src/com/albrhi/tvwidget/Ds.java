@@ -36,6 +36,39 @@ final class Ds {
     static final float ZOOM = 1.05f;           // a focused tile grows this much, nothing more
     static final int MS = 180;                 // every small transition
 
+    /** The surface of every small dialog: one lifted fill, soft corners, no outline. */
+    static GradientDrawable dialogBg(float dn) { return fill(dn, SURFACE, R_PANEL); }
+
+    /** A dialog button: a lifted fill (the accent for the main action), and a soft ring with a small lift while focused. */
+    static android.widget.TextView button(android.content.Context c, String s, final boolean primary, final boolean danger) {
+        final float dn = c.getResources().getDisplayMetrics().density;
+        final android.widget.TextView b = new android.widget.TextView(c);
+        b.setText(s);
+        b.setTextColor(primary ? INK : danger ? DANGER : TEXT);
+        b.setTypeface(Fonts.medium);
+        b.setTextSize(15);
+        b.setGravity(android.view.Gravity.CENTER);
+        b.setFocusable(true);
+        b.setClickable(true);
+        b.setPadding(Math.round(18 * dn), Math.round(12 * dn), Math.round(18 * dn), Math.round(12 * dn));
+        final GradientDrawable idle = fill(dn, primary ? ACCENT : SURFACE2, 12);
+        final GradientDrawable on = fill(dn, primary ? ACCENT : SURFACE2, 12, TEXT, 2);
+        b.setBackground(idle);
+        b.setOnFocusChangeListener(new android.view.View.OnFocusChangeListener() {
+            public void onFocusChange(android.view.View v, boolean f) {
+                // the lift must not be cut by the row or the box that holds the button
+                for (android.view.ViewParent p = b.getParent(); p instanceof android.view.ViewGroup; p = p.getParent()) {
+                    ((android.view.ViewGroup) p).setClipChildren(false);
+                    ((android.view.ViewGroup) p).setClipToPadding(false);
+                    if (p instanceof android.widget.LinearLayout && ((android.view.View) p).getBackground() != null) break;
+                }
+                b.setBackground(f ? on : idle);
+                b.animate().scaleX(f ? 1.03f : 1f).scaleY(f ? 1.03f : 1f).setDuration(MS).start();
+            }
+        });
+        return b;
+    }
+
     static GradientDrawable fill(float dn, int color, float radiusDp) {
         GradientDrawable g = new GradientDrawable();
         g.setColor(color);

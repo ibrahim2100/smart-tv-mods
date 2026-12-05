@@ -53,27 +53,22 @@ final class Banner {
         box.setOrientation(LinearLayout.HORIZONTAL);
         box.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);          // crests and the score keep their order
         box.setGravity(Gravity.CENTER_VERTICAL);
-        box.setMinimumWidth(Math.round(250 * dn));
-        GradientDrawable bg = new GradientDrawable();
-        bg.setColor(0xF2242529);
-        bg.setCornerRadius(18 * dn);
-        bg.setStroke(Math.round(1f * dn), (GOLD & 0xFFFFFF) | 0x66000000);
-        box.setBackground(bg);
-        box.setPadding(Math.round(14 * dn), Math.round(10 * dn), Math.round(14 * dn), Math.round(10 * dn));
-        box.setElevation(8 * dn);
+        box.setBackground(Ds.fill(dn, 0xF0000000 | (Ds.SURFACE2 & 0xFFFFFF), 28));
+        box.setPadding(Math.round(12 * dn), Math.round(6 * dn), Math.round(18 * dn), Math.round(6 * dn));
+        box.setElevation(6 * dn);
 
         boolean crests = left != null || right != null;
-        if (crests) box.addView(badge(c, left), new LinearLayout.LayoutParams(Math.round(36 * dn), Math.round(36 * dn)));
+        if (crests) box.addView(badge(c, left), new LinearLayout.LayoutParams(Math.round(30 * dn), Math.round(30 * dn)));
         LinearLayout col = new LinearLayout(c);
         col.setOrientation(LinearLayout.VERTICAL);
         col.setGravity(Gravity.CENTER_HORIZONTAL);
-        col.addView(text(c, title, 12, GOLD, true));
-        col.addView(text(c, line1, 16, WHITE, true));
-        if (line2 != null && line2.length() > 0) col.addView(text(c, line2, 11, MUTED, false));
+        col.addView(text(c, line1, 15, Ds.TEXT, true));
+        String small = crests ? title : title + (line2 != null && line2.length() > 0 ? "  ·  " + line2 : "");
+        if (small.length() > 0) col.addView(text(c, small, 12, Ds.TEXT2, false));
         LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(-2, -2);
-        cp.setMargins(Math.round(crests ? 12 * dn : 0), 0, Math.round(crests ? 12 * dn : 0), 0);
+        cp.setMargins(Math.round(crests ? 12 * dn : 6 * dn), 0, Math.round(crests ? 12 * dn : 0), 0);
         box.addView(col, cp);
-        if (crests) box.addView(badge(c, right), new LinearLayout.LayoutParams(Math.round(36 * dn), Math.round(36 * dn)));
+        if (crests) box.addView(badge(c, right), new LinearLayout.LayoutParams(Math.round(30 * dn), Math.round(30 * dn)));
 
         WindowManager wm = (WindowManager) c.getSystemService(Context.WINDOW_SERVICE);
         WindowManager.LayoutParams lp = new WindowManager.LayoutParams(
@@ -82,14 +77,13 @@ final class Banner {
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
                         | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
                 PixelFormat.TRANSLUCENT);
-        lp.gravity = Gravity.BOTTOM | Gravity.RIGHT;                // slides in from the right edge, above the status card
-        lp.x = Math.round(22 * dn);
-        lp.y = Safe.v(c) + Math.round(34 * dn) + Math.round(78 * dn);
+        lp.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;       // a small pill at the top, above everything
+        lp.y = Math.round(6 * dn);                                    // above everything, over the overscan margin
         try {
             box.setAlpha(0f);
-            box.setTranslationX(90 * dn);
+            box.setTranslationY(-24 * dn);
             wm.addView(box, lp);
-            box.animate().alpha(1f).translationX(0f).setDuration(230).setInterpolator(new android.view.animation.DecelerateInterpolator(1.6f)).start();
+            box.animate().alpha(1f).translationY(0f).setDuration(220).setInterpolator(new android.view.animation.DecelerateInterpolator(1.6f)).start();
             current = box;
             currentWm = wm;
             H.postDelayed(new Runnable() { public void run() { remove(); } }, seconds * 1000L);
@@ -121,7 +115,7 @@ final class Banner {
         final WindowManager wm = currentWm;
         current = null;
         if (v == null || wm == null) return;
-        v.animate().alpha(0f).translationX(90 * v.getResources().getDisplayMetrics().density).setDuration(220).withEndAction(new Runnable() {
+        v.animate().alpha(0f).translationY(-24 * v.getResources().getDisplayMetrics().density).setDuration(220).withEndAction(new Runnable() {
             public void run() { try { wm.removeView(v); } catch (Throwable ignored) { } }
         }).start();
     }

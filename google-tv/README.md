@@ -1,32 +1,27 @@
 # 🟢 Google TV (Haier MatrixTV BE · Android 14)
 
-**لانشر Android مخصص (Albrhi Home) وشاشة انتظار (Albrhi Barca) مع حزمة استرجاع كاملة** لتلفزيون Google TV.
-**A custom Android launcher (Albrhi Home) and screensaver (Albrhi Barca) with a full restore kit** for a Google TV.
+**لانشر Android مخصص (Albrhi Home) وشاشة انتظار وصفحة جوال مع حزمة استرجاع كاملة** لتلفزيونات Google TV (Haier وTCL وغيرها).
+**A custom Android launcher (Albrhi Home), screensaver and phone page with a full restore kit** for Google TVs (Haier, TCL and others).
 
 > هذا المجلد مشروع منفصل عن [`../lg-webos`](../lg-webos). · This folder is separate from [`../lg-webos`](../lg-webos).
 > مشروع مستقر: غير مرتبط بأي خدمة سحابية، ولا يجمع بيانات. · Stable; no cloud service, no data collection.
 
 ## لقطات · Screenshots
 
-| الشاشة الرئيسية · Home | شاشة الانتظار · Screensaver |
+الواجهة الجديدة (Poster): تفاصيلها كلها في **[docs/POSTER.md](docs/POSTER.md)** ونظام تصميمها في **[docs/DESIGN.md](docs/DESIGN.md)**.
+The new Poster home: everything is in **[docs/POSTER.md](docs/POSTER.md)**, its design system in **[docs/DESIGN.md](docs/DESIGN.md)**.
+
+| الرئيسية · Home | كل التطبيقات · All apps |
 |:---:|:---:|
-| ![home](docs/screenshots/home.jpg) | ![screensaver](docs/screenshots/saver.jpg) |
-| الإعدادات السريعة · Quick settings | أزرار الريموت بكيفك · Your own remote buttons |
-| ![settings](docs/screenshots/settings.jpg) | ![remote buttons](docs/screenshots/remote-keys.jpg) |
-| المظهر والسمات · Appearance and themes | |
-| ![appearance](docs/screenshots/appearance.jpg) | |
-
-**الرياضة (اختيارية، متوقفة افتراضياً) · Sports (optional, off by default)**
-
-| بطاقة المباراة · Match card | قائمة المباريات · Fixtures panel | شاشة الانتظار · Screensaver |
-|:---:|:---:|:---:|
-| ![match card](docs/screenshots/home-sports.jpg) | ![fixtures](docs/screenshots/matches.jpg) | ![saver with match](docs/screenshots/saver-sports.jpg) |
-
-**خمس سمات ألوان · Five colour themes** (محيط · غروب · بنفسجي · … Ocean · Sunset · Violet · …)
-
-| | | |
-|:---:|:---:|:---:|
-| ![ocean](docs/screenshots/theme-ocean.jpg) | ![sunset](docs/screenshots/theme-sunset.jpg) | ![violet](docs/screenshots/theme-violet.jpg) |
+| ![home](docs/screenshots/poster-home.jpg) | ![all apps](docs/screenshots/poster-apps.jpg) |
+| المدخلات · Inputs | مواقيت الصلاة · Prayer times |
+| ![inputs](docs/screenshots/poster-inputs.jpg) | ![prayer](docs/screenshots/poster-prayer.jpg) |
+| الإعدادات السريعة · Quick settings | أزرار الريموت · Remote buttons |
+| ![settings](docs/screenshots/poster-settings.jpg) | ![remote keys](docs/screenshots/poster-remote-keys.jpg) |
+| إشعار مباراة · Match alert | إشعار صغير · Small notice |
+| ![banner](docs/screenshots/poster-banner.jpg) | ![notice](docs/screenshots/poster-notice.jpg) |
+| شاشة الانتظار · Screensaver | إعادة التسمية · Rename |
+| ![saver](docs/screenshots/poster-saver.jpg) | ![rename](docs/screenshots/poster-rename.jpg) |
 
 *(حجبنا اسم الشبكة والمدينة وتطبيقاً شخصياً من اللقطات · Wi-Fi name, city and a personal app are blurred for privacy.)*
 
@@ -40,15 +35,20 @@
 ### المزايا
 | الميزة | الشرح |
 |---|---|
-| **واجهة رئيسية هادئة** | ساعة كبيرة وتاريخ بدون صناديق، اسم التطبيق المحدد وصورته، وخلفية داكنة ناعمة تتلوّن بلونه. صفوف: تطبيقاتك، أدوات التلفزيون، المدخلات (HDMI) مع حالة الشبكة. |
+| **الواجهة الجديدة (Poster)** | داكنة وهادئة بتمييز واحد: ساعة وطقس وصلاة قادمة، شريط مدخلات HDMI وAirPlay، شريط ودجت بثلاث صفحات (مباراة · مدخلات · صلاة)، مشاهد إضاءة، وصفحة ثانية مضغوطة لكل التطبيقات بأسمائها. التفصيل: [docs/POSTER.md](docs/POSTER.md). |
+| **مواقيت الصلاة (اختيارية)** | تُحسب على التلفزيون بدون إنترنت: **أم القرى** (خمس صلوات) أو **الجعفري** (ثلاثة أوقات، بحساب ليفا 16° أو محلي 18°)، مع ضبط بالدقائق وتنبيه عند الوقت. |
+| **مؤقت النوم وعرض الأجهزة** | مؤقت نوم (15 دقيقة إلى ساعتين) بتحذير قبل دقيقة، وبطاقة تعرض التحويل لجهاز HDMI يشتغل (مثل PS5): OK خلال 15 ثانية. |
+| **AirPlay** | مدخل AirPlay مع إعدادات الاسم والرمز السري. |
+| **إشعارات صغيرة** | كبسولة من سطر واحد في أعلى الشاشة لكل الرسائل وتنبيهات المباريات. |
+| **الواجهة الكلاسيكية** | (تُبدَّل من المظهر) ساعة كبيرة وتاريخ بدون صناديق، اسم التطبيق المحدد وصورته، وخلفية تتلوّن بلونه، وصفوف: تطبيقاتك، أدوات التلفزيون، المدخلات. |
 | **أزرار الريموت بكيفك** | اربط أي زر في الريموت (يوتيوب، نتفلكس، برايم، شاهد، الألوان، الأرقام…) بأي تطبيق تختاره. الإعدادات السريعة ← **أزرار الريموت** ← «إضافة زر»: اضغط الزر ثم اختر التطبيق. يشتغل مع أي ريموت وعدد أزرار (4 أو أقل أو أكثر)، والأزرار الأساسية (الأسهم، OK، رجوع، Home، الصوت، التشغيل) محمية ولا تُربط. |
 | **المكيف عبر Alexa** | تحكم بمكيفك (أو أي جهاز في Alexa) من التلفزيون: صف «المكيف» في الإعدادات السريعة بأوامرك، وأي زر في الريموت (مثلاً الأخضر للتشغيل والأحمر للإطفاء والأصفر لدرجة 21) يرسل أمراً. تظهر بطاقة حالة هادئة («تم تشغيل المكيف»، «تم ضبط الحرارة 21°»). يمر عبر Voice Monkey وروتين Alexa، وهي أوامر فقط: لا تُقرأ حالة المكيف. |
 | **المظهر (قابل للتغيير)** | من الإعدادات السريعة ← **المظهر**: 5 سمات ألوان (منتصف الليل، رمادي، محيط، غروب، بنفسجي)، لون الخلفية يتبع التطبيق أو لا، الوقت 12/24 ساعة، التاريخ الهجري، الطقس، والاسم في التحية. كلها تُحفظ مع النسخة الاحتياطية. |
 | **الرياضة (اختيارية، متوقفة افتراضياً)** | **بطاقة المباراة القادمة** في الأعلى (الدوري واليوم، الفريقان بشعاريهما، الوقت، والعدّ التنازلي؛ تتلوّن بلون السمة وتُبرز لما تقرب أو تبدأ). OK عليها يفتح **قائمة المباريات**: البطاقة الكبرى، التالية بشعارات الخصوم، آخر نتيجة، وتحديث يدوي. وتنبيهات: قبل المباراة بـ15 دقيقة، الانطلاق، النهاية، تغيّر الموعد. تُفعَّل من المظهر ← المباريات والتنبيهات. وهي متوقفة، لا تحمّل بيانات ولا تنبّه. |
 | **ضغط مطوّل على OK** | نقل، إعادة تسمية، إخفاء، حذف (أو معلومات التطبيق لتطبيقات النظام). الترتيب محفوظ. |
-| **الإعدادات السريعة** | لوحة جانبية هادئة: بلاطات للصورة والصوت والشبكة والجوال والمظهر والذاكرة، ثم صفوف خفيفة (كل إعدادات التلفزيون، أدوات وصيانة)، ومؤشرا الرام والتخزين. مفاتيح تبديل حقيقية ومنتقي ألوان السمة. حواف الشاشة (للتلفزيونات التي تقص الأطراف) تحت المظهر. |
-| **ربط الجوال** | صفحة ويب على شبكة البيت: ريموت كامل (أسهم، OK، صوت، كتابة، تشغيل رابط فيديو، إطفاء الشاشة)، تثبيت وحذف وفتح التطبيقات، ورفع APK. رمز ربط من 6 أرقام لكل جهاز، وكل تثبيت يحتاج تأكيد على التلفزيون. |
-| **شاشة الانتظار** | Albrhi Barca (اسمها القديم): ساعة كبيرة هادئة بألوان السمة تتحرك ببطء لحماية الشاشة. |
+| **الإعدادات السريعة** | لوحة جانبية بصفوف وخطوط رفيعة: الصورة، الصوت، الشبكة، AirPlay، الجوال، المظهر، الذاكرة، المفتوحة، الصلاة، النوم، المكيف، الإضاءة، أزرار الريموت، أدوات وصيانة. مفاتيح تبديل حقيقية ومنتقي ألوان السمة. حواف الشاشة (للتلفزيونات التي تقص الأطراف) تحت المظهر. |
+| **ربط الجوال** | صفحة ويب على شبكة البيت بتصميم التلفزيون نفسه وتبويبات سفلية (ريموت · تطبيقات · تثبيت · المزيد): دائرة أسهم، ريموت كامل (OK، صوت، كتابة، تشغيل رابط فيديو، إطفاء الشاشة)، تثبيت وحذف وفتح التطبيقات، ورفع APK. رمز ربط من 6 أرقام لكل جهاز، وكل تثبيت يحتاج تأكيد على التلفزيون. |
+| **شاشة الانتظار** | ساعة كبيرة هادئة بتمييز واحد، مع الصلاة القادمة والطقس، تتحرك ببطء لحماية الشاشة. |
 | **تنظيف الذاكرة** | يدوي أو تلقائي قبل فتح تطبيق لو الرام الحرة أقل من 300 ميجا (يغلق الخلفية فقط). |
 | **ثبات** | شاشة طوارئ لو انهار اللانشر 3 مرات خلال دقيقتين، ونسخة احتياطية يومية اختيارية للترتيب والأسماء والأزرار المخصصة، وخدمة الإتاحة تعيد تفعيل نفسها لو أطفأها النظام. |
 | **تقليل الإعلانات والتطبيقات الزائدة** | يعطّل تطبيقات Haier/MediaTek الزائدة وبعض تطبيقات Google عن المستخدم الحالي. |
@@ -137,15 +137,20 @@ An Android app (plain Java, no Gradle) that replaces the Google TV home screen o
 ### Features
 | Feature | Details |
 |---|---|
-| **Calm home screen** | A large clock and date with no boxes, the selected app's name and artwork, and a soft dark background tinted with its colour. Rows: your apps, TV tools, inputs (HDMI) with network status. |
+| **The Poster home** | Dark and calm with one accent: clock, weather and next prayer, an inputs bar (HDMI and AirPlay), a three-page widget band (match · inputs · prayer), lights scenes and a compact second page for all apps with names. Details: [docs/POSTER.md](docs/POSTER.md). |
+| **Prayer times (optional)** | Computed on the TV, offline: **Umm al-Qura** (five prayers) or **Jafari** (three times, Leva 16° or local 18°), with minute adjustments and an alert at the time. |
+| **Sleep timer and device offer** | A sleep timer (15 minutes to two hours) with a warning a minute before, and a card that offers to switch to an HDMI device that just came on (a PS5, say): OK within 15 seconds. |
+| **AirPlay** | An AirPlay input with name and passcode settings. |
+| **Small notifications** | A one-line pill at the top of the screen for every message and match alerts. |
+| **Classic home** | (switch in Appearance) A large clock and date with no boxes, the selected app's name and artwork, a background tinted with its colour, and rows: your apps, TV tools, inputs. |
 | **Remote buttons, your way** | Link any button on your remote (YouTube, Netflix, Prime, Shahid, colour or number keys…) to any app you choose. Quick settings → **Remote buttons** → "Add a button": press the button, then pick the app. Works with any remote and any number of buttons; the essential keys (arrows, OK, Back, Home, volume, power) are protected and can't be linked. |
 | **AC through Alexa** | Control your air conditioner (or any Alexa device) from the TV: an "AC" row in quick settings with your commands, and any remote button (e.g. green = on, red = off, yellow = 21°) can send one. A calm status card appears ("AC turned on", "Temperature set 21°"). It goes through Voice Monkey and an Alexa routine, and is commands only: the AC's state is not read back. |
 | **Appearance (configurable)** | Quick settings → **Appearance**: 5 colour themes (Midnight, Graphite, Ocean, Sunset, Violet), background follows the app's colour or not, 12/24-hour clock, Hijri date, weather, and the name in the greeting. All saved with the layout backup. |
 | **Sports (optional, off by default)** | A **next-match card** on top (league and day, both teams with their crests, the time and a countdown; it follows the theme colour and is highlighted when close or live). OK on it opens the **fixtures panel**: the big card, the following matches with opponents' crests, the last result and a manual refresh. Plus alerts (15 min before, kick-off, full time, fixture changes). Switch on in Appearance → Matches and alerts. While off it downloads nothing and sends no alerts. |
 | **Long-press OK** | Move, rename, hide, delete (or app info for system apps). Order is saved. |
-| **Quick settings** | A calm side panel: tiles for picture, sound, network, phone, appearance and memory, then quiet rows (all TV settings, tools and maintenance) and RAM/storage meters. Real on/off switches and a theme colour picker. Screen edges (for TVs that crop the picture) live under Appearance. |
-| **Phone pairing** | A web page on your home network: full remote (arrows, OK, volume, typing, play a video link, screen off), install/uninstall/open apps, APK upload. A 6-digit pairing code per device, and every install needs confirmation on the TV. |
-| **Screensaver** | Albrhi Barca (its old name): a large calm clock in the theme colours, drifting slowly to protect the panel. |
+| **Quick settings** | A side panel of rows with hairlines: picture, sound, network, AirPlay, phone, appearance, memory, open apps, prayer, sleep, AC, lights, remote buttons, tools and maintenance. Real on/off switches and a theme colour picker. Screen edges (for TVs that crop the picture) live under Appearance. |
+| **Phone pairing** | A web page on your home network in the TV's own design with bottom tabs (Remote · Apps · Install · More): a round D-pad, full remote (OK, volume, typing, play a video link, screen off), install/uninstall/open apps, APK upload. A 6-digit pairing code per device, and every install needs confirmation on the TV. |
+| **Screensaver** | A large calm clock in one accent with the next prayer and the weather, drifting slowly to protect the panel. |
 | **Memory cleaner** | Manual, or automatic before launching an app when free RAM < 300 MB (background apps only). |
 | **Resilience** | Emergency screen if the launcher crashes 3 times in 2 minutes; optional daily backup of layout, names and custom buttons; the accessibility service switches itself back on if Android turns it off. |
 | **Less bloat** | Disables extra Haier/MediaTek apps and some Google apps for the current user. |

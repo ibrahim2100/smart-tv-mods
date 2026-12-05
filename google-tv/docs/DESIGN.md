@@ -18,3 +18,18 @@ decelerate curve; no bounce anywhere. Type: IBM Plex Sans Arabic, one emphasis w
 
 Principles: few boxes (the top-right items share one pill; the widget band sits on the ground), one accent, quiet focus
 (a soft off-white ring), the same spacing and radii on every screen.
+
+## Components / المكوّنات
+
+| Component | Spec |
+| --- | --- |
+| Tile (apps, inputs) | `SURFACE`, 16 dp corners; focus: 5 % zoom + a 2 dp off-white ring |
+| Side panel (quick settings, lists) | full-height, left, `SURFACE` with hairlines between rows; the focused row turns off-white with dark text; switches use the accent |
+| Dialog (rename, phone link, learn a key) | one `SURFACE` fill, 20 dp corners, no outline; title 20 sp Medium; inputs on `SURFACE2` |
+| Dialog button | `SURFACE2` (the main one: `ACCENT` with `INK` text; a destructive one: `DANGER` text); 12 dp corners; focus = 2 dp ring + 3 % lift (`Ds.button`) |
+| Drop-down (input names) | the panel's look: `SURFACE`, hairline under the title, off-white focused row |
+| Notification | a one-line pill at the very top, `SURFACE2`, 15 sp text + 13 sp second line; slides 24 dp down, waits, slides back; icon in the accent (or `DANGER`) |
+| Match alert | the same pill with two 30 dp crests, the teams on one line and the time left under them |
+
+Rules: a dialog or panel never draws its own colours: it calls `Ds`. Hints wrap to two lines instead of being cut; a row's value column is capped so the title keeps its room; text mixing Arabic and Latin names uses Unicode isolates (`\u2068…\u2069`).
+قاعدة: لا نافذة ولا لوحة ترسم ألوانها بنفسها، كلها تنادي `Ds`.

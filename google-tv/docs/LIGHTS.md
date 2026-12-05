@@ -1,8 +1,10 @@
 # 💡 الإضاءة الذكية (Smart Life / Tuya) من التلفزيون · Smart lights from the TV
 
-![lights panel](screenshots/lights-panel.jpg) ![home chip](screenshots/home-lights.jpg)
+![lights panel](screenshots/poster-lights.jpg) ![home chip](screenshots/poster-home.jpg)
 
 ## العربي
+
+> **المشاهد في الواجهة الجديدة:** أربعة أزرار دائرية في الرئيسية تُبنى من لمباتك المربوطة: **مضيء** (الكل ما عدا اللمبة اليدوية/الصفراء)، **هادئ** (اللمبات التي في اسمها «صغير» فقط)، **نوم** (يطفئ الكل ويبقي اليدوية)، **إطفاء الكل**. التفصيل: [POSTER.md](POSTER.md).
 
 تتحكم بسويتشات **Smart Life / Tuya** من لانشر Albrhi Home (مجرّب على TCL).
 
@@ -30,6 +32,8 @@
 - سويتش لا يرد محليًا: غالبًا عزل أجهزة في mesh. السحابة تغطيه.
 
 ## English
+
+> **Scenes on the new home:** four round buttons built from your linked bulbs: **Bright** (all but the manual/yellow bulb), **Calm** (only bulbs with "صغير" in their name), **Sleep** (everything off but the manual one) and **All off**. Details: [POSTER.md](POSTER.md).
 
 Controls **Smart Life / Tuya** switches from the Albrhi Home launcher (tested on a TCL TV).
 

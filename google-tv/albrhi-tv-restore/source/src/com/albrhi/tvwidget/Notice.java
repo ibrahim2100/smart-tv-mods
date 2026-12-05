@@ -104,40 +104,40 @@ final class Notice {
 
     private static int withAlpha(int color, int a) { return (a << 24) | (color & 0xFFFFFF); }
 
+    /** A small pill at the top centre of the screen: a dot icon and one line of text. It slides down, waits, and slides back up. */
     private static void build(Context c) {
         dn = c.getResources().getDisplayMetrics().density;
         LinearLayout b = new LinearLayout(c);
         b.setOrientation(LinearLayout.HORIZONTAL);
-        b.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);                     // icon on the right, text reads right to left
+        b.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);                     // the icon on the right, the text reads right to left
         b.setGravity(Gravity.CENTER_VERTICAL);
-        b.setMinimumWidth(Math.round(230 * dn));
         bg = new GradientDrawable();
         bg.setColor(0xF2242529);
-        bg.setCornerRadius(18 * dn);
+        bg.setCornerRadius(26 * dn);
         b.setBackground(bg);
-        b.setPadding(Math.round(12 * dn), Math.round(10 * dn), Math.round(18 * dn), Math.round(10 * dn));
-        b.setElevation(8 * dn);
+        b.setPadding(Math.round(8 * dn), Math.round(7 * dn), Math.round(20 * dn), Math.round(7 * dn));
+        b.setElevation(6 * dn);
 
         icon = new ImageView(c);
-        int pad = Math.round(9 * dn);
+        int pad = Math.round(6 * dn);
         icon.setPadding(pad, pad, pad, pad);
         disc = new GradientDrawable();
         disc.setShape(GradientDrawable.OVAL);
         icon.setBackground(disc);
-        b.addView(icon, new LinearLayout.LayoutParams(Math.round(40 * dn), Math.round(40 * dn)));
+        b.addView(icon, new LinearLayout.LayoutParams(Math.round(30 * dn), Math.round(30 * dn)));
 
-        LinearLayout col = new LinearLayout(c);
-        col.setOrientation(LinearLayout.VERTICAL);
-        tHead = label(c, 15, WHITE, true, 2);
-        tSub = label(c, 12, MUTED, false, 1);
-        col.addView(tHead);
-        col.addView(tSub);
-        LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(-2, -2);
-        cp.setMargins(Math.round(14 * dn), 0, Math.round(10 * dn), 0);
-        b.addView(col, cp);
-
-        tBig = label(c, 22, WHITE, true, 1);
-        b.addView(tBig);
+        tHead = label(c, 15, Ds.TEXT, true, 1);
+        LinearLayout.LayoutParams hp = new LinearLayout.LayoutParams(-2, -2);
+        hp.setMarginStart(Math.round(12 * dn));
+        b.addView(tHead, hp);
+        tSub = label(c, 13, Ds.TEXT2, false, 1);
+        LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(-2, -2);
+        sp.setMarginStart(Math.round(10 * dn));
+        b.addView(tSub, sp);
+        tBig = label(c, 15, Ds.TEXT, true, 1);
+        LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(-2, -2);
+        bp.setMarginStart(Math.round(10 * dn));
+        b.addView(tBig, bp);
 
         WindowManager w = (WindowManager) c.getSystemService(Context.WINDOW_SERVICE);
         WindowManager.LayoutParams lp = new WindowManager.LayoutParams(
@@ -146,14 +146,13 @@ final class Notice {
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
                         | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
                 PixelFormat.TRANSLUCENT);
-        lp.gravity = Gravity.BOTTOM | Gravity.RIGHT;                         // bottom corner: clear of the clock, network and settings
-        lp.x = Math.round(22 * dn);
-        lp.y = Safe.v(c) + Math.round(34 * dn);
+        lp.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
+        lp.y = Math.round(6 * dn);
         try {
             b.setAlpha(0f);
-            b.setTranslationX(90 * dn);
+            b.setTranslationY(-24 * dn);
             w.addView(b, lp);
-            b.animate().alpha(1f).translationX(0f).setDuration(230).setInterpolator(new DecelerateInterpolator(1.6f)).start();
+            b.animate().alpha(1f).translationY(0f).setDuration(220).setInterpolator(new DecelerateInterpolator(1.6f)).start();
             box = b;
             wm = w;
         } catch (Throwable t) {
@@ -168,7 +167,7 @@ final class Notice {
         if (bold) t.setTypeface(Fonts.bold);
         t.setMaxLines(lines);
         t.setEllipsize(TextUtils.TruncateAt.END);
-        t.setMaxWidth(Math.round(270 * dn));
+        t.setMaxWidth(Math.round(420 * dn));
         t.setTextDirection(View.TEXT_DIRECTION_ANY_RTL);
         t.setGravity(Gravity.START);
         return t;
@@ -181,7 +180,7 @@ final class Notice {
         hide = null;
         if (pulse != null) { pulse.cancel(); pulse = null; }
         if (v == null || w == null) return;
-        v.animate().alpha(0f).translationX(90 * dn).setDuration(220).setInterpolator(new DecelerateInterpolator(1.4f)).withEndAction(new Runnable() {
+        v.animate().alpha(0f).translationY(-24 * dn).setDuration(200).setInterpolator(new DecelerateInterpolator(1.4f)).withEndAction(new Runnable() {
             public void run() { try { w.removeView(v); } catch (Throwable ignored) { } }
         }).start();
     }

@@ -167,13 +167,13 @@ public class HomeActivity extends Activity {
     private int tileDp(Context c) {
         if (Theme.calm) {                                      // poster: six equal columns across the safe width (the dock and page two share them)
             int avail = getResources().getDisplayMetrics().widthPixels - 2 * Safe.h(c);
-            return Math.round((avail / 6f - px(14)) / dn);
+            return Math.round((avail / (compact ? 7f : 6f) - px(14)) / dn);                // page two: seven smaller tiles per row, each with its name
         }
         int base = 116 - 14 * Safe.level(c);
         float k = (Theme.rows == 2 ? 0.84f : 1f) * (Theme.clean ? (vendorPrefix != null ? 1.12f : 1.3f) : 1f);       // a third row (the maker's) needs smaller tiles to fit
         return Math.round(base * k * rowScale);
     }
-    private boolean loading, showHidden, moving;
+    private boolean loading, showHidden, moving, compact;      // compact: building page two (smaller tiles with a name under each)
     private String movingPkg, lastFocusPkg;
     private WidgetPager pager;
     private LinearLayout scenesRow;
@@ -969,9 +969,11 @@ public class HomeActivity extends Activity {
         List<App> mk = listVendor != null ? vendorGroup() : new ArrayList<App>();
         if (Theme.calm) {                                      // poster page two
             listMore.removeAllViews();
+            compact = true;
             for (App a : rest) listMore.addView(tile(a));
             for (App a : tools) listTools.addView(tile(a));
             if (listVendor != null) for (App a : mk) listVendor.addView(tile(a));
+            compact = false;
             rowScale = 1f;
             moreLabel.setVisibility(rest.isEmpty() ? View.GONE : View.VISIBLE);
             rowMore.setVisibility(rest.isEmpty() ? View.GONE : View.VISIBLE);
@@ -1136,6 +1138,16 @@ public class HomeActivity extends Activity {
         t.setForeground(fgd);
         if (isMoving) { t.setScaleX(1.15f); t.setScaleY(1.15f); t.setElevation(px(12)); }
         cell.addView(t, new LinearLayout.LayoutParams(w, h));
+        if (compact && !special) {                                  // page two: the name under the tile
+            TextView nm = text(11.5f, Ds.TEXT2, false);
+            nm.setText(nameOf(a));
+            nm.setGravity(Gravity.CENTER);
+            nm.setSingleLine(true);
+            nm.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            LinearLayout.LayoutParams nl = new LinearLayout.LayoutParams(w, -2);
+            nl.topMargin = px(6);
+            cell.addView(nm, nl);
+        }
 
         t.setOnFocusChangeListener(new View.OnFocusChangeListener() {
             @Override public void onFocusChange(View v, boolean f) {
@@ -1575,7 +1587,7 @@ public class HomeActivity extends Activity {
      * Up from its first row climbs back. The other lists are plain rows of six.
      */
     private static int moveTarget(int i, int n, int k, boolean dockFirst) {
-        final int D = dockFirst ? 5 : 0, C = 6;
+        final int D = dockFirst ? 5 : 0, C = 7;
         if (dockFirst && i < D) {
             if (k == KeyEvent.KEYCODE_DPAD_RIGHT) return i + 1 < D && i + 1 < n ? i + 1 : i;
             if (k == KeyEvent.KEYCODE_DPAD_LEFT) return i > 0 ? i - 1 : i;

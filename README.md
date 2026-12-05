@@ -46,31 +46,37 @@ Two open-source projects: **a home screen for LG webOS** and **a launcher for Go
 | **الحالة** | قيد التطوير | مستقر |
 
 ### 🆕 آخر التحديثات
+- 🖼️ **Google TV: الواجهة الجديدة (Poster):** داكنة وهادئة بنظام تصميم واحد (`Ds.java`): ساعة وطقس وصلاة قادمة، شريط مدخلات HDMI وAirPlay، شريط ودجت بثلاث صفحات (مباراة · مدخلات · صلاة)، مشاهد إضاءة بأربعة أزرار، وصفحة ثانية مضغوطة لكل التطبيقات (7 في الصف بأسمائها) مع وضع ترتيب ونقل بين المجموعات. الشرح: [google-tv/docs/POSTER.md](google-tv/docs/POSTER.md) · التصميم: [google-tv/docs/DESIGN.md](google-tv/docs/DESIGN.md).
+- 🕌 **مواقيت الصلاة (اختيارية، بدون إنترنت):** **أم القرى** (خمس صلوات) أو **الجعفري** (ثلاثة أوقات: ليفا 16° أو محلي 18°) مع ضبط بالدقائق وتنبيه، وتظهر في الرئيسية والودجت وشاشة الانتظار.
+- 😴 **مؤقت النوم · عرض جهاز HDMI · AirPlay:** مؤقت نوم بتحذير، وبطاقة تعرض التحويل لجهاز يشتغل (PS5) بـOK خلال 15 ثانية، ومدخل AirPlay مع إعداداته.
+- 🔔 **إشعارات صغيرة في الأعلى:** كبسولة من سطر واحد فوق كل شيء بدل البطاقات (تنبيهات المباريات بالشعارين).
+- 🪟 **نوافذ وقوائم بنفس النظام:** إعادة التسمية وربط الجوال وتعلّم زر الريموت وقوائم المدخلات، وصفحات الإعدادات الفرعية بتلميحات من سطرين.
+- 📱 **صفحة الجوال من جديد:** بنفس تصميم التلفزيون مع تبويبات سفلية (ريموت · تطبيقات · تثبيت · المزيد) ودائرة أسهم وتكرار عند الإمساك.
 - 🟢 **Google TV / Android TV:** يعمل الآن على عدة تلفزيونات (Haier وTCL وSony وغيرها) · لوحة **التطبيقات المفتوحة** · **إعدادات سريعة** بشبكة أزرار دائرية · وضع أسود نظيف بصفّين · **شاشة توقف** كبيرة · صف خاص بأدوات الشركة المصنّعة · **حزمة استرجاع لكل تلفزيون** (`tcl-install.sh` / `tcl-restore.sh`) لتعود للأصل بأمان وبدون المساس بالضمان.
 - 👑 **يوتيوب لـ LG (Albrhi The KING):** فورك مطوَّر من [youtube-webos](https://github.com/ibrahim2100/youtube-webos) بواجهة عربية جديدة، إحصائيات الفيديو، إزالة Shorts، وضع صوت فقط بصورة وعنوان، DeArrow، وإحصائيات SponsorBlock. **[حمّل الـ IPK من هنا](https://github.com/ibrahim2100/youtube-webos/releases/latest)** (رخصة GPL-3.0، مستودع منفصل).
 - 💡 **الإضاءة (Smart Life / Tuya) من التلفزيون:** لوحة بأزرار لكل سويتش وروتينات («إطفاء الكل» و«تشغيل الكل») وأزرار ريموت. التحكم **محلي** سريع بدون إنترنت، وإن تعذّر الوصول (مثل جهاز خلف mesh) يتحول تلقائيًا لسحابة Tuya. المفاتيح تُجلب مرة واحدة بـ`google-tv/tools/tuya-keys.py` وتبقى في ملف خاص خارج المستودع.
 - 🎛️ **أزرار الريموت بضغطة وضغطتين:** كل زر يمكنه فعلين (ضغطة واحدة وضغطتان سريعتان)، وأهداف «تشغيل/إطفاء» صريحة للإضاءة، وروتين يُشغَّل عند فتح مدخل PS5.
 - 🌙 **إطفاء الإضاءة مع إطفاء التلفزيون:** عند دخول التلفزيون في السكون تُطفأ كل اللمبات تلقائيًا (خيار يُشغَّل ويُوقف من لوحة الإضاءة).
-- 🔔 **إشعارات بتصميم جديد:** بطاقات صغيرة وهادئة تنزلق من جانب الشاشة اليمين (في الزاوية السفلية) بدل البطاقات الكبيرة في المنتصف، وكل الرسائل موحّدة بنفس الشكل (حالة الأوامر، الملاحظات، تنبيهات المباريات). لا تأخذ تركيزًا ولا تُزعج، ونغمة التنبيه لتنبيهات المباريات فقط.
 - 🔴 **LG webOS:** إقلاع أسرع بكثير (من نحو 148 ثانية إلى نحو 57 ثانية حتى ظهور الواجهة) · `scripts/simplink.sh` لإيقاف قفز LG لمدخل جهاز (PS5) تلقائياً عبر HDMI-CEC.
 
 مستودع واحد لمشروعين **منفصلين تماماً** (لا كود مشترك ولا سكربتات مشتركة). عندك **LG** ← ادخل `lg-webos/`. عندك **Google TV / Android TV** ← ادخل `google-tv/`. شغّل أي سكربت من داخل مجلد مشروعه فقط: سكربتات `adb` لـGoogle TV وسكربتات telnet لـLG.
 
 ### 🟢 Google TV (Albrhi Home): كل الميزات
 
-**الشاشة الرئيسية**
-- ساعة كبيرة وتاريخ (ميلادي وهجري اختياري) وطقس وتحية باسمك، بتصميم هادئ بدون صناديق.
-- صفوف مرتبة: **تطبيقاتك**، **أدوات التلفزيون**، **المدخلات (HDMI)** مع حالة الشبكة.
-- اسم التطبيق المحدد وصورته، وخلفية داكنة ناعمة **تتلوّن بلون التطبيق** بتلاشي سلس.
-- **ضغط مطوّل على OK:** نقل، إعادة تسمية، إخفاء، حذف (أو معلومات التطبيق لتطبيقات النظام). الترتيب محفوظ.
-- **شاشة انتظار** هادئة بساعة كبيرة تتحرك ببطء لحماية الشاشة.
+**الشاشة الرئيسية (Poster)**
+- ساعة وتاريخ وطقس وسطر **الصلاة القادمة**، وشريط **المدخلات** (الرئيسية وHDMI وAirPlay) وكبسولة الإعدادات والشبكة والإضاءة.
+- **شريط ودجت** بثلاث صفحات (المباراة القادمة · المدخلات · مواقيت الصلاة) و**أربعة مشاهد إضاءة** (مضيء، هادئ، نوم، إطفاء الكل).
+- «تابع من حيث توقفت» وصف تطبيقاتك، والسهم لأسفل لصفحة **كل التطبيقات** (7 في الصف بأسمائها).
+- **ضغط مطوّل على OK:** ترتيب (بالأسهم)، نقل بين التطبيقات والأدوات، إعادة تسمية، إخفاء، معلومات التطبيق. و**دوك ذكي** اختياري يصعّد أكثر خمسة تطبيقات تفتحها.
+- **مواقيت الصلاة** (اختيارية، بدون إنترنت): أم القرى أو الجعفري (ليفا 16° أو محلي 18°) مع ضبط بالدقائق وتنبيه؛ **مؤقت نوم**؛ **عرض التحويل لجهاز HDMI** يشتغل؛ **AirPlay**.
+- **شاشة انتظار** هادئة بساعة كبيرة وصلاة وطقس. التفصيل: [google-tv/docs/POSTER.md](google-tv/docs/POSTER.md).
 
 **الإعدادات السريعة**
-- لوحة جانبية هادئة: بلاطات للصورة والصوت والشبكة والجوال والمظهر والذاكرة، وصفوف خفيفة (كل إعدادات التلفزيون، أدوات وصيانة)، ومؤشرا الرام والتخزين.
+- لوحة جانبية بصفوف وخطوط رفيعة: الصورة، الصوت، الشبكة، AirPlay، الجوال، المظهر، الذاكرة، المفتوحة، الصلاة، النوم، المكيف، الإضاءة، أزرار الريموت، أدوات وصيانة.
 - مفاتيح تبديل حقيقية، **وكل تغيير يُطبَّق لحظياً** (بدون الخروج من اللوحة)، وإلغاؤه فوري.
 
 **المظهر**
-- **5 سمات ألوان:** منتصف الليل، رمادي، محيط، غروب، بنفسجي. لون الخلفية يتبع التطبيق أو لا.
+- **5 سمات ألوان** (في الواجهة الكلاسيكية؛ الواجهة الجديدة بتمييز واحد ثابت): منتصف الليل، رمادي، محيط، غروب، بنفسجي.
 - الوقت 12/24 ساعة، التاريخ الهجري، الطقس، الاسم في التحية، وحواف الشاشة (للتلفزيونات التي تقص الأطراف).
 
 **أزرار الريموت بكيفك**
@@ -132,14 +138,14 @@ Two open-source projects: **a home screen for LG webOS** and **a launcher for Go
 
 | 🟢 Google TV | |
 |:---:|:---:|
-| ![Google TV home](google-tv/docs/screenshots/home.jpg) | ![Google TV screensaver](google-tv/docs/screenshots/saver.jpg) |
-| الشاشة الرئيسية | شاشة الانتظار |
-| ![Google TV quick settings](google-tv/docs/screenshots/settings.jpg) | ![Google TV remote buttons](google-tv/docs/screenshots/remote-keys.jpg) |
+| ![Google TV home](google-tv/docs/screenshots/poster-home.jpg) | ![Google TV all apps](google-tv/docs/screenshots/poster-apps.jpg) |
+| الشاشة الرئيسية | كل التطبيقات |
+| ![Google TV inputs](google-tv/docs/screenshots/poster-inputs.jpg) | ![Google TV prayer](google-tv/docs/screenshots/poster-prayer.jpg) |
+| المدخلات | مواقيت الصلاة |
+| ![Google TV quick settings](google-tv/docs/screenshots/poster-settings.jpg) | ![Google TV remote buttons](google-tv/docs/screenshots/poster-remote-keys.jpg) |
 | الإعدادات السريعة | أزرار الريموت بكيفك |
-| ![Google TV appearance](google-tv/docs/screenshots/appearance.jpg) | ![Google TV theme](google-tv/docs/screenshots/theme-sunset.jpg) |
-| المظهر والسمات | سمة «غروب» |
-| ![Google TV match card](google-tv/docs/screenshots/home-sports.jpg) | ![Google TV fixtures panel](google-tv/docs/screenshots/matches.jpg) |
-| بطاقة المباراة (اختيارية) | قائمة المباريات |
+| ![Google TV match alert](google-tv/docs/screenshots/poster-banner.jpg) | ![Google TV screensaver](google-tv/docs/screenshots/poster-saver.jpg) |
+| إشعار مباراة صغير في الأعلى | شاشة الانتظار |
 
 *(حجبنا اسم الشبكة والمدينة وبعض التطبيقات من اللقطات حفاظاً على الخصوصية.)*
 
@@ -225,6 +231,12 @@ MIT (انظر [`LICENSE`](LICENSE) و[`lg-webos/LICENSE`](lg-webos/LICENSE)). ا
 | **Status** | active | stable |
 
 ### 🆕 Latest updates
+- 🖼️ **Google TV: the new Poster home:** dark and calm with one design system (`Ds.java`): clock, weather and next prayer, an inputs bar (HDMI and AirPlay), a three-page widget band (match · inputs · prayer), four lights scenes, and a compact second page for all apps (7 per row, with names) with an arranging mode and moves between groups. Guide: [google-tv/docs/POSTER.md](google-tv/docs/POSTER.md) · design: [google-tv/docs/DESIGN.md](google-tv/docs/DESIGN.md).
+- 🕌 **Prayer times (optional, offline):** **Umm al-Qura** (five prayers) or **Jafari** (three times: Leva 16° or local 18°) with minute adjustments and an alert, shown on the home, the widget band and the screensaver.
+- 😴 **Sleep timer · HDMI device offer · AirPlay:** a sleep timer with a warning, a card that offers to switch to a device that just came on (a PS5) with OK within 15 seconds, and an AirPlay input with its settings.
+- 🔔 **Small notifications at the top:** a one-line pill above everything instead of cards (match alerts with both crests).
+- 🪟 **Dialogs and menus in the same system:** rename, phone link, learn-a-button and the input lists, and settings sub-pages with two-line hints.
+- 📱 **The phone page, redone:** the TV's own design with bottom tabs (Remote · Apps · Install · More), a round D-pad and held-key repeat.
 - 🟢 **Google TV / Android TV:** now runs on several TVs (Haier, TCL, Sony and more) · **open-apps** panel · **quick settings** with a round-button grid · clean black two-row mode · bigger **screensaver** · a row for the TV maker's own tools · a **per-TV restore kit** (`tcl-install.sh` / `tcl-restore.sh`) to go back to stock safely, without touching the warranty.
 - 👑 **YouTube for LG (Albrhi The KING):** a redesigned fork of [youtube-webos](https://github.com/ibrahim2100/youtube-webos) with a new Arabic/English interface, video stats, Shorts removal, an audio-only screen with thumbnail and title, DeArrow, and SponsorBlock stats. **[Download the IPK](https://github.com/ibrahim2100/youtube-webos/releases/latest)** (GPL-3.0, separate repository).
 - 💡 **Lights (Smart Life / Tuya) from the TV:** a panel with a tile per switch button, routines ("all off" / "all on") and remote-button shortcuts. Control is **local** (fast, no internet) and automatically falls back to Tuya's cloud when a switch cannot be reached (for example behind a mesh node). Keys are fetched once with `google-tv/tools/tuya-keys.py` and stay in a private file outside the repository.
@@ -237,19 +249,20 @@ One repository, two **completely separate** projects (no shared code or scripts)
 
 ### 🟢 Google TV (Albrhi Home): every feature
 
-**Home screen**
-- A large clock and date (Hijri optional), weather and a greeting with your name, in a calm design with no boxes.
-- Tidy rows: **your apps**, **TV tools**, **inputs (HDMI)** with network status.
-- The selected app's name and artwork, and a soft dark background that **takes the app's colour** with a smooth cross-fade.
-- **Long-press OK:** move, rename, hide, delete (or app info for system apps). Order is saved.
-- A calm **screensaver**: a large clock drifting slowly to protect the panel.
+**Home screen (Poster)**
+- Clock, date, weather and a **next prayer** line, an **inputs** bar (Home, HDMI, AirPlay) and a pill for settings, network and lights.
+- A **widget band** with three pages (next match · inputs · prayer times) and **four lights scenes** (Bright, Calm, Sleep, All off).
+- "Continue where you left off" and your apps row; Down opens **all apps** (7 per row, with names).
+- **Long-press OK:** arrange (with the arrows), move between apps and tools, rename, hide, app info. An optional **smart dock** raises the five apps you open most.
+- **Prayer times** (optional, offline): Umm al-Qura or Jafari (Leva 16° or local 18°) with minute adjustments and an alert; a **sleep timer**; an **offer to switch** to an HDMI device that just came on; **AirPlay**.
+- A calm **screensaver** with a large clock, the prayer and the weather. Details: [google-tv/docs/POSTER.md](google-tv/docs/POSTER.md).
 
 **Quick settings**
-- A calm side panel: tiles for picture, sound, network, phone, appearance and memory, quiet rows (all TV settings, tools and maintenance), and RAM/storage meters.
+- A side panel of rows with hairlines: picture, sound, network, AirPlay, phone, appearance, memory, open apps, prayer, sleep, AC, lights, remote buttons, tools and maintenance.
 - Real on/off switches, and **every change applies instantly** (the panel stays open), and cancelling is instant too.
 
 **Appearance**
-- **5 colour themes:** Midnight, Graphite, Ocean, Sunset, Violet. The background follows the app's colour or not.
+- **5 colour themes** (in the classic home; the new home keeps one fixed accent): Midnight, Graphite, Ocean, Sunset, Violet.
 - 12/24-hour clock, Hijri date, weather, the name in the greeting, and screen edges (for TVs that crop the picture).
 
 **Remote buttons, your way**
@@ -311,14 +324,14 @@ One repository, two **completely separate** projects (no shared code or scripts)
 
 | 🟢 Google TV | |
 |:---:|:---:|
-| ![Google TV home](google-tv/docs/screenshots/home.jpg) | ![Google TV screensaver](google-tv/docs/screenshots/saver.jpg) |
-| Home | Screensaver |
-| ![Google TV quick settings](google-tv/docs/screenshots/settings.jpg) | ![Google TV remote buttons](google-tv/docs/screenshots/remote-keys.jpg) |
+| ![Google TV home](google-tv/docs/screenshots/poster-home.jpg) | ![Google TV all apps](google-tv/docs/screenshots/poster-apps.jpg) |
+| Home | All apps |
+| ![Google TV inputs](google-tv/docs/screenshots/poster-inputs.jpg) | ![Google TV prayer](google-tv/docs/screenshots/poster-prayer.jpg) |
+| Inputs | Prayer times |
+| ![Google TV quick settings](google-tv/docs/screenshots/poster-settings.jpg) | ![Google TV remote buttons](google-tv/docs/screenshots/poster-remote-keys.jpg) |
 | Quick settings | Your own remote buttons |
-| ![Google TV appearance](google-tv/docs/screenshots/appearance.jpg) | ![Google TV theme](google-tv/docs/screenshots/theme-sunset.jpg) |
-| Appearance and themes | "Sunset" theme |
-| ![Google TV match card](google-tv/docs/screenshots/home-sports.jpg) | ![Google TV fixtures panel](google-tv/docs/screenshots/matches.jpg) |
-| Match card (optional) | Fixtures panel |
+| ![Google TV match alert](google-tv/docs/screenshots/poster-banner.jpg) | ![Google TV screensaver](google-tv/docs/screenshots/poster-saver.jpg) |
+| Small match alert at the top | Screensaver |
 
 *(The Wi-Fi name, city and a few apps are blurred in the screenshots for privacy.)*
 
