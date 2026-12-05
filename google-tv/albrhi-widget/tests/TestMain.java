@@ -18,6 +18,7 @@ public final class TestMain {
         update();
         prayer();
         adb();
+        grants();
         System.out.println(ran + " checks, " + failed + " failed");
         if (failed > 0) System.exit(1);
     }
@@ -104,6 +105,23 @@ public final class TestMain {
         } catch (Exception e) {
             check("adb crypto: " + e, false);
         }
+    }
+
+    private static void grants() {
+        String p = "com.albrhi.tvwidget";
+        check("grant overlay", "appops set com.albrhi.tvwidget SYSTEM_ALERT_WINDOW allow".equals(GrantCommands.command("overlay", p)));
+        check("grant access", "pm grant com.albrhi.tvwidget android.permission.WRITE_SECURE_SETTINGS".equals(GrantCommands.command("access", p)));
+        check("unknown id gives nothing", GrantCommands.command("rm", p) == null);
+        check("null id gives nothing", GrantCommands.command(null, p) == null);
+        check("package with a semicolon refused", GrantCommands.command("overlay", "a.b; rm -rf /") == null);
+        check("package with a space refused", GrantCommands.command("overlay", "a.b c") == null);
+        check("package without a dot refused", GrantCommands.command("overlay", "abc") == null);
+        boolean clean = true;
+        for (String id : new String[]{"overlay", "install", "access", "alarm", "usage", "notify", "location"}) {
+            String c = GrantCommands.command(id, p);
+            clean &= c != null && c.indexOf(';') < 0 && c.indexOf('|') < 0 && c.indexOf('&') < 0 && c.indexOf('$') < 0 && c.indexOf('`') < 0;
+        }
+        check("every grant is one plain command", clean);
     }
 
     private static void prayer() {

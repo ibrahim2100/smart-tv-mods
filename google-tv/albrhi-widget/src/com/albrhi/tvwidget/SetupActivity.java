@@ -114,6 +114,21 @@ public class SetupActivity extends Activity {
         body("هذه ما يحتاجه التطبيق ليعمل كاملًا. اضغط على أي سطر ناقص لتفعيله، وتقدر تتخطى وترجع لها من الإعدادات السريعة ← الصلاحيات.");
         View first = null;
         boolean missingFirst = false;
+        if (!SelfGrant.missingIds(this).isEmpty()) {
+            final LinearLayout all = row();
+            all.addView(column("فعّل كل الناقص تلقائيًا", "فعّل «تصحيح USB» من خيارات المطوّر، ثم اضغط هنا ووافق على المربع مرة واحدة"), new LinearLayout.LayoutParams(0, -2, 1f));
+            all.addView(pill("تلقائي", true), new LinearLayout.LayoutParams(-2, -2));
+            all.setOnClickListener(new View.OnClickListener() { public void onClick(View v) {
+                Notice.show(SetupActivity.this, Notice.WORKING, R.drawable.ic_access, Ds.ACCENT, "الصلاحيات", "جاري التفعيل…", "قد يظهر مربع السماح على الشاشة", null);
+                SelfGrant.grantAll(SetupActivity.this, new Shell.Result() { public void done(boolean ok, String message) {
+                    Notice.show(SetupActivity.this, ok ? Notice.DONE : Notice.FAIL, R.drawable.ic_access, ok ? Ds.ACCENT : Ds.DANGER, "الصلاحيات", message, null, null);
+                    render();
+                } });
+            } });
+            column.addView(all, rowParams());
+            first = all;
+            missingFirst = true;
+        }
         for (final Perms.Item p : Perms.list(this)) {
             View r = permRow(p);
             column.addView(r, rowParams());

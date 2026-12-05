@@ -156,6 +156,15 @@ final class QuickSettings {
         Panel.show(c, "الصلاحيات", "ما يحتاجه التطبيق ليعمل كاملًا", new Panel.Builder() { public List<Sheet.Item> items() {
             List<Sheet.Item> items = Sheet.list();
             items.add(back(c, anchor, onClose));
+            if (!SelfGrant.missingIds(c).isEmpty()) {
+                items.add(Sheet.Item.of("فعّل كل الناقص تلقائيًا", R.drawable.ic_access, new Runnable() { public void run() {
+                    Notice.show(c, Notice.WORKING, R.drawable.ic_access, Ds.ACCENT, "الصلاحيات", "جاري التفعيل…", "قد يظهر مربع السماح على الشاشة، وقد يعيد التطبيق تشغيل نفسه", null);
+                    SelfGrant.grantAll(c, new Shell.Result() { public void done(boolean ok, String message) {
+                        Notice.show(c, ok ? Notice.DONE : Notice.FAIL, R.drawable.ic_access, ok ? Ds.ACCENT : Ds.DANGER, "الصلاحيات", message, null, null);
+                        Panel.refresh();
+                    } });
+                } }).sub("يطلب موافقتك مرة واحدة (تصحيح USB) ثم يمنح التطبيق نفسه كل شيء").stay());
+            }
             int lastLevel = -1;
             for (final Perms.Item p : Perms.list(c)) {
                 if (p.level != lastLevel) {

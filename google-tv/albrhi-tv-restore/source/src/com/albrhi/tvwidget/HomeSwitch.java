@@ -29,9 +29,6 @@ final class HomeSwitch {
     /** Google TV's first-run screen: it also answers the Home button on some TVs, so it is switched off only if it still does. */
     static final String SETUP = "com.google.android.tungsten.setupwraith";
 
-    private static final String HOST = "127.0.0.1";
-    private static final int PORT = 5555;
-
     interface Result { void done(boolean ok, String message); }
 
     // ---- state (readable without any permission) ------------------------------------------------
@@ -91,7 +88,7 @@ final class HomeSwitch {
             String msg;
             try {
                 if (!adbOn(c)) throw new Adb.AuthException("off");
-                Adb.Key key = Adb.key(new File(c.getFilesDir(), "adb"));
+                Adb.Key key = Shell.key(c);
                 String me = c.getPackageName();
                 if (main) {
                     for (String p : toSwitchOff(c)) sh(key, "pm disable-user --user 0 " + p);
@@ -115,16 +112,9 @@ final class HomeSwitch {
                     ok = !isMain(c);
                     msg = ok ? "رجعت الواجهة الأصلية (" + currentHome(c) + ")" : "تم تفعيل الواجهة الأصلية، لكن Albrhi Home ما زالت هي المختارة. اختر الرئيسية من إعدادات التلفزيون";
                 }
-            } catch (Adb.AuthException e) {
-                ok = false;
-                msg = adbOn(c) ? "لم تُقبل نافذة «السماح بتصحيح USB» على الشاشة. اضغط «السماح دائمًا» ثم أعد المحاولة"
-                        : "فعّل «تصحيح USB» من خيارات المطوّر في إعدادات التلفزيون ثم أعد المحاولة";
-            } catch (java.net.ConnectException e) {
-                ok = false;
-                msg = "تصحيح ADB عبر الشبكة غير مفعّل. فعّله من خيارات المطوّر (تصحيح USB / Wireless debugging) ثم أعد المحاولة";
             } catch (Throwable t) {
                 ok = false;
-                msg = "تعذّر التنفيذ: " + t.getClass().getSimpleName();
+                msg = Shell.explain(c, t);
             }
             final boolean fOk = ok;
             final String fMsg = msg;
@@ -139,7 +129,7 @@ final class HomeSwitch {
         sh(key, "input keyevent KEYCODE_HOME");
     }
 
-    private static String sh(Adb.Key key, String cmd) throws Exception { return Adb.shell(key, HOST, PORT, cmd, 45000); }
+    private static String sh(Adb.Key key, String cmd) throws Exception { return Adb.shell(key, Shell.HOST, Shell.PORT, cmd, 45000); }
 
     private static void sleep(long ms) { try { Thread.sleep(ms); } catch (InterruptedException ignored) { } }
 
