@@ -518,7 +518,6 @@ public class HomeActivity extends Activity {
     private void refreshGreeting() {
         heroGreet.setText(greeting(java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)));
         heroGreet.setVisibility(Theme.name.length() > 0 ? View.VISIBLE : View.GONE);     // a greeting only when you gave a name
-        if (Theme.calm) { heroGreet.setText("تابع من حيث توقفت"); heroGreet.setVisibility(View.VISIBLE); }
     }
 
     private void heroOpen() {
@@ -1522,7 +1521,7 @@ public class HomeActivity extends Activity {
         if (inScenes) return;
         sceneFocused = false;
         if (!Theme.calm) heroBtns.setVisibility(View.VISIBLE);
-        if (Theme.calm) heroGreet.setText("تابع من حيث توقفت");
+        refreshGreeting();                                   // the greeting (only when you gave a name), never a fixed sentence
         if (current != null) { heroShown = null; showHero(current, isSpecial(current.pkg)); }
     }
 

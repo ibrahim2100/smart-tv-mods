@@ -45,7 +45,7 @@ final class Perms {
                 RECOMMENDED, accessibilityOn(c), "adb shell pm grant " + p + " android.permission.WRITE_SECURE_SETTINGS"));
         l.add(new Item("alarm", "التنبيهات في وقتها", "بدونه قد تتأخر تنبيهات الصلاة والمباريات ومؤقت النوم",
                 RECOMMENDED, exactAlarms(c), "adb shell appops set " + p + " SCHEDULE_EXACT_ALARM allow"));
-        l.add(new Item("usage", "آخر التطبيقات المستخدمة", "بدونه لا يعرف «تابع من حيث توقفت» ولا الدوك الذكي ما تفتحه كثيرًا",
+        l.add(new Item("usage", "آخر التطبيقات المستخدمة", "بدونه لا يعرف التطبيق آخر ما فتحته ولا الدوك الذكي ما تفتحه كثيرًا",
                 RECOMMENDED, usageStats(c), "adb shell appops set " + p + " GET_USAGE_STATS allow"));
         l.add(new Item("notify", "إشعار الخدمة", "اختياري: إشعار الخدمة الصامت الذي يُبقي المطابقات والجوال شغالين",
                 OPTIONAL, c.checkSelfPermission("android.permission.POST_NOTIFICATIONS") == PackageManager.PERMISSION_GRANTED || android.os.Build.VERSION.SDK_INT < 33,
