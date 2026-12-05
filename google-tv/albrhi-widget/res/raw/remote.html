@@ -3,109 +3,239 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#131416">
 <title>Albrhi TV</title>
 <style>
-  :root{--bg:#060a18;--card:#0f1730;--card2:#16204a;--text:#f4f6fb;--muted:#9aa5c0;--gold:#edbb00;--garnet:#a50044;--blue:#004d98;--good:#34c759;--bad:#ff453a}
-  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 -apple-system,system-ui,"Segoe UI",Tahoma,sans-serif;
-       padding:max(16px,env(safe-area-inset-top)) 16px 40px;min-height:100vh;
-       background-image:repeating-linear-gradient(90deg,rgba(165,0,68,.12) 0 38px,rgba(0,77,152,.12) 38px 76px)}
-  .wrap{max-width:560px;margin:0 auto}
-  h1{font-size:22px;margin:8px 0 2px}
-  .sub{color:var(--muted);font-size:13px;margin-bottom:14px}
-  .bar{height:3px;border-radius:2px;background:linear-gradient(90deg,var(--garnet),var(--blue));margin:10px 0 16px}
-  .card{background:var(--card);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:16px;margin-bottom:14px}
-  .card h2{margin:0 0 10px;font-size:15px;color:var(--gold)}
-  input[type=text],input[type=search],input[type=tel],input[type=url]{width:100%;background:var(--card2);border:1px solid rgba(255,255,255,.1);color:var(--text);
-      border-radius:12px;padding:13px 14px;font-size:17px;outline:none}
-  input:focus{border-color:var(--gold)}
-  button,.btn{background:var(--blue);color:#fff;border:0;border-radius:12px;padding:13px 16px;font-size:16px;font-weight:600;cursor:pointer;width:100%;margin-top:10px;display:block;text-align:center}
-  button.ghost{background:var(--card2)} button.danger{background:#8e2a24} button.small{width:auto;padding:8px 12px;font-size:14px;margin:0}
-  button:disabled{opacity:.5}
-  .row{display:flex;gap:8px;align-items:center}
-  .pin{font-size:30px;text-align:center;letter-spacing:10px;direction:ltr}
-  .kv{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:14px}
-  .kv span:first-child{color:var(--muted)}
-  .status{padding:10px 12px;border-radius:12px;background:var(--card2);font-size:14px;margin-top:10px}
-  .bar2{height:8px;background:var(--card2);border-radius:4px;overflow:hidden;margin-top:10px}.bar2>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--garnet),var(--blue))}
-  .app{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.06)}
-  .app b{display:block;font-size:15px}.app small{color:var(--muted);direction:ltr;display:block;font-size:12px}
-  .tag{font-size:11px;color:var(--muted);border:1px solid rgba(255,255,255,.15);border-radius:8px;padding:1px 6px;margin-inline-start:6px}
-  .err{color:var(--bad);font-size:14px;margin-top:8px;min-height:20px}
+  /* the same design system as the TV: warm charcoal, two surfaces, off-white text, one champagne accent */
+  :root{--bg:#131416;--s1:#1b1c1f;--s2:#242529;--s3:#2e2f34;--hair:#2c2d31;--text:#eae8e3;--text2:#a2a2a7;--text3:#6f7075;
+        --ink:#17181b;--accent:#d4b483;--danger:#d9675d;--r:16px}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+  html{background:var(--bg)}
+  body{margin:0;background:var(--bg);color:var(--text);min-height:100vh;
+       font:16px/1.55 "IBM Plex Sans Arabic",-apple-system,system-ui,"Segoe UI",Tahoma,sans-serif;
+       padding:max(18px,env(safe-area-inset-top)) 20px calc(96px + env(safe-area-inset-bottom))}
+  .wrap{max-width:520px;margin:0 auto}
   [hidden]{display:none!important}
+  svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+  /* header */
+  header{display:flex;align-items:center;justify-content:space-between;padding:6px 2px 22px}
+  header h1{margin:0;font-size:24px;font-weight:500;letter-spacing:.2px}
+  header .sub{color:var(--text3);font-size:13px;margin-top:2px}
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--text3);display:inline-block;margin-inline-end:8px}
+  .dot.on{background:var(--accent)}
+
+  /* sections */
+  .sec{margin:0 0 26px}
+  .sec>h2{margin:0 0 12px;font-size:13px;font-weight:500;color:var(--text3);letter-spacing:.4px}
+  .panel{background:var(--s1);border-radius:var(--r);padding:6px 16px}
+  .panel.pad16{padding:16px}
+  .kv{display:flex;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid var(--hair);font-size:15px}
+  .kv:last-child{border-bottom:0}.kv span:first-child{color:var(--text2)}
+  .note{color:var(--text2);font-size:14px}.note.small{color:var(--text3);font-size:13px}
+  .msg{color:var(--text2);font-size:14px;min-height:20px;margin-top:10px}.msg.bad{color:var(--danger)}
+
+  /* inputs and buttons */
+  input[type=text],input[type=search],input[type=tel],input[type=url],input[type=password]{width:100%;background:var(--s2);border:1px solid transparent;color:var(--text);
+     border-radius:12px;padding:14px 15px;font:inherit;font-size:16px;outline:none}
+  input:focus{border-color:var(--accent)}
+  input::placeholder{color:var(--text3)}
+  .btn,button{font:inherit;font-weight:500;font-size:16px;border:0;border-radius:12px;padding:14px 16px;cursor:pointer;color:var(--text);background:var(--s2);
+     display:flex;align-items:center;justify-content:center;gap:8px;width:100%;text-align:center;transition:transform .12s ease,background .12s ease}
+  .btn:active,button:active{transform:scale(.97);background:var(--s3)}
+  .primary{background:var(--accent);color:var(--ink)}.primary:active{background:#c4a574}
+  .danger{color:var(--danger)}
+  button:disabled{opacity:.45}
+  .mt{margin-top:12px}.row{display:flex;gap:10px}.row>*{flex:1}
   input[type=file]{display:none}
-  .pad{display:grid;grid-template-columns:repeat(3,1fr);grid-template-areas:". up ." "left ok right" ". down .";gap:8px;margin:10px 0;direction:ltr}
-  .pad button{margin:0;padding:16px 0;font-size:20px;background:var(--card2)} .pad .ok{background:var(--blue)}
-  .pad .up{grid-area:up}.pad .left{grid-area:left}.pad .ok{grid-area:ok}.pad .right{grid-area:right}.pad .down{grid-area:down}
-  .krow{display:flex;gap:8px}.krow button{margin-top:8px;padding:12px 4px;font-size:15px}
+
+  /* pairing */
+  #pairBox{margin-top:12vh;text-align:center}
+  #pairBox h2{font-size:28px;font-weight:500;color:var(--text);letter-spacing:0;margin:0 0 8px}
+  .pin{font-size:34px;text-align:center;letter-spacing:12px;direction:ltr;padding:16px}
+
+  /* remote */
+  .pad{position:relative;width:272px;height:272px;margin:8px auto 26px;direction:ltr;border-radius:50%;background:var(--s1)}
+  .pad button{position:absolute;background:transparent;width:84px;height:84px;padding:0;border-radius:50%;color:var(--text2)}
+  .pad button:active{background:var(--s2);color:var(--text)}
+  .pad .up{top:6px;left:94px}.pad .down{bottom:6px;left:94px}.pad .left{left:6px;top:94px}.pad .right{right:6px;top:94px}
+  .pad .ok{left:88px;top:88px;width:96px;height:96px;background:var(--s2);color:var(--text);font-size:17px;letter-spacing:.5px}
+  .pad .ok:active{background:var(--accent);color:var(--ink)}
+  .keys{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .keys button{flex-direction:column;gap:6px;font-size:13px;color:var(--text2);padding:14px 4px}
+  .keys button svg{color:var(--text)}
+  .vol{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;direction:ltr}   /* media keys read left to right, like every remote */
+  .vol button{font-size:20px;padding:12px 4px}
+
+  /* apps */
+  .app{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--hair)}
+  .app:last-child{border-bottom:0}
+  .app b{display:block;font-weight:500;font-size:16px}.app small{color:var(--text3);direction:ltr;display:block;font-size:12px;text-align:right}
+  .tag{font-size:11px;color:var(--text3);margin-inline-start:8px;font-weight:400}
+  .app .acts{display:flex;gap:8px}
+  .app .acts button{width:auto;padding:8px 14px;font-size:14px}
+  .app .acts button.open{background:transparent;color:var(--accent)}
+
+  /* install */
+  .drop{border:1.5px dashed var(--s3);background:transparent;border-radius:var(--r);padding:30px 16px;color:var(--text2);flex-direction:column;gap:10px}
+  .bar2{height:6px;background:var(--s2);border-radius:3px;overflow:hidden;margin-top:14px}.bar2>i{display:block;height:100%;width:0;background:var(--accent);transition:width .15s linear}
+  .status{display:flex;align-items:center;font-size:14px;color:var(--text2);margin-top:14px}
+
+  /* bottom navigation */
+  nav{position:fixed;left:0;right:0;bottom:0;background:var(--s1);border-top:1px solid var(--hair);padding:8px 12px calc(8px + env(safe-area-inset-bottom));
+      display:flex;justify-content:center;gap:4px;-webkit-backdrop-filter:none}
+  nav button{width:auto;flex:1;max-width:120px;background:transparent;color:var(--text3);flex-direction:column;gap:3px;padding:8px 4px;font-size:12px;border-radius:12px}
+  nav button.on{color:var(--accent)}
+  nav button:active{background:transparent;transform:scale(.94)}
+  #toast{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(12px);background:var(--s3);color:var(--text);padding:11px 18px;border-radius:12px;
+         font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;max-width:88vw;text-align:center}
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 </style>
 </head>
 <body><div class="wrap">
-  <h1>Albrhi TV</h1><div class="sub" id="tvname">تحكّم بالتلفزيون من جوالك</div><div class="bar"></div>
 
-  <div id="pairBox" class="card" hidden>
+  <header>
+    <div><h1>Albrhi TV</h1><div class="sub" id="tvname">تحكّم بالتلفزيون من جوالك</div></div>
+    <div class="note small" id="live" hidden><span class="dot on"></span>متصل</div>
+  </header>
+
+  <!-- pairing -->
+  <div id="pairBox" hidden>
     <h2>ربط هذا الجهاز</h2>
-    <div class="sub">على التلفزيون: <b>الإعدادات ← ربط الجوال</b> وبيطلع لك رمز من 6 أرقام.</div>
-    <input id="pin" class="pin" type="tel" inputmode="numeric" maxlength="6" placeholder="••••••" autocomplete="off">
-    <button id="pairBtn">ربط</button>
-    <div class="err" id="pairErr"></div>
+    <p class="note">على التلفزيون: الإعدادات السريعة ← الجوال، وسيظهر رمز من 6 أرقام.</p>
+    <input id="pin" class="pin mt" type="tel" inputmode="numeric" maxlength="6" placeholder="••••••" autocomplete="off">
+    <button id="pairBtn" class="primary mt">ربط</button>
+    <div class="msg bad" id="pairErr"></div>
   </div>
 
   <div id="main" hidden>
-    <div class="card" id="infoCard"><h2>التلفزيون</h2><div id="info"></div></div>
 
-    <div class="card">
-      <h2>تثبيت تطبيق</h2>
-      <label class="btn" for="file" id="pick">اختيار ملف APK من الجوال</label>
-      <div class="sub" style="margin-top:8px">اختر أي ملف: التلفزيون يتأكد بنفسه أنه APK صالح (بعض الجوالات تُظهر ملفات APK رمادية لو حددنا النوع).</div>
-      <input id="file" type="file">
-      <div class="bar2" id="prog" hidden><i></i></div>
-      <div class="sub" style="margin-top:14px">أو من رابط مباشر:</div>
-      <input id="url" type="url" placeholder="https://…/app.apk" dir="ltr">
-      <button id="urlBtn" class="ghost">تثبيت من الرابط</button>
-      <div class="status" id="status">جاهز</div>
-      <div class="err" id="msg"></div>
-    </div>
-
-    <div class="card">
-      <h2>الريموت</h2>
-      <div class="sub" id="ctlNote"></div>
+    <!-- remote -->
+    <section id="tab-remote">
+      <div class="note small" id="ctlNote" style="text-align:center"></div>
       <div class="pad">
-        <button data-k="up" class="up">▲</button><button data-k="left" class="left">◀</button><button data-k="ok" class="ok">OK</button>
-        <button data-k="right" class="right">▶</button><button data-k="down" class="down">▼</button>
+        <button data-k="up" class="up" aria-label="أعلى"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button>
+        <button data-k="left" class="left" aria-label="يسار"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <button data-k="ok" class="ok">OK</button>
+        <button data-k="right" class="right" aria-label="يمين"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+        <button data-k="down" class="down" aria-label="أسفل"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
       </div>
-      <div class="krow"><button class="ghost" data-k="back">رجوع</button><button class="ghost" data-k="home">الرئيسية</button><button class="ghost" data-k="recents">التطبيقات</button></div>
-      <div class="krow"><button class="ghost" data-k="settings">إعدادات مختصرة</button><button class="ghost" id="clean">تنظيف الذاكرة</button></div>
-      <div class="krow"><button class="ghost" data-k="voldown">صوت −</button><button class="ghost" data-k="mute">كتم</button><button class="ghost" data-k="volup">صوت +</button></div>
-      <div class="krow"><button class="ghost" data-k="prev">⏮</button><button class="ghost" data-k="playpause">⏯</button><button class="ghost" data-k="next">⏭</button></div>
-      <div class="krow"><button class="danger" id="sleep">إطفاء الشاشة</button><button class="ghost" id="wake">إيقاظ</button></div>
-      <div class="sub" style="margin-top:14px">اكتب نص للتلفزيون (حط المؤشر على خانة الكتابة أول):</div>
-      <input id="txt" type="text"><button id="txtBtn" class="ghost">إرسال النص</button>
-      <div class="sub" style="margin-top:14px">تشغيل رابط فيديو على التلفزيون:</div>
-      <input id="vurl" type="url" dir="ltr" placeholder="https://…/video.mp4"><button id="vurlBtn" class="ghost">تشغيل</button>
-      <div class="err" id="ctlMsg"></div>
-    </div>
 
-    <div class="card">
-      <h2>المكيف</h2>
-      <div class="sub" id="acNote">الصق رمز Voice Monkey (API Token) مرة واحدة. يُحفظ على التلفزيون فقط.</div>
-      <input id="acTok" type="password" dir="ltr" autocomplete="off" placeholder="Voice Monkey token">
-      <button id="acBtn" class="ghost">حفظ وجلب الأوامر</button>
-      <div class="err" id="acMsg"></div>
-    </div>
+      <div class="keys">
+        <button data-k="back"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>رجوع</button>
+        <button data-k="home"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V21H3z"/><path d="M9 21v-6h6v6"/></svg>الرئيسية</button>
+        <button data-k="recents"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg>التطبيقات</button>
+      </div>
 
-    <div class="card">
-      <h2>التطبيقات</h2>
-      <input id="q" type="search" placeholder="ابحث في التطبيقات…">
-      <div id="apps"></div>
-    </div>
-    <button class="ghost" id="logout">فصل هذا الجهاز</button>
+      <div class="sec mt" style="margin-top:22px">
+        <h2>الصوت والتشغيل</h2>
+        <div class="vol">
+          <button data-k="voldown" aria-label="خفض الصوت">−</button>
+          <button data-k="mute" aria-label="كتم"><svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M16 9l5 6M21 9l-5 6"/></svg></button>
+          <button data-k="volup" aria-label="رفع الصوت">+</button>
+        </div>
+        <div class="vol mt">
+          <button data-k="prev" aria-label="السابق"><svg viewBox="0 0 24 24"><path d="M19 5 9 12l10 7z"/><path d="M5 5v14"/></svg></button>
+          <button data-k="playpause" aria-label="تشغيل / إيقاف"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>
+          <button data-k="next" aria-label="التالي"><svg viewBox="0 0 24 24"><path d="M5 5l10 7-10 7z"/><path d="M19 5v14"/></svg></button>
+        </div>
+      </div>
+
+      <div class="sec">
+        <h2>الشاشة</h2>
+        <div class="row">
+          <button id="sleep"><svg viewBox="0 0 24 24"><path d="M12 3v9"/><path d="M6.4 6.4a8 8 0 1 0 11.2 0"/></svg>إطفاء</button>
+          <button id="wake"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6 19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg>إيقاظ</button>
+        </div>
+        <div class="row mt">
+          <button data-k="settings"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><path d="M16 4v4M10 10v4M18 16v4"/></svg>الإعدادات</button>
+          <button id="clean"><svg viewBox="0 0 24 24"><path d="M20 4 10 14"/><path d="M10 14c-3 0-6 2-6 6 4 0 6-3 6-6z"/><path d="M14 10l-2-2"/></svg>تنظيف الذاكرة</button>
+        </div>
+      </div>
+
+      <div class="sec">
+        <h2>كتابة نص</h2>
+        <div class="panel pad16">
+          <div class="note small" style="margin-bottom:10px">ضع المؤشر على خانة الكتابة في التلفزيون ثم أرسل.</div>
+          <input id="txt" type="text" placeholder="النص">
+          <button id="txtBtn" class="mt">إرسال النص</button>
+        </div>
+      </div>
+
+      <div class="sec">
+        <h2>تشغيل رابط فيديو</h2>
+        <div class="panel pad16">
+          <input id="vurl" type="url" dir="ltr" placeholder="https://…/video.mp4">
+          <button id="vurlBtn" class="mt">تشغيل على التلفزيون</button>
+        </div>
+      </div>
+      <div class="msg" id="ctlMsg"></div>
+    </section>
+
+    <!-- apps -->
+    <section id="tab-apps" hidden>
+      <input id="q" type="search" placeholder="ابحث في التطبيقات">
+      <div class="panel mt" id="apps"></div>
+    </section>
+
+    <!-- install -->
+    <section id="tab-install" hidden>
+      <div class="sec">
+        <h2>من الجوال</h2>
+        <label class="btn drop" for="file" id="pick">
+          <svg viewBox="0 0 24 24" style="width:30px;height:30px"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 21h16"/></svg>
+          اختيار ملف APK
+        </label>
+        <div class="note small mt">اختر أي ملف: التلفزيون يتأكد بنفسه أنه APK صالح (بعض الجوالات تُظهر ملفات APK رمادية لو حُدّد النوع).</div>
+        <input id="file" type="file">
+        <div class="bar2" id="prog" hidden><i></i></div>
+      </div>
+      <div class="sec">
+        <h2>من رابط مباشر</h2>
+        <div class="panel pad16">
+          <input id="url" type="url" placeholder="https://…/app.apk" dir="ltr">
+          <button id="urlBtn" class="mt">تثبيت من الرابط</button>
+        </div>
+      </div>
+      <div class="status"><span class="dot on"></span><span id="status">جاهز</span></div>
+      <div class="msg" id="msg"></div>
+    </section>
+
+    <!-- more -->
+    <section id="tab-more" hidden>
+      <div class="sec">
+        <h2>التلفزيون</h2>
+        <div class="panel" id="info"></div>
+      </div>
+      <div class="sec">
+        <h2>المكيف</h2>
+        <div class="panel pad16">
+          <div class="note" id="acNote">الصق رمز Voice Monkey (API Token) مرة واحدة. يُحفظ على التلفزيون فقط.</div>
+          <input id="acTok" class="mt" type="password" dir="ltr" autocomplete="off" placeholder="Voice Monkey token">
+          <button id="acBtn" class="mt">حفظ وجلب الأوامر</button>
+          <div class="msg" id="acMsg"></div>
+        </div>
+      </div>
+      <button id="logout" class="danger">فصل هذا الجهاز</button>
+    </section>
+
+    <nav id="tabs">
+      <button data-tab="remote" class="on"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.4"/></svg>الريموت</button>
+      <button data-tab="apps"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg>التطبيقات</button>
+      <button data-tab="install"><svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 21h16"/></svg>تثبيت</button>
+      <button data-tab="more"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg>المزيد</button>
+    </nav>
   </div>
 </div>
+<div id="toast"></div>
+
 <script>
 const $=s=>document.querySelector(s);
 let token=localStorage.getItem('albrhi_token')||'', apps=[];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let toastT;
+function toast(t){ if(!t)return; const e=$('#toast'); e.textContent=t; e.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>e.classList.remove('show'),2600) }
+function buzz(){ try{ if(navigator.vibrate) navigator.vibrate(8) }catch(_){} }
 
 async function api(path,opt={}){
   opt.headers=Object.assign({'X-Token':token},opt.headers||{});
@@ -115,7 +245,7 @@ async function api(path,opt={}){
 }
 function logout(silent){localStorage.removeItem('albrhi_token');token='';render();if(!silent)return}
 function render(){
-  $('#pairBox').hidden=!!token; $('#main').hidden=!token;
+  $('#pairBox').hidden=!!token; $('#main').hidden=!token; $('#live').hidden=!token;
   if(token) load();
 }
 async function pair(){
@@ -140,15 +270,24 @@ function drawApps(){
   const q=$('#q').value.trim().toLowerCase();
   $('#apps').innerHTML=apps.filter(a=>!q||a.label.toLowerCase().includes(q)||a.pkg.includes(q)).map(a=>
     `<div class="app"><div><b>${esc(a.label)}${a.system?'<span class="tag">نظام</span>':''}${a.hidden?'<span class="tag">مخفي</span>':''}</b><small>${esc(a.pkg)}</small></div>
-     <div class="row"><button class="small" data-open="${esc(a.pkg)}">فتح</button>${a.system?'':`<button class="small danger" data-del="${esc(a.pkg)}">حذف</button>`}</div></div>`).join('')||'<div class="sub">لا شيء</div>';
+     <div class="acts"><button class="open" data-open="${esc(a.pkg)}">فتح</button>${a.system?'':`<button class="danger" data-del="${esc(a.pkg)}">حذف</button>`}</div></div>`).join('')||'<div class="note" style="padding:16px 0">لا شيء</div>';
 }
 $('#apps').addEventListener('click',async e=>{
   const o=e.target.dataset.open,d=e.target.dataset.del;
-  if(o){const j=await api('/api/launch',{method:'POST',body:JSON.stringify({pkg:o})});$('#msg').textContent=j.ok?'':(j.error||'')}
-  if(d&&confirm('حذف التطبيق؟ بتحتاج تأكد على التلفزيون.')){const j=await api('/api/uninstall',{method:'POST',body:JSON.stringify({pkg:d})});$('#msg').textContent=j.message||j.error||''}
+  if(o){buzz();const j=await api('/api/launch',{method:'POST',body:JSON.stringify({pkg:o})});if(!j.ok)toast(j.error||'ما انفتح')}
+  if(d&&confirm('حذف التطبيق؟ تحتاج تأكيدًا على التلفزيون.')){const j=await api('/api/uninstall',{method:'POST',body:JSON.stringify({pkg:d})});toast(j.message||j.error||'')}
 });
 $('#q').addEventListener('input',drawApps);
 
+// tabs
+document.querySelectorAll('#tabs button').forEach(b=>b.addEventListener('click',()=>{
+  const t=b.dataset.tab;
+  document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  ['remote','apps','install','more'].forEach(n=>{ $('#tab-'+n).hidden=n!==t });
+  window.scrollTo(0,0);
+}));
+
+// install from the phone
 $('#file').addEventListener('change',()=>{
   const f=$('#file').files[0]; if(!f)return;
   $('#msg').textContent='';$('#prog').hidden=false;$('#prog i').style.width='0';
@@ -157,31 +296,49 @@ $('#file').addEventListener('change',()=>{
   x.setRequestHeader('X-Token',token);
   x.upload.onprogress=e=>{if(e.lengthComputable)$('#prog i').style.width=(100*e.loaded/e.total)+'%'};
   x.onload=()=>{let j={};try{j=JSON.parse(x.responseText)}catch(_){}
-    $('#msg').textContent=j.message||j.error||'تم الإرسال';$('#prog').hidden=true;$('#file').value='';if(x.status===401)logout(true)};
-  x.onerror=()=>{$('#msg').textContent='انقطع الاتصال';$('#prog').hidden=true};
+    const m=j.message||j.error||'تم الإرسال';$('#msg').textContent=m;$('#msg').classList.toggle('bad',x.status>=400);toast(m);$('#prog').hidden=true;$('#file').value='';if(x.status===401)logout(true)};
+  x.onerror=()=>{$('#msg').textContent='انقطع الاتصال';$('#msg').classList.add('bad');$('#prog').hidden=true};
   x.send(f);
 });
 $('#urlBtn').addEventListener('click',async()=>{
   const u=$('#url').value.trim(); if(!u)return;
-  $('#msg').textContent='جاري التنزيل على التلفزيون…';$('#urlBtn').disabled=true;
-  try{const j=await api('/api/install-url',{method:'POST',body:JSON.stringify({url:u})});$('#msg').textContent=j.message||j.error||''}catch(e){}
+  $('#msg').classList.remove('bad');$('#msg').textContent='جاري التنزيل على التلفزيون…';$('#urlBtn').disabled=true;
+  try{const j=await api('/api/install-url',{method:'POST',body:JSON.stringify({url:u})});$('#msg').textContent=j.message||j.error||'';$('#msg').classList.toggle('bad',!!j.error)}catch(e){}
   $('#urlBtn').disabled=false;
 });
+
+// remote keys: a tap sends once, a long press on arrows and volume keeps sending
 async function post(path,body){return api(path,{method:'POST',body:JSON.stringify(body||{})})}
-document.addEventListener('click',async e=>{
-  const k=e.target.dataset&&e.target.dataset.k; if(!k)return;
-  try{const j=await post('/api/key',{key:k});$('#ctlMsg').textContent=j.ok?'':(j.error||'ما تنفّذ (قد ما يدعمه التطبيق المفتوح)')}catch(_){}
+async function sendKey(k){
+  try{const j=await post('/api/key',{key:k});if(!j.ok)toast(j.error||'ما تنفّذ (قد لا يدعمه التطبيق المفتوح)')}catch(_){}
+}
+const REPEAT=['up','down','left','right','volup','voldown'];
+let rep=null,repT=null;
+function stopRep(){clearTimeout(repT);clearInterval(rep);repT=rep=null}
+document.addEventListener('pointerdown',e=>{
+  const b=e.target.closest&&e.target.closest('[data-k]'); if(!b)return;
+  const k=b.dataset.k; buzz();
+  if(!REPEAT.includes(k))return;
+  sendKey(k); b.dataset.sent='1';
+  repT=setTimeout(()=>{rep=setInterval(()=>sendKey(k),120)},420);
 });
-$('#sleep').addEventListener('click',async()=>{try{const j=await post('/api/power',{action:'sleep'});$('#ctlMsg').textContent=j.ok?'':(j.error||'ما انطفت')}catch(_){}});
-$('#clean').addEventListener('click',async()=>{try{const j=await post('/api/clean');$('#ctlMsg').textContent=j.message||''}catch(_){}});
-$('#wake').addEventListener('click',async()=>{try{await post('/api/power',{action:'wake'})}catch(_){}});
-$('#txtBtn').addEventListener('click',async()=>{try{const j=await post('/api/text',{text:$('#txt').value});$('#ctlMsg').textContent=j.ok?'':(j.message||j.error||'')}catch(_){}});
-$('#vurlBtn').addEventListener('click',async()=>{const u=$('#vurl').value.trim();if(!u)return;try{const j=await post('/api/open-url',{url:u});$('#ctlMsg').textContent=j.ok?'':(j.error||'')}catch(_){}});
-async function loadControl(){try{const c=await api('/api/control');$('#ctlNote').textContent=c.ready?'':'خدمة التحكم غير مفعّلة على التلفزيون (شغّل restore.sh)'}catch(_){}}
+['pointerup','pointercancel','pointerleave'].forEach(t=>document.addEventListener(t,stopRep));
+document.addEventListener('click',e=>{
+  const b=e.target.closest&&e.target.closest('[data-k]'); if(!b)return;
+  const k=b.dataset.k;
+  if(REPEAT.includes(k)){delete b.dataset.sent;return}      // already sent on pointerdown
+  sendKey(k);
+});
+$('#sleep').addEventListener('click',async()=>{buzz();try{const j=await post('/api/power',{action:'sleep'});if(!j.ok)toast(j.error||'ما انطفت')}catch(_){}});
+$('#clean').addEventListener('click',async()=>{buzz();try{const j=await post('/api/clean');toast(j.message||'')}catch(_){}});
+$('#wake').addEventListener('click',async()=>{buzz();try{await post('/api/power',{action:'wake'})}catch(_){}});
+$('#txtBtn').addEventListener('click',async()=>{try{const j=await post('/api/text',{text:$('#txt').value});if(!j.ok)toast(j.message||j.error||'')}catch(_){}});
+$('#vurlBtn').addEventListener('click',async()=>{const u=$('#vurl').value.trim();if(!u)return;try{const j=await post('/api/open-url',{url:u});if(!j.ok)toast(j.error||'')}catch(_){}});
+async function loadControl(){try{const c=await api('/api/control');$('#ctlNote').textContent=c.ready?'':'خدمة التحكم غير مفعّلة على التلفزيون (فعّلها من إعدادات إمكانية الوصول)'}catch(_){}}
 async function loadAc(){try{const a=await api('/api/ac');$('#acNote').textContent=a.hasToken?('مربوط · '+a.count+' أوامر. الصق رمزًا جديدًا للتبديل.'):'الصق رمز Voice Monkey (API Token) مرة واحدة. يُحفظ على التلفزيون فقط.'}catch(_){}}
 $('#acBtn').addEventListener('click',async()=>{
-  const t=$('#acTok').value.trim(); $('#acMsg').textContent='جاري الاتصال…';
-  try{const j=await post('/api/ac',t?{token:t}:{});$('#acMsg').textContent=j.ok?('تم · '+j.count+' أوامر'):(j.error||'فشل');if(j.ok){$('#acTok').value='';loadAc()}}catch(_){$('#acMsg').textContent='فشل الاتصال'}
+  const t=$('#acTok').value.trim(); $('#acMsg').classList.remove('bad');$('#acMsg').textContent='جاري الاتصال…';
+  try{const j=await post('/api/ac',t?{token:t}:{});$('#acMsg').textContent=j.ok?('تم · '+j.count+' أوامر'):(j.error||'فشل');$('#acMsg').classList.toggle('bad',!j.ok);if(j.ok){$('#acTok').value='';loadAc()}}catch(_){$('#acMsg').textContent='فشل الاتصال';$('#acMsg').classList.add('bad')}
 });
 $('#pairBtn').addEventListener('click',pair);
 $('#pin').addEventListener('keydown',e=>{if(e.key==='Enter')pair()});
