@@ -11,7 +11,7 @@ final class Theme {
     private Theme() { }
 
     static final String[] NAMES = {"منتصف الليل", "رمادي", "محيط", "غروب", "بنفسجي", "أسود"};
-    private static final int[] BASE = {0xFF070B16, 0xFF0B0C0F, 0xFF041110, 0xFF120B0A, 0xFF0C0914, 0xFF000000};
+    private static final int[] BASE = {Ds.BG, 0xFF0B0C0F, 0xFF041110, 0xFF120B0A, 0xFF0C0914, 0xFF000000};
     private static final int[] GLOW = {0xFF2A4A8C, 0xFF3C424F, 0xFF0E6B6B, 0xFF8A3B2A, 0xFF4B2F8A, 0xFF000000};
     private static final int[] ACCENT = {0xFF7FA8FF, 0xFFDADFE8, 0xFF4FD6D0, 0xFFFFB26B, 0xFFB59CFF, 0xFFFFFFFF};
 
@@ -66,14 +66,15 @@ final class Theme {
         smartDock = p.getBoolean("smartdock", false);
         if (calm) {                                                 // the poster style: its own hero, a flat near-black background, no app tint
             clean = false;
-            base = 0xFF07090F;
-            glow = 0xFF07090F;
+            base = Ds.BG;
+            glow = Ds.BG;
+            accent = Ds.ACCENT;
             follow = false;
         }
         autoClean = p.getBoolean("autoclean", false);
         name = p.getString("name", "");
-        WidgetView.CARD = black ? 0xFF161616 : 0xFF121B38;
-        WidgetView.BOX = black ? 0xFF222222 : 0xFF1B2547;
+        WidgetView.CARD = black ? 0xFF161616 : Ds.SURFACE;
+        WidgetView.BOX = black ? 0xFF222222 : Ds.SURFACE2;
         WidgetView.GOLD = accent;          // the old names stay: they now mean "the accent" and "the theme's glow"
         WidgetView.GARNET = accent;
         WidgetView.BLUE = glow;

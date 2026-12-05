@@ -41,16 +41,16 @@ final class SaverView extends FrameLayout {
         super(c);
         dn = c.getResources().getDisplayMetrics().density;
         if (Theme.calm) {
-            setBackgroundColor(0xFF050609);
+            setBackgroundColor(Ds.BG);
             widget = null;
             calm = new LinearLayout(c);
             calm.setOrientation(LinearLayout.VERTICAL);
             calm.setGravity(Gravity.CENTER_HORIZONTAL);
             calm.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
-            time = text(c, 170, 0xFFC9D0E2, false);
+            time = text(c, 170, 0xFFC9C7C2, false);
             time.setTypeface(Fonts.medium);
             time.setTextDirection(View.TEXT_DIRECTION_LTR);
-            ampm = text(c, 54, 0xFF6F88DD, false);
+            ampm = text(c, 54, 0xFF9A8663, false);
             LinearLayout timeRow = new LinearLayout(c);
             timeRow.setGravity(Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
             timeRow.addView(time);
@@ -58,9 +58,9 @@ final class SaverView extends FrameLayout {
             ap.setMarginStart(Math.round(14 * dn));
             ap.bottomMargin = Math.round(26 * dn);
             timeRow.addView(ampm, ap);
-            date = text(c, 28, 0xFF8C96AE, false);
-            prayer = text(c, 24, 0xFF6F88DD, false);
-            extra = text(c, 20, 0xFF59627A, false);
+            date = text(c, 28, 0xFF8E8E93, false);
+            prayer = text(c, 24, 0xFF9A8663, false);
+            extra = text(c, 20, Ds.TEXT3, false);
             calm.addView(timeRow, new LinearLayout.LayoutParams(-2, -2));
             calm.addView(date, top(6));
             calm.addView(prayer, top(22));

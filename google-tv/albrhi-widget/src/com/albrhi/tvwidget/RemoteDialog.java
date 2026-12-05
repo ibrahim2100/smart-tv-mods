@@ -35,7 +35,7 @@ final class RemoteDialog {
         box.setOrientation(LinearLayout.VERTICAL);
         box.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
         GradientDrawable bg = new GradientDrawable();
-        bg.setColor(0xFF0B1226);
+        bg.setColor(Ds.INK);
         bg.setCornerRadius(20 * dn);
         bg.setStroke(Math.round(dn), 0x33FFFFFF);
         box.setBackground(bg);
@@ -130,7 +130,7 @@ final class RemoteDialog {
         b.setClickable(true);
         b.setPadding(0, Math.round(10 * dn), 0, Math.round(10 * dn));
         final GradientDrawable idle = new GradientDrawable();
-        idle.setColor(0xFF121B38);
+        idle.setColor(Ds.SURFACE);
         idle.setCornerRadius(10 * dn);
         final GradientDrawable on = new GradientDrawable();
         on.setColor(danger ? 0xFF8E2A24 : BLUE);

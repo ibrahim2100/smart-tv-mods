@@ -91,7 +91,7 @@ final class QuickSettings {
     /** The poster style's footer: one quiet line instead of two bars. */
     private static View summary(Context c, Health.Info hi) {
         android.widget.TextView t = Sheet.text(c, "الرام " + hi.ramFreePct + "% متاحة  ·  التخزين \u2066"
-                + String.format(java.util.Locale.US, "%.0f", hi.storageFreeMb / 1024.0) + " GB\u2069 حرة", 12.5f, 0xFF7F8AA3, false);
+                + String.format(java.util.Locale.US, "%.0f", hi.storageFreeMb / 1024.0) + " GB\u2069 حرة", 12.5f, Ds.TEXT2, false);
         t.setSingleLine(true);
         return t;
     }
@@ -108,11 +108,13 @@ final class QuickSettings {
         Panel.show(c, "المظهر", "الألوان والتفاصيل", new Panel.Builder() { public List<Sheet.Item> items() {
             List<Sheet.Item> items = Sheet.list();
             items.add(back(c, anchor, onClose));
-            items.add(Sheet.Item.header("السمة · " + Theme.NAMES[Theme.index]));
-            items.add(Sheet.Item.swatches(Theme.NAMES[Theme.index], Theme.index, new Sheet.IntPick() { public void pick(int i) {
-                Theme.set(c, "theme", i);
-            } }));
-            if (!Theme.black) items.add(flag(c, "لون الخلفية يتبع التطبيق", "follow", Theme.follow, "الخلفية تتلوّن بلون التطبيق المحدد"));
+            if (!Theme.calm) {                              // the poster style has one fixed palette: no colour themes to pick
+                items.add(Sheet.Item.header("السمة · " + Theme.NAMES[Theme.index]));
+                items.add(Sheet.Item.swatches(Theme.NAMES[Theme.index], Theme.index, new Sheet.IntPick() { public void pick(int i) {
+                    Theme.set(c, "theme", i);
+                } }));
+                if (!Theme.black) items.add(flag(c, "لون الخلفية يتبع التطبيق", "follow", Theme.follow, "الخلفية تتلوّن بلون التطبيق المحدد"));
+            }
             items.add(Sheet.Item.header("الشاشة"));
             items.add(Sheet.Item.of("حواف الشاشة", R.drawable.ic_tv, new Runnable() { public void run() {
                 Safe.setLevel(c, (Safe.level(c) + 1) % 3);
@@ -229,10 +231,10 @@ final class QuickSettings {
     /** Ends the apps and shows a status card; the screen may flash Settings for a moment per app that needed a force stop. */
     private static void closeThese(final Context c, final List<String> pkgs) {
         if (pkgs.isEmpty()) return;
-        Notice.show(c, Notice.WORKING, R.drawable.ic_trash, 0xFFFF9A5C, "التطبيقات المفتوحة", "جاري الإغلاق…", pkgs.size() + (pkgs.size() == 1 ? " تطبيق" : " تطبيقات"), null);
+        Notice.show(c, Notice.WORKING, R.drawable.ic_trash, Ds.ACCENT, "التطبيقات المفتوحة", "جاري الإغلاق…", pkgs.size() + (pkgs.size() == 1 ? " تطبيق" : " تطبيقات"), null);
         final int n = pkgs.size();
         Recents.closeApps(c, pkgs, new Runnable() { public void run() {
-            Notice.show(c, Notice.DONE, R.drawable.ic_trash, 0xFFFF9A5C, "التطبيقات المفتوحة", "تم الإغلاق", n + (n == 1 ? " تطبيق" : " تطبيقات"), null);
+            Notice.show(c, Notice.DONE, R.drawable.ic_trash, Ds.ACCENT, "التطبيقات المفتوحة", "تم الإغلاق", n + (n == 1 ? " تطبيق" : " تطبيقات"), null);
         } });
     }
 

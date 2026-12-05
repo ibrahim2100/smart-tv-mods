@@ -61,7 +61,7 @@ final class InputList {
             e.state = 1;
             e.airplay = true;
             e.icon = R.drawable.ic_airplay;
-            e.color = 0xFF3A3A3C;
+            e.color = Ds.SURFACE3;
             out.add(e);
         }
         return out;
@@ -71,14 +71,14 @@ final class InputList {
     private static void style(Entry e) {
         String s = e.label.toLowerCase(java.util.Locale.ROOT);
         e.icon = R.drawable.ic_plug;
-        e.color = 0xFF2A3350;
-        if (s.contains("ps5") || s.contains("ps4") || s.contains("playstation")) { e.icon = R.drawable.ic_gamepad; e.color = 0xFF0070D1; }
-        else if (s.contains("xbox")) { e.icon = R.drawable.ic_gamepad; e.color = 0xFF107C10; }
-        else if (s.contains("switch") || s.contains("nintendo")) { e.icon = R.drawable.ic_gamepad; e.color = 0xFFE60012; }
-        else if (s.contains("apple")) { e.icon = R.drawable.ic_tv; e.color = 0xFF3A3A3C; }
-        else if (s.contains("fire")) { e.icon = R.drawable.ic_tv; e.color = 0xFFFF9900; }
-        else if (s.contains("chromecast")) { e.icon = R.drawable.ic_tv; e.color = 0xFF4285F4; }
-        else if (s.contains("ريسيفر") || s.contains("receiver")) { e.icon = R.drawable.ic_sound; e.color = 0xFF0A84FF; }
-        else if (e.device) { e.icon = R.drawable.ic_tv; e.color = 0xFF3A4660; }
+        e.color = Ds.SURFACE3;
+        if (s.contains("ps5") || s.contains("ps4") || s.contains("playstation")) { e.icon = R.drawable.ic_gamepad; e.color = Ds.SURFACE3; }
+        else if (s.contains("xbox")) { e.icon = R.drawable.ic_gamepad; e.color = Ds.SURFACE3; }
+        else if (s.contains("switch") || s.contains("nintendo")) { e.icon = R.drawable.ic_gamepad; e.color = Ds.SURFACE3; }
+        else if (s.contains("apple")) { e.icon = R.drawable.ic_tv; e.color = Ds.SURFACE3; }
+        else if (s.contains("fire")) { e.icon = R.drawable.ic_tv; e.color = Ds.SURFACE3; }
+        else if (s.contains("chromecast")) { e.icon = R.drawable.ic_tv; e.color = Ds.SURFACE3; }
+        else if (s.contains("ريسيفر") || s.contains("receiver")) { e.icon = R.drawable.ic_sound; e.color = Ds.SURFACE3; }
+        else if (e.device) { e.icon = R.drawable.ic_tv; e.color = Ds.SURFACE3; }
     }
 }

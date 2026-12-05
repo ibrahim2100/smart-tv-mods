@@ -252,13 +252,13 @@ public class HomeActivity extends Activity {
         hero.setClipChildren(false);
         heroBox = hero;
 
-        heroGreet = text(15, 0xFF8E9AB8, false);
+        heroGreet = text(15, Ds.TEXT2, false);
         LinearLayout greetRow = new LinearLayout(this);
         greetRow.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
         greetRow.addView(heroGreet);
         hero.addView(greetRow, new LinearLayout.LayoutParams(-2, -2));
 
-        heroName = text(Theme.calm ? 46 : new int[]{38, 35, 32}[Safe.level(this)], 0xFFFFFFFF, true);
+        heroName = text(Theme.calm ? 46 : new int[]{38, 35, 32}[Safe.level(this)], Ds.TEXT, true);
         heroName.setMaxWidth(px(620));
         if (Theme.calm) heroName.setPadding(0, 0, 0, px(8));         // room for the tails of Arabic letters (ي، ج، ع)
         LinearLayout.LayoutParams nl = new LinearLayout.LayoutParams(-2, -2);
@@ -322,10 +322,10 @@ public class HomeActivity extends Activity {
         LinearLayout appsHead = new LinearLayout(this);
         appsHead.setGravity(Gravity.CENTER_VERTICAL);
         appsHead.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
-        TextView ah = text(13, 0xFF8E9AB8, true);
+        TextView ah = text(13, Ds.TEXT2, true);
         ah.setText("التطبيقات");
         appsHead.addView(ah);
-        appsCount = text(12, 0xFF8E9AB8, false);               // kept for the code below; not shown
+        appsCount = text(12, Ds.TEXT2, false);               // kept for the code below; not shown
         appsCount.setVisibility(View.GONE);
         appsHead.addView(appsCount);
         col.addView(appsHead, lab);
@@ -338,7 +338,7 @@ public class HomeActivity extends Activity {
         rowApps = hscroll(listApps);
         col.addView(rowApps, new LinearLayout.LayoutParams(-1, -2));
         if (Theme.calm) {
-            TextView hint = text(12, 0xFF6F7A93, false);
+            TextView hint = text(12, Ds.TEXT3, false);
             hintView = hint;
             hint.setText("↓ للمزيد من التطبيقات   ·   اضغط مطولًا على OK للخيارات والترتيب");
             hint.setGravity(Gravity.LEFT);
@@ -355,7 +355,7 @@ public class HomeActivity extends Activity {
             page2.setClipChildren(false);
             page2.setClipToPadding(false);
             page2.setPadding(Safe.h(this), Safe.v(this) + px(8), Safe.h(this), Safe.v(this));
-            moreLabel = text(13, 0xFF8E9AB8, true);
+            moreLabel = text(13, Ds.TEXT2, true);
             moreLabel.setText("كل التطبيقات");
             LinearLayout.LayoutParams mlab = new LinearLayout.LayoutParams(-2, -2);
             mlab.gravity = Gravity.LEFT;
@@ -367,7 +367,7 @@ public class HomeActivity extends Activity {
             page2.addView(rowMore, new LinearLayout.LayoutParams(-1, -2));
         }
         final LinearLayout more = page2 != null ? page2 : col;
-        toolsLabel = text(13, 0xFF8E9AB8, true);
+        toolsLabel = text(13, Ds.TEXT2, true);
         toolsLabel.setText("أدوات التلفزيون");
         LinearLayout.LayoutParams tlab = new LinearLayout.LayoutParams(-2, -2);
         tlab.topMargin = px(2);
@@ -381,7 +381,7 @@ public class HomeActivity extends Activity {
         more.addView(rowTools, new LinearLayout.LayoutParams(-1, -2));
 
         if (vendorPrefix != null) {                          // the maker's apps get a section of their own
-            vendorLabel = text(13, 0xFF8E9AB8, true);
+            vendorLabel = text(13, Ds.TEXT2, true);
             vendorLabel.setText(vendorTitle);
             LinearLayout.LayoutParams vlab = new LinearLayout.LayoutParams(-2, -2);
             vlab.topMargin = px(2);
@@ -411,9 +411,11 @@ public class HomeActivity extends Activity {
             LinearLayout cluster = new LinearLayout(this);
             cluster.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
             cluster.setGravity(Gravity.CENTER_VERTICAL | Gravity.RIGHT);
+            cluster.setBackground(Ds.fill(getResources().getDisplayMetrics().density, Ds.SURFACE, 28));
+            cluster.setPadding(px(6), px(4), px(6), px(4));
             cluster.addView(statusBottom, new LinearLayout.LayoutParams(-2, -2));
             LinearLayout.LayoutParams tpl = new LinearLayout.LayoutParams(-2, -2);
-            tpl.setMarginStart(px(12));
+            tpl.setMarginStart(px(2));
             cluster.addView(statusTop, tpl);
             LinearLayout.LayoutParams cpl = new LinearLayout.LayoutParams(-2, -2);
             cpl.setMarginStart(px(14));
@@ -487,10 +489,10 @@ public class HomeActivity extends Activity {
         f.setClickable(true);
         final GradientDrawable bg = new GradientDrawable();
         bg.setCornerRadius(px(19));
-        bg.setColor(Theme.calm ? (solid ? 0xFFEEF1F8 : 0xFF10141F) : solid ? 0xFAFFFFFF : 0x40FFFFFF);
-        bg.setStroke(Math.max(1, px(1)), Theme.calm ? (solid ? 0xFFEEF1F8 : 0xFF1A2133) : solid ? 0xFFFFFFFF : 0x66FFFFFF);
+        bg.setColor(Theme.calm ? (solid ? Ds.TEXT : Ds.SURFACE) : solid ? 0xFAFFFFFF : 0x40FFFFFF);
+        bg.setStroke(Math.max(1, px(1)), Theme.calm ? (solid ? Ds.TEXT : Ds.HAIR) : solid ? Ds.TEXT : 0x66FFFFFF);
         f.setBackground(bg);
-        final TextView t = text(15, solid ? (Theme.calm ? 0xFF07090F : 0xFF0B1226) : 0xFFFFFFFF, true);
+        final TextView t = text(15, solid ? (Theme.calm ? Ds.BG : Ds.INK) : Ds.TEXT, true);
         t.setGravity(Gravity.CENTER);
         t.setText(label);
         t.setPadding(px(24), 0, px(24), 0);
@@ -498,7 +500,7 @@ public class HomeActivity extends Activity {
         final GradientDrawable ring = new GradientDrawable();
         ring.setColor(0);
         ring.setCornerRadius(px(22));
-        ring.setStroke(px(3), solid && !Theme.calm ? 0xFF1E88E5 : 0xFFFFFFFF);
+        ring.setStroke(px(3), solid && !Theme.calm ? Ds.ACCENT : Ds.TEXT);
         ring.setAlpha(0);
         f.setForeground(new android.graphics.drawable.InsetDrawable(ring, Math.round(3 * getResources().getDisplayMetrics().density)));
         f.setOnFocusChangeListener(new View.OnFocusChangeListener() {
@@ -691,7 +693,7 @@ public class HomeActivity extends Activity {
         col.setOrientation(LinearLayout.VERTICAL);
         col.setGravity(Gravity.CENTER);
         col.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
-        col.setBackgroundColor(0xFF060A18);
+        col.setBackgroundColor(Ds.BG);
         col.setPadding(px(80), px(40), px(80), px(40));
         TextView t = new TextView(this);
         t.setText("الواجهة تعطّلت عدة مرات");
@@ -710,8 +712,8 @@ public class HomeActivity extends Activity {
         mp.bottomMargin = px(26);
         col.addView(m, mp);
         View first = emergencyButton(col, "إعادة المحاولة", BLUE, new Runnable() { public void run() { CrashGuard.reset(HomeActivity.this); recreate(); } });
-        emergencyButton(col, "الرجوع لواجهة Google TV (زر Enable)", 0xFF1A73E8, new Runnable() { public void run() { openGoogleTvPage(); } });
-        emergencyButton(col, "الإعدادات", 0xFF2A3358, new Runnable() { public void run() {
+        emergencyButton(col, "الرجوع لواجهة Google TV (زر Enable)", Ds.ACCENT, new Runnable() { public void run() { openGoogleTvPage(); } });
+        emergencyButton(col, "الإعدادات", Ds.SURFACE3, new Runnable() { public void run() {
             try { startActivity(new Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Throwable ignored) { }
         } });
         setContentView(col);
@@ -721,7 +723,7 @@ public class HomeActivity extends Activity {
     private View emergencyButton(LinearLayout col, String text, final int color, final Runnable action) {
         final TextView b = new TextView(this);
         b.setText(text);
-        b.setTextColor(0xFFFFFFFF);
+        b.setTextColor(Ds.TEXT);
         b.setTypeface(Fonts.bold);
         b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
         b.setGravity(Gravity.CENTER);
@@ -733,7 +735,7 @@ public class HomeActivity extends Activity {
         final GradientDrawable on = new GradientDrawable();
         on.setColor(color);
         on.setCornerRadius(px(14));
-        on.setStroke(px(3), 0xFFFFFFFF);
+        on.setStroke(px(3), Ds.TEXT);
         b.setBackground(idle);
         b.setOnFocusChangeListener(new View.OnFocusChangeListener() {
             public void onFocusChange(View v, boolean f) { b.setBackground(f ? on : idle); }
@@ -998,7 +1000,7 @@ public class HomeActivity extends Activity {
         try {
             Bitmap src = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
             Canvas sc = new Canvas(src);
-            sc.drawColor(0xFF1A1E2B);
+            sc.drawColor(Ds.SURFACE);
             Drawable d = a.banner != null ? a.banner : a.icon;
             if (isSettingsApp(a.pkg)) {                                  // the system's own picture is a flat grey slab: draw a tidy card instead
                 drawSettingsTile(sc, w, h, a.label);
@@ -1025,7 +1027,7 @@ public class HomeActivity extends Activity {
             Bitmap out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
             Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
             p.setShader(new BitmapShader(src, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP));
-            new Canvas(out).drawRoundRect(0, 0, w, h, px(Theme.calm ? 22 : 14), px(Theme.calm ? 22 : 14), p);
+            new Canvas(out).drawRoundRect(0, 0, w, h, px(Theme.calm ? 16 : 14), px(Theme.calm ? 16 : 14), p);
             src.recycle();
             return out;
         } catch (Throwable t) {
@@ -1038,7 +1040,7 @@ public class HomeActivity extends Activity {
     /** A dark card with a clear gear in the theme's accent and the name under it. */
     private void drawSettingsTile(Canvas c, int w, int h, String label) {
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
-        p.setShader(new android.graphics.LinearGradient(0, 0, w, h, 0xFF2A3042, 0xFF171B27, Shader.TileMode.CLAMP));
+        p.setShader(new android.graphics.LinearGradient(0, 0, w, h, Ds.SURFACE2, Ds.SURFACE, Shader.TileMode.CLAMP));
         c.drawRect(0, 0, w, h, p);
         p.setShader(null);
         Drawable gear = getResources().getDrawable(R.drawable.ic_gear, null).mutate();
@@ -1047,7 +1049,7 @@ public class HomeActivity extends Activity {
         int gl = (w - gs) / 2, gt = Math.round(h * 0.14f);
         gear.setBounds(gl, gt, gl + gs, gt + gs);
         gear.draw(c);
-        p.setColor(0xFFF4F6FB);
+        p.setColor(Ds.TEXT);
         p.setTypeface(Fonts.bold);
         p.setTextAlign(Paint.Align.CENTER);
         p.setTextSize(Math.max(px(12), Math.round(h * 0.15f)));
@@ -1076,31 +1078,31 @@ public class HomeActivity extends Activity {
         t.setTag(a.pkg);
         t.setAlpha(dim ? 0.4f : 1f);
         GradientDrawable bg = new GradientDrawable();
-        bg.setColor(0xFF1A1E2B);
-        bg.setCornerRadius(px(Theme.calm ? 22 : 14));
+        bg.setColor(Ds.SURFACE);
+        bg.setCornerRadius(px(Theme.calm ? 16 : 14));
         if (a.tile == null) {          // no prepared picture: fall back to clipping the live drawable
             t.setBackground(bg);
             t.setClipToOutline(true);
             t.setOutlineProvider(new ViewOutlineProvider() {
-                @Override public void getOutline(View v, Outline o) { o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), px(Theme.calm ? 22 : 14)); }
+                @Override public void getOutline(View v, Outline o) { o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), px(Theme.calm ? 16 : 14)); }
             });
         }
 
         if (special) {
-            GradientDrawable sg = new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{0xFF2A2F3F, 0xFF1B1F2B});
-            sg.setCornerRadius(px(Theme.calm ? 22 : 14));
+            GradientDrawable sg = new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{Ds.SURFACE2, Ds.SURFACE});
+            sg.setCornerRadius(px(Theme.calm ? 16 : 14));
             t.setBackground(sg);
             if (ALL.equals(a.pkg)) {
                 ImageView gi = new ImageView(this);
                 gi.setImageResource(R.drawable.ic_apps);
-                gi.setColorFilter(0xFF9AA6C4);
+                gi.setColorFilter(Ds.TEXT2);
                 int gp = px(Math.round(tw * 9 / 16f * 0.3f));
                 gi.setPadding(gp, gp, gp, gp);
                 t.addView(gi, new FrameLayout.LayoutParams(-1, -1));
             }
             TextView g = new TextView(this);
             g.setText(ALL.equals(a.pkg) ? "" : showHidden ? "رجوع" : hidden.size() + " مخفية");
-            g.setTextColor(0xFFFFFFFF);
+            g.setTextColor(Ds.TEXT);
             g.setTypeface(Fonts.bold);
             g.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17);
             g.setGravity(Gravity.CENTER);
@@ -1125,8 +1127,8 @@ public class HomeActivity extends Activity {
 
         final GradientDrawable ring = new GradientDrawable();   // drawn over the tile, never changes its size
         ring.setColor(0);
-        ring.setCornerRadius(px(Theme.calm ? 22 : 14));
-        ring.setStroke(px(2.5f), isMoving ? (Theme.calm ? 0xFFFFC857 : GOLD) : 0xFFFFFFFF);
+        ring.setCornerRadius(px(Theme.calm ? 16 : 14));
+        ring.setStroke(px(2.5f), isMoving ? (Theme.calm ? Ds.ACCENT : GOLD) : Ds.TEXT);
         ring.setAlpha(isMoving ? 255 : 0);
         final android.graphics.drawable.Drawable fgd = Theme.clean && !isMoving ? focusFrame()
                 : new android.graphics.drawable.InsetDrawable(ring, Math.round(3 * getResources().getDisplayMetrics().density));
@@ -1147,7 +1149,7 @@ public class HomeActivity extends Activity {
                     }
                 }
                 if (moving && a.pkg.equals(movingPkg)) { reveal(t); if (Theme.calm) snapPage(t); return; }
-                float zoom = Theme.clean ? 1.06f : 1.08f;
+                float zoom = Theme.calm ? Ds.ZOOM : Theme.clean ? 1.06f : 1.08f;
                 if (!perf.contains("nozoom")) t.animate().scaleX(f ? zoom : 1f).scaleY(f ? zoom : 1f).setDuration(140).start();
                 fgd.setAlpha(f ? 255 : 0);
                 if (Theme.clean) ((View) t.getParent()).setTranslationZ(f ? px(6) : 0);          // the framed tile draws above its neighbours
@@ -1434,27 +1436,26 @@ public class HomeActivity extends Activity {
             disc.setClickable(true);
             final GradientDrawable idle = new GradientDrawable();
             idle.setShape(GradientDrawable.OVAL);
-            idle.setColor(0xFF10141F);
-            idle.setStroke(Math.max(1, px(1)), 0xFF1A2133);
+            idle.setColor(Ds.SURFACE);
             final GradientDrawable lit = new GradientDrawable();
             lit.setShape(GradientDrawable.OVAL);
-            lit.setColor(0xFFEEF1F8);
+            lit.setColor(Ds.TEXT);
             disc.setBackground(idle);
             final ImageView ic = new ImageView(this);
             ic.setImageResource(sc.icon);
-            ic.setColorFilter(0xFFC3CCE2, android.graphics.PorterDuff.Mode.SRC_IN);
+            ic.setColorFilter(Ds.ICON, android.graphics.PorterDuff.Mode.SRC_IN);
             disc.addView(ic, new FrameLayout.LayoutParams(px(21), px(21), Gravity.CENTER));
             final String title = sc.title, desc = sc.desc;
-            final TextView lab = text(11, 0xFF7F8AA3, false);
+            final TextView lab = text(11, Ds.TEXT2, false);
             lab.setText(title);
             lab.setGravity(Gravity.CENTER);
             lab.setSingleLine(true);
             disc.setOnFocusChangeListener(new View.OnFocusChangeListener() {
                 @Override public void onFocusChange(View v, boolean f) {
                     disc.setBackground(f ? lit : idle);
-                    ic.setColorFilter(f ? 0xFF07090F : 0xFFC3CCE2, android.graphics.PorterDuff.Mode.SRC_IN);
-                    lab.setTextColor(f ? 0xFFEEF1F8 : 0xFF7F8AA3);
-                    disc.animate().scaleX(f ? 1.12f : 1f).scaleY(f ? 1.12f : 1f).setDuration(140).start();
+                    ic.setColorFilter(f ? Ds.BG : Ds.ICON, android.graphics.PorterDuff.Mode.SRC_IN);
+                    lab.setTextColor(f ? Ds.TEXT : Ds.TEXT2);
+                    disc.animate().scaleX(f ? 1.06f : 1f).scaleY(f ? 1.06f : 1f).setDuration(Ds.MS).start();
                     if (f) showScene(title, desc);
                     else ui.post(new Runnable() { public void run() { restoreHero(); } });
                 }
@@ -1550,14 +1551,14 @@ public class HomeActivity extends Activity {
     /** One quiet bar that says what the arrow keys do while arranging. */
     private void showMoveHint(boolean on) {
         if (moveHint == null) {
-            moveHint = text(14, 0xFFEEF1F8, true);
+            moveHint = text(14, Ds.TEXT, true);
             moveHint.setText("ترتيب التطبيقات   ·   الأسهم للتحريك   ·   OK للتثبيت   ·   رجوع للإلغاء");
             moveHint.setGravity(Gravity.CENTER);
             moveHint.setPadding(px(22), px(11), px(22), px(11));
             GradientDrawable g = new GradientDrawable();
-            g.setColor(0xFF141A2A);
+            g.setColor(Ds.SURFACE2);
             g.setCornerRadius(px(24));
-            g.setStroke(Math.max(1, px(1)), 0xFFFFC857);
+            g.setStroke(Math.max(1, px(1)), Ds.ACCENT);
             moveHint.setBackground(g);
             FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
             lp.bottomMargin = Safe.v(this) + px(2);

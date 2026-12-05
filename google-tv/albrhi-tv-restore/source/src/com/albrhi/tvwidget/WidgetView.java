@@ -23,11 +23,11 @@ import java.util.List;
  * Same view is used small on top of the home screen and large as the screensaver.
  */
 final class WidgetView extends LinearLayout {
-    static final int WHITE = 0xFFF4F6FB, MUTED = 0xFF9AA5C0;
+    static final int WHITE = Ds.TEXT, MUTED = Ds.TEXT2;
     /** Chip and box fills: navy normally, neutral grey on the black theme (set by {@link Theme#load}). */
-    static int CARD = 0xFF121B38, BOX = 0xFF1B2547;
+    static int CARD = Ds.SURFACE, BOX = Ds.SURFACE2;
     /** Theme colours (see Theme.load): the accent, a second accent for gradients, and the theme's glow. */
-    static int GOLD = 0xFF7FA8FF, GARNET = 0xFF7FA8FF, BLUE = 0xFF2A4A8C;
+    static int GOLD = Ds.ACCENT, GARNET = Ds.ACCENT, BLUE = Ds.BG;
     static final String GREG = "ar_SA@calendar=gregorian;numbers=latn";
     static final String HIJRI = "ar_SA@calendar=islamic-umalqura;numbers=latn";
     static final long DAY = 86400000L, HOUR = 3600000L, MIN = 60000L;

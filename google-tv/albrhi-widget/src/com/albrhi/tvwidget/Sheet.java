@@ -39,7 +39,7 @@ final class Sheet {
     /** Set by an action that immediately opens another sheet, so "closed" is not reported in between. */
     static volatile boolean chained;
 
-    static final int FOCUS_A = 0xFF0B5CC4, FOCUS_B = 0xFF1E88E5, DANGER_A = 0xFF9E2A24, DANGER_B = 0xFFE5484D;
+    static final int FOCUS_A = Ds.SURFACE3, FOCUS_B = Ds.ACCENT, DANGER_A = 0xFF6E3A35, DANGER_B = Ds.DANGER;
 
     interface IntPick { void pick(int i); }
 
@@ -113,7 +113,7 @@ final class Sheet {
     // ---- shared look ------------------------------------------------------------------------
 
     static GradientDrawable panelBackground(float dn) {
-        GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0xFF111B3B, 0xFF070B1B});
+        GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{Ds.SURFACE2, Ds.BG});
         g.setCornerRadius(28 * dn);
         g.setStroke(Math.max(1, Math.round(dn)), 0x33FFFFFF);
         return g;
@@ -155,7 +155,7 @@ final class Sheet {
             ImageView iv = new ImageView(c);
             iv.setImageDrawable(custom);
             iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
-            GradientDrawable g = round(0xFF151D38, 12 * dn);
+            GradientDrawable g = round(Ds.SURFACE2, 12 * dn);
             f.setBackground(g);
             f.setClipToOutline(true);
             f.setOutlineProvider(new android.view.ViewOutlineProvider() {
@@ -304,7 +304,7 @@ final class Sheet {
         circle.setBackground(cIdle);
         final ImageView icon = new ImageView(c);
         icon.setImageResource(it.icon);
-        final int idleTint = it.danger ? 0xFFFF8A80 : 0xFFDCE6FF;
+        final int idleTint = it.danger ? Ds.DANGER : Ds.TEXT;
         tint(icon, idleTint);
         int pad = Math.round(9 * dn);
         icon.setPadding(pad, pad, pad, pad);
@@ -313,7 +313,7 @@ final class Sheet {
 
         LinearLayout col = new LinearLayout(c);
         col.setOrientation(LinearLayout.VERTICAL);
-        final TextView title = text(c, it.title, 16.5f, it.danger ? 0xFFFFB4AB : WHITE, true);
+        final TextView title = text(c, it.title, 16.5f, it.danger ? Ds.DANGER : WHITE, true);
         col.addView(title);
         final TextView sub = it.subtitle == null ? null : text(c, it.subtitle, 12.5f, MUTED, false);
         if (sub != null) {
@@ -338,7 +338,7 @@ final class Sheet {
                 circle.setBackground(f ? cOn : cIdle);
                 tint(icon, f ? WHITE : idleTint);
                 tint(chev, f ? WHITE : 0x66FFFFFF);
-                title.setTextColor(f ? WHITE : (it.danger ? 0xFFFFB4AB : WHITE));
+                title.setTextColor(f ? WHITE : (it.danger ? Ds.DANGER : WHITE));
                 if (sub != null) sub.setTextColor(f ? 0xCCFFFFFF : MUTED);
                 r.animate().scaleX(f ? 1.025f : 1f).scaleY(f ? 1.025f : 1f).setDuration(130).start();
                 r.setElevation(f ? 8 * dn : 0);
@@ -391,7 +391,7 @@ final class Sheet {
         box.addView(top, new LinearLayout.LayoutParams(-1, -2));
 
         final int pct = Math.max(2, Math.min(100, used));
-        final int color = used >= 90 ? 0xFFFF453A : used >= 75 ? 0xFFFFB020 : 0xFF34C759;
+        final int color = used >= 90 ? Ds.DANGER : used >= 75 ? Ds.ACCENT : Ds.ACCENT;
         View bar = new View(c) {
             private final android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
             @Override protected void onDraw(android.graphics.Canvas cv) {

@@ -15,7 +15,6 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewOutlineProvider;
 import android.view.animation.DecelerateInterpolator;
-import android.view.animation.OvershootInterpolator;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -76,25 +75,25 @@ final class ContextMenu {
         overlay.setClickable(true);
         overlay.setFocusable(false);
         final View scrim = new View(act);
-        scrim.setBackgroundColor(Theme.calm ? 0xD907090F : 0xCC050813);
+        scrim.setBackgroundColor(Theme.calm ? 0xE0131416 : 0xE0131416);
         scrim.setAlpha(0f);
         overlay.addView(scrim, new FrameLayout.LayoutParams(-1, -1));
 
         // the lifted tile
         FrameLayout lifted = new FrameLayout(act);
         GradientDrawable lb = new GradientDrawable();
-        lb.setColor(0xFF151D38);
-        lb.setCornerRadius(px(Theme.calm ? 22 : 12));
+        lb.setColor(Ds.SURFACE2);
+        lb.setCornerRadius(px(Theme.calm ? 16 : 12));
         lifted.setBackground(lb);
         lifted.setClipToOutline(true);
         lifted.setOutlineProvider(new ViewOutlineProvider() {
-            @Override public void getOutline(View v, Outline o) { o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), px(Theme.calm ? 22 : 12)); }
+            @Override public void getOutline(View v, Outline o) { o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), px(Theme.calm ? 16 : 12)); }
         });
         lifted.addView(face, new FrameLayout.LayoutParams(-1, -1));
         final GradientDrawable ring = new GradientDrawable();
         ring.setColor(0);
-        ring.setCornerRadius(px(Theme.calm ? 22 : 12));
-        ring.setStroke(px(2.5f), 0xFFFFFFFF);
+        ring.setCornerRadius(px(Theme.calm ? 16 : 12));
+        ring.setStroke(px(2.5f), Ds.TEXT);
         lifted.setForeground(ring);
         lifted.setElevation(px(24));
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(tw, th);
@@ -107,9 +106,9 @@ final class ContextMenu {
         panel.setOrientation(LinearLayout.VERTICAL);
         panel.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
         GradientDrawable pb = new GradientDrawable();
-        pb.setColor(Theme.calm ? 0xFA0C101B : 0xF01B2336);
-        pb.setCornerRadius(px(24));
-        pb.setStroke(Math.max(1, px(1)), Theme.calm ? 0xFF1A2133 : 0x30FFFFFF);
+        pb.setColor(Theme.calm ? 0xFA1B1C1F : 0xF01B2336);
+        pb.setCornerRadius(px(Theme.calm ? 18 : 24));
+        pb.setStroke(Math.max(1, px(1)), Theme.calm ? Ds.HAIR : 0x30FFFFFF);
         panel.setBackground(pb);
         panel.setElevation(px(30));
         panel.setPadding(px(8), px(6), px(8), px(6));
@@ -152,7 +151,7 @@ final class ContextMenu {
         // the app's name as a pill: above the tile, or below it when the menu sits above
         TextView pill = new TextView(act);
         pill.setText(title);
-        pill.setTextColor(0xFFFFFFFF);
+        pill.setTextColor(Ds.TEXT);
         pill.setTypeface(Fonts.bold);
         pill.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
         pill.setSingleLine(true);
@@ -162,7 +161,7 @@ final class ContextMenu {
         pill.setPadding(px(16), px(7), px(16), px(8));
         pill.setMaxWidth(px(320));
         GradientDrawable pg = new GradientDrawable();
-        pg.setColor(Theme.calm ? 0xFA0C101B : 0xF2141C33);
+        pg.setColor(Theme.calm ? 0xFA1B1C1F : 0xF2141C33);
         pg.setCornerRadius(px(20));
         pg.setStroke(Math.max(1, px(1)), 0x33FFFFFF);
         pill.setBackground(pg);
@@ -186,7 +185,7 @@ final class ContextMenu {
 
         // entrance
         scrim.animate().alpha(1f).setDuration(220).start();
-        lifted.animate().scaleX(1.14f).scaleY(1.14f).setDuration(240).setInterpolator(new DecelerateInterpolator(1.4f)).start();
+        lifted.animate().scaleX(1.08f).scaleY(1.08f).setDuration(240).setInterpolator(new DecelerateInterpolator(1.4f)).start();
         if (placement == 2) {
             panel.setPivotX(left < tx ? menuW : 0f);               // grows out of the edge that faces the app
             panel.setPivotY(ty + th / 2f - top);
@@ -199,7 +198,7 @@ final class ContextMenu {
         panel.setScaleY(0.84f);
         panel.setTranslationY(placement == 0 ? -px(14) : placement == 1 ? px(14) : 0);
         panel.animate().alpha(1f).scaleX(1f).scaleY(1f).translationY(0f).setDuration(300)
-                .setInterpolator(new OvershootInterpolator(0.9f)).start();
+                .setInterpolator(new DecelerateInterpolator(1.4f)).start();
         for (int i = 0; i < panel.getChildCount(); i++) {
             View c = panel.getChildAt(i);
             c.setAlpha(0f);
@@ -227,13 +226,13 @@ final class ContextMenu {
         idle.setColor(0);
         idle.setCornerRadius(px(17));
         final GradientDrawable on = new GradientDrawable();
-        on.setColor(it.danger ? 0xFFFF453A : 0xFAFFFFFF);
+        on.setColor(it.danger ? Ds.DANGER : Ds.TEXT);
         on.setCornerRadius(px(17));
         r.setBackground(idle);
 
         final ImageView ic = new ImageView(act);
         ic.setImageResource(it.icon);
-        final int idleTint = it.danger ? 0xFFFF6B60 : 0xCCFFFFFF;
+        final int idleTint = it.danger ? Ds.DANGER : 0xCCFFFFFF;
         Sheet.tint(ic, idleTint);
         LinearLayout.LayoutParams ipp = new LinearLayout.LayoutParams(px(24), px(24));
         ipp.setMarginEnd(px(14));
@@ -247,14 +246,14 @@ final class ContextMenu {
         t.setEllipsize(TextUtils.TruncateAt.END);
         t.setTextDirection(View.TEXT_DIRECTION_FIRST_STRONG);
         t.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
-        final int idleText = it.danger ? 0xFFFF6B60 : WHITE;
+        final int idleText = it.danger ? Ds.DANGER : WHITE;
         t.setTextColor(idleText);
         r.addView(t, new LinearLayout.LayoutParams(0, -2, 1f));
 
         r.setOnFocusChangeListener(new View.OnFocusChangeListener() {
             @Override public void onFocusChange(View v, boolean f) {
                 r.setBackground(f ? on : idle);
-                int fg = it.danger ? 0xFFFFFFFF : 0xFF0B1226;
+                int fg = it.danger ? Ds.TEXT : Ds.INK;
                 t.setTextColor(f ? fg : idleText);
                 Sheet.tint(ic, f ? fg : idleTint);
                 r.animate().scaleX(f ? 1.03f : 1f).scaleY(f ? 1.03f : 1f).setDuration(120).start();

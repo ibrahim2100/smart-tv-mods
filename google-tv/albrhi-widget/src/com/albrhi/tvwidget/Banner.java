@@ -55,7 +55,7 @@ final class Banner {
         box.setGravity(Gravity.CENTER_VERTICAL);
         box.setMinimumWidth(Math.round(250 * dn));
         GradientDrawable bg = new GradientDrawable();
-        bg.setColor(0xEB0E1424);
+        bg.setColor(0xF2242529);
         bg.setCornerRadius(18 * dn);
         bg.setStroke(Math.round(1f * dn), (GOLD & 0xFFFFFF) | 0x66000000);
         box.setBackground(bg);

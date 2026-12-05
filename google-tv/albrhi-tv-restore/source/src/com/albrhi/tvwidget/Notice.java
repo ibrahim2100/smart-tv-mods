@@ -13,7 +13,7 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.WindowManager;
 import android.view.animation.DecelerateInterpolator;
-import android.view.animation.OvershootInterpolator;
+
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -45,7 +45,7 @@ final class Notice {
     /** A plain one-line note (replaces the system toast). Safe from any thread. */
     static void toast(Context ctx, String text) {
         boolean bad = text.contains("تعذّر") || text.contains("ما وصل") || text.contains("غير مثبّت") || text.contains("ما تمت");
-        show(ctx, bad ? FAIL : DONE, R.drawable.ic_info, bad ? 0xFFFF8A8A : 0xFF8DB4FF, null, text, null, null);
+        show(ctx, bad ? FAIL : DONE, R.drawable.ic_info, bad ? Ds.DANGER : Ds.ACCENT, null, text, null, null);
     }
 
     /** Like {@link #show}, but the card stays for {@code ms} (an offer you can answer with a key). */
@@ -69,16 +69,17 @@ final class Notice {
         if (fresh) build(c);
         if (box == null) return;
         icon.setImageResource(iconRes);
-        icon.setColorFilter(accent);
-        disc.setColor(withAlpha(accent, 0x2E));
-        bg.setStroke(Math.round(1f * dn), withAlpha(accent, state == FAIL ? 0x88 : 0x38));
+        int tone = state == FAIL ? Ds.DANGER : Ds.ACCENT;                // one accent, one warning: the caller's colour is ignored
+        icon.setColorFilter(tone);
+        disc.setColor(withAlpha(tone, 0x26));
+        bg.setStroke(Math.round(1f * dn), 0x1FFFFFFF);
         tHead.setText(head);
         String sub = (label == null || label.length() == 0 ? "" : label)
                 + (detail == null || detail.length() == 0 ? "" : (label == null || label.length() == 0 ? "" : " · ") + detail);
         tSub.setText(sub);
         tSub.setVisibility(sub.length() == 0 ? View.GONE : View.VISIBLE);
         tBig.setText(big == null ? "" : big);
-        tBig.setTextColor(accent);
+        tBig.setTextColor(Ds.TEXT);
         tBig.setVisibility(big == null || big.length() == 0 ? View.GONE : View.VISIBLE);
 
         if (pulse != null) { pulse.cancel(); pulse = null; }
@@ -92,7 +93,7 @@ final class Notice {
         } else {                                                             // a small pop when it lands
             icon.setScaleX(0.82f);
             icon.setScaleY(0.82f);
-            icon.animate().scaleX(1f).scaleY(1f).setDuration(240).setInterpolator(new OvershootInterpolator(2f)).start();
+            icon.animate().scaleX(1f).scaleY(1f).setDuration(240).setInterpolator(new DecelerateInterpolator(1.6f)).start();
         }
         if (hide != null) H.removeCallbacks(hide);
         hide = new Runnable() { public void run() { dismiss(); } };
@@ -111,7 +112,7 @@ final class Notice {
         b.setGravity(Gravity.CENTER_VERTICAL);
         b.setMinimumWidth(Math.round(230 * dn));
         bg = new GradientDrawable();
-        bg.setColor(0xEB0E1424);
+        bg.setColor(0xF2242529);
         bg.setCornerRadius(18 * dn);
         b.setBackground(bg);
         b.setPadding(Math.round(12 * dn), Math.round(10 * dn), Math.round(18 * dn), Math.round(10 * dn));

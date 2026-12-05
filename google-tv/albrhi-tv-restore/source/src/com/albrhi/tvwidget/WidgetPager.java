@@ -20,7 +20,7 @@ import static com.albrhi.tvwidget.WidgetView.*;
  * the weather by the hour), with dots under it. Up and Down leave it for the top bar or the dock.
  */
 final class WidgetPager extends LinearLayout {
-    private static final int CARD = 0xFF0C101B, CARD_FOCUS = 0xFF141A2A, HAIR = 0xFF1A2133, MUTE = 0xFF7F8AA3, LABEL = 0xFFE8ECF5, GREEN = 0xFF34C759;
+    private static final int CARD = Ds.SURFACE, CARD_FOCUS = Ds.SURFACE2, HAIR = Ds.HAIR, MUTE = Ds.TEXT2, LABEL = Ds.TEXT, GREEN = Ds.ACCENT;
 
     interface Host { void openInputs(); }
 
@@ -96,7 +96,7 @@ final class WidgetPager extends LinearLayout {
         for (int i = 0; i < pages.size(); i++) {
             View d = new View(getContext());
             GradientDrawable g = new GradientDrawable();
-            g.setColor(i == n ? 0xFFEEF1F8 : 0xFF39435A);
+            g.setColor(i == n ? Ds.TEXT : Ds.SURFACE3);
             g.setCornerRadius(4 * dn);
             d.setBackground(g);
             LayoutParams lp = new LayoutParams(Math.round((i == n ? 16 : 6) * dn), Math.round(6 * dn));
@@ -149,26 +149,26 @@ final class WidgetPager extends LinearLayout {
         t.setGravity(Gravity.CENTER_VERTICAL);
         t.setPadding(Math.round(6 * dn), Math.round(6 * dn), Math.round(6 * dn), Math.round(6 * dn));
         GradientDrawable g = new GradientDrawable();
-        g.setColor(offer ? 0xFF1B2540 : 0xFF0F1420);
+        g.setColor(offer ? Ds.SURFACE2 : Ds.SURFACE);
         g.setCornerRadius(14 * dn);
         t.setBackground(g);
         FrameLayout disc = new FrameLayout(c);
         GradientDrawable dg = new GradientDrawable();
         dg.setShape(GradientDrawable.OVAL);
-        dg.setColor(e.state == 0 ? 0xFF1A2133 : e.color);
+        dg.setColor(e.state == 0 ? Ds.HAIR : e.color);
         disc.setBackground(dg);
         ImageView ic = new ImageView(c);
         ic.setImageResource(e.icon);
-        Sheet.tint(ic, e.state == 0 ? 0xFF59627A : 0xFFFFFFFF);
+        Sheet.tint(ic, e.state == 2 ? Ds.ACCENT : e.state == 1 ? Ds.TEXT2 : Ds.TEXT3);
         disc.addView(ic, new FrameLayout.LayoutParams(Math.round(15 * dn), Math.round(15 * dn), Gravity.CENTER));
         t.addView(disc, new LayoutParams(Math.round(26 * dn), Math.round(26 * dn)));
         LinearLayout col = new LinearLayout(c);
         col.setOrientation(VERTICAL);
-        TextView name = Sheet.text(c, e.label, 13, e.state == 0 ? 0xFF8A94AB : LABEL, true);
+        TextView name = Sheet.text(c, e.label, 13, e.state == 0 ? Ds.TEXT2 : LABEL, true);
         name.setSingleLine(true);
         name.setEllipsize(TextUtils.TruncateAt.END);
         col.addView(name);
-        TextView st = Sheet.text(c, e.airplay ? "من آيفون أو ماك" : e.state == 2 ? (offer ? "يعمل · OK" : "يعمل") : e.state == 1 ? "جاهز" : "لا إشارة", 10.5f, e.state == 2 ? GREEN : 0xFF59627A, false);
+        TextView st = Sheet.text(c, e.airplay ? "من آيفون أو ماك" : e.state == 2 ? (offer ? "يعمل · OK" : "يعمل") : e.state == 1 ? "جاهز" : "لا إشارة", 10.5f, e.state == 2 ? GREEN : Ds.TEXT3, false);
         st.setSingleLine(true);
         col.addView(st);
         LayoutParams cp = new LayoutParams(0, -2, 1f);
@@ -205,7 +205,7 @@ final class WidgetPager extends LinearLayout {
         LinearLayout head = new LinearLayout(c);
         head.setGravity(Gravity.CENTER_VERTICAL);
         head.addView(Sheet.text(c, "مواقيت الصلاة", 13, MUTE, true));
-        TextView meth = Sheet.text(c, PrayerTimes.METHODS[Theme.prayerMethod], 12, 0xFF59627A, false);
+        TextView meth = Sheet.text(c, PrayerTimes.METHODS[Theme.prayerMethod], 12, Ds.TEXT3, false);
         LayoutParams mp = new LayoutParams(-2, -2);
         mp.setMarginStart(Math.round(10 * dn));
         head.addView(meth, mp);
@@ -223,23 +223,23 @@ final class WidgetPager extends LinearLayout {
             cell.setOrientation(VERTICAL);
             cell.setGravity(Gravity.CENTER);
             GradientDrawable g = new GradientDrawable();
-            g.setColor(lit ? 0xFFEEF1F8 : 0xFF0F1420);
+            g.setColor(lit ? Ds.SURFACE2 : Ds.SURFACE);
             g.setCornerRadius(14 * dn);
             cell.setBackground(g);
             cell.setAlpha(past ? 0.5f : 1f);
             cell.setPadding(Math.round(4 * dn), Math.round(8 * dn), Math.round(4 * dn), Math.round(8 * dn));
-            TextView nm = Sheet.text(c, names[i], 12, lit ? 0xFF3A4358 : MUTE, true);
+            TextView nm = Sheet.text(c, names[i], 12, lit ? Ds.ACCENT : MUTE, true);
             nm.setGravity(Gravity.CENTER);
             nm.setTextAlignment(TEXT_ALIGNMENT_CENTER);
             nm.setSingleLine(true);
             cell.addView(nm);
-            TextView tm = Sheet.text(c, fmt(Theme.clock24 ? "HH:mm" : "h:mm", GREG, time), 19, lit ? 0xFF07090F : 0xFFFFFFFF, true);
+            TextView tm = Sheet.text(c, fmt(Theme.clock24 ? "HH:mm" : "h:mm", GREG, time), 19, Ds.TEXT, true);
             tm.setGravity(Gravity.CENTER);
             tm.setTextAlignment(TEXT_ALIGNMENT_CENTER);
             LayoutParams tp = new LayoutParams(-2, -2);
             tp.topMargin = Math.round(2 * dn);
             cell.addView(tm, tp);
-            TextView sub = Sheet.text(c, lit ? Prayer.left(time - now) : Theme.clock24 ? " " : fmt("a", GREG, time), 11, lit ? 0xFF3A4358 : 0xFF59627A, false);
+            TextView sub = Sheet.text(c, lit ? Prayer.left(time - now) : Theme.clock24 ? " " : fmt("a", GREG, time), 11, lit ? Ds.ACCENT : Ds.TEXT3, false);
             sub.setGravity(Gravity.CENTER);
             sub.setTextAlignment(TEXT_ALIGNMENT_CENTER);
             sub.setSingleLine(true);
@@ -255,14 +255,14 @@ final class WidgetPager extends LinearLayout {
         t.setOrientation(VERTICAL);
         t.setGravity(Gravity.CENTER_VERTICAL);
         t.setPadding(Math.round(16 * dn), Math.round(12 * dn), Math.round(16 * dn), Math.round(12 * dn));
-        t.setBackground(box(CARD, HAIR, 1));
+        t.setBackground(null);
         if (focusable) {
             t.setFocusable(true);
             t.setClickable(true);
             t.setOnFocusChangeListener(new OnFocusChangeListener() {
                 @Override public void onFocusChange(View v, boolean f) {
-                    t.setBackground(f ? box(CARD_FOCUS, 0xFFFFFFFF, 3) : box(CARD, HAIR, 1));
-                    t.animate().scaleX(f ? 1.02f : 1f).scaleY(f ? 1.02f : 1f).setDuration(140).start();
+                    t.setBackground(f ? box(Ds.SURFACE, Ds.TEXT, 2) : null);
+                    t.animate().scaleX(f ? 1.02f : 1f).scaleY(f ? 1.02f : 1f).setDuration(Ds.MS).start();
                 }
             });
         }
@@ -272,7 +272,7 @@ final class WidgetPager extends LinearLayout {
     private GradientDrawable box(int color, int stroke, float strokeDp) {
         GradientDrawable g = new GradientDrawable();
         g.setColor(color);
-        g.setCornerRadius(22 * dn);
+        g.setCornerRadius(18 * dn);
         g.setStroke(Math.max(1, Math.round(strokeDp * dn)), stroke);
         return g;
     }

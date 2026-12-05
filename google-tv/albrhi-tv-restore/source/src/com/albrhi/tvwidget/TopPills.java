@@ -126,7 +126,7 @@ final class TopPills extends LinearLayout {
         LinearLayout line = new LinearLayout(getContext());          // date and weather on one line
         line.setLayoutDirection(LAYOUT_DIRECTION_LTR);
         line.setGravity(Gravity.CENTER_VERTICAL);
-        date = Theme.calm ? tv(16, 0xFFB4BED6, false) : tv(16, WHITE, true);
+        date = Theme.calm ? tv(16, Ds.TEXT2, false) : tv(16, WHITE, true);
         weather = tv(14, MUTED, false);
         line.addView(date, wrap());
         LinearLayout.LayoutParams wl = wrap();
@@ -135,7 +135,7 @@ final class TopPills extends LinearLayout {
         LinearLayout.LayoutParams dp = wrap();
         dp.topMargin = px(2);
         block.addView(line, dp);
-        prayerLine = tv(14, 0xFF8AA4FF, false);
+        prayerLine = tv(14, Ds.ACCENT, false);
         LinearLayout.LayoutParams pp = wrap();
         pp.topMargin = px(3);
         block.addView(prayerLine, pp);
@@ -221,9 +221,9 @@ final class TopPills extends LinearLayout {
     private GradientDrawable cardBg(boolean focused, boolean soon) {
         GradientDrawable g = new GradientDrawable();
         if (Theme.calm) {                                           // the poster style: a deep glass card with a hairline, a white ring when focused
-            g.setColor(focused ? 0xFF141A2A : 0xFF0C101B);
-            g.setCornerRadius(px(22));
-            g.setStroke(focused ? Math.max(2, px(2)) : Math.max(1, px(1)), focused ? 0xFFFFFFFF : 0xFF1A2133);
+            g.setColor(focused ? Ds.SURFACE2 : Ds.SURFACE);
+            g.setCornerRadius(px(18));
+            if (focused) g.setStroke(Math.max(2, px(2)), Ds.TEXT);
             return g;
         }
         g.setColor(focused ? 0x2AFFFFFF : 0x14FFFFFF);
@@ -304,7 +304,7 @@ final class TopPills extends LinearLayout {
         mTime.setText(m.postponed ? "—" : fmt(Theme.clock24 ? "HH:mm" : "h:mm a", GREG, m.start));
         mTime.setTextColor(mSoon ? GOLD : WHITE);
         mCount.setText(m.postponed ? "مؤجلة" : live ? "● جارية الآن" : countdownText(left));
-        mCount.setTextColor(live ? 0xFFFF453A : mSoon ? GOLD : MUTED);
+        mCount.setTextColor(live ? Ds.DANGER : mSoon ? GOLD : MUTED);
         if (!matchFrame.isFocused()) ((LinearLayout) matchFrame.getChildAt(0)).setBackground(cardBg(false, mSoon));
     }
 }

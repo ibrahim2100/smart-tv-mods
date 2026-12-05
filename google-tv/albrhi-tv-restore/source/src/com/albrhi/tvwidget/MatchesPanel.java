@@ -25,7 +25,7 @@ import static com.albrhi.tvwidget.WidgetView.*;
 final class MatchesPanel {
     private MatchesPanel() { }
 
-    private static final int GOOD = 0xFF34C759, BAD = 0xFFFF453A, DRAW = 0xFFFFB020;
+    private static final int GOOD = Ds.ACCENT, BAD = Ds.DANGER, DRAW = Ds.ACCENT;
 
     static void show(final Context c, final Runnable onClose) {
         final float dn = c.getResources().getDisplayMetrics().density;
@@ -162,7 +162,7 @@ final class MatchesPanel {
         r.setBackground(box(0x0FFFFFFF, 16, dn, 0));
         r.setPadding(px(14, dn), px(10, dn), px(14, dn), px(10, dn));
 
-        TextView v = text(c, verdict, 12.5f, 0xFF06101F, true);
+        TextView v = text(c, verdict, 12.5f, Ds.SURFACE, true);
         v.setGravity(Gravity.CENTER);
         v.setBackground(box(color, 9, dn, 0));
         v.setPadding(px(10, dn), px(3, dn), px(10, dn), px(3, dn));

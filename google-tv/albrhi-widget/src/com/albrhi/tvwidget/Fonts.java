@@ -18,7 +18,7 @@ final class Fonts {
             Typeface b = c.getResources().getFont(R.font.plex_bold);
             if (r != null) regular = r;
             if (m != null) medium = m;
-            if (b != null) bold = b;
+            if (b != null) bold = m != null ? m : b;       // the design uses one calm weight for emphasis; Plex Bold is too heavy for a TV at this size
         } catch (Throwable ignored) { }       // fall back to the system font
     }
 }

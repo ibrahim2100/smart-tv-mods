@@ -62,7 +62,7 @@ final class Panel {
         if (calm) panel.setPadding(Math.round(30 * dn) + sideH, Safe.v(c) + Math.round(14 * dn), Math.round(26 * dn), Safe.v(c) + Math.round(8 * dn));
         else panel.setPadding(Math.round(22 * dn), Math.round(20 * dn), Math.round(22 * dn), Math.round(16 * dn));
 
-        TextView t = Sheet.text(c, title, calm ? 28 : 22, calm ? 0xFFFFFFFF : WHITE, calm);
+        TextView t = Sheet.text(c, title, calm ? 28 : 22, calm ? Ds.TEXT : WHITE, calm);
         t.setTypeface(Fonts.medium);
         t.setSingleLine(true);
         panel.addView(t, new LinearLayout.LayoutParams(-2, -2));
@@ -114,7 +114,7 @@ final class Panel {
         render[0] = new Runnable() {
             public void run() {
                 GradientDrawable pb = new GradientDrawable();
-                pb.setColor(Theme.calm ? 0xFF0E121E : blend(Theme.base, 0xFFFFFFFF, 0.06f) & 0x00FFFFFF | 0xF5000000);
+                pb.setColor(Theme.calm ? Ds.SURFACE : blend(Theme.base, Ds.TEXT, 0.06f) & 0x00FFFFFF | 0xF5000000);
                 if (calm) pb.setCornerRadii(new float[]{0, 0, 22 * dn, 22 * dn, 22 * dn, 22 * dn, 0, 0});
                 else pb.setCornerRadius(26 * dn);
                 pb.setStroke(Math.max(1, Math.round(dn)), calm ? 0x1AFFFFFF : 0x14FFFFFF);
@@ -162,7 +162,7 @@ final class Panel {
                     }
                     if (it.header) {
                         group = null;
-                        TextView h = Sheet.text(c, it.title, 12.5f, 0xFF7F8AA3, true);
+                        TextView h = Sheet.text(c, it.title, 12.5f, Ds.TEXT2, true);
                         h.setPadding(Math.round(4 * dn), Math.round(18 * dn), 0, Math.round(4 * dn));
                         list.addView(h, new LinearLayout.LayoutParams(-2, -2));
                         continue;
@@ -182,7 +182,7 @@ final class Panel {
                             group = new LinearLayout(c);
                             group.setOrientation(LinearLayout.VERTICAL);
                             GradientDrawable gb = new GradientDrawable();
-                            gb.setColor(Theme.calm ? 0xFF131929 : 0x0FFFFFFF);
+                            gb.setColor(Theme.calm ? Ds.SURFACE : 0x0FFFFFFF);
                             gb.setCornerRadius(20 * dn);
                             group.setBackground(gb);
                             LinearLayout.LayoutParams gp = new LinearLayout.LayoutParams(-1, -2);
@@ -299,11 +299,11 @@ final class Panel {
         circle.setBackground(discBg(dn, false));
         final ImageView ic = new ImageView(c);
         ic.setImageResource(it.icon);
-        Sheet.tint(ic, 0xFFC7D0E6);
+        Sheet.tint(ic, Ds.ICON);
         circle.addView(ic, new FrameLayout.LayoutParams(Math.round(26 * dn), Math.round(26 * dn), Gravity.CENTER));
         t.addView(circle, new LinearLayout.LayoutParams(disc, disc));
 
-        final TextView name = Sheet.text(c, it.title, 12.5f, 0xFFE8ECF5, true);
+        final TextView name = Sheet.text(c, it.title, 12.5f, Ds.TEXT, true);
         name.setSingleLine(true);
         name.setEllipsize(TextUtils.TruncateAt.END);
         name.setGravity(Gravity.CENTER);
@@ -325,8 +325,8 @@ final class Panel {
             @Override public void onFocusChange(View x, boolean f) {
                 circle.setBackground(discBg(dn, f));
                 circle.animate().scaleX(f ? 1.08f : 1f).scaleY(f ? 1.08f : 1f).setDuration(120).start();
-                Sheet.tint(ic, f ? WHITE : 0xFFC7D0E6);
-                name.setTextColor(f ? WHITE : 0xFFE8ECF5);
+                Sheet.tint(ic, f ? WHITE : Ds.ICON);
+                name.setTextColor(f ? WHITE : Ds.TEXT);
             }
         });
         t.setOnClickListener(new View.OnClickListener() {
@@ -347,7 +347,7 @@ final class Panel {
         return g;
     }
 
-    private static final int MUTE = 0xFF7F8AA3;
+    private static final int MUTE = Ds.TEXT2;
 
     private static View row(final Context c, final Sheet.Item it, final float dn, final Dialog d, final Runnable render) {
         final LinearLayout r = new LinearLayout(c);
@@ -362,7 +362,7 @@ final class Panel {
         final boolean own = it.iconDrawable != null;
         if (own) ic.setImageDrawable(it.iconDrawable); else ic.setImageResource(it.icon);
         final boolean lit = Theme.calm && it.active != null && it.active;
-        final int idleTint = it.danger ? 0xFFFF8A80 : lit ? 0xFFFFC857 : 0xFFB9C4DD;
+        final int idleTint = it.danger ? Ds.DANGER : lit ? Ds.ACCENT : Ds.ICON;
         if (!own) Sheet.tint(ic, idleTint);
         LinearLayout.LayoutParams ip = new LinearLayout.LayoutParams(Math.round((own ? 32 : 24) * dn), Math.round((own ? 32 : 24) * dn));
         ip.setMarginEnd(Math.round(14 * dn));
@@ -370,7 +370,7 @@ final class Panel {
 
         LinearLayout col = new LinearLayout(c);
         col.setOrientation(LinearLayout.VERTICAL);
-        final TextView title = Sheet.text(c, it.title, 16.5f, it.danger ? 0xFFFFB4AB : WHITE, false);
+        final TextView title = Sheet.text(c, it.title, 16.5f, it.danger ? Ds.DANGER : WHITE, false);
         title.setTypeface(Fonts.medium);
         title.setSingleLine(true);
         title.setEllipsize(TextUtils.TruncateAt.END);
@@ -378,7 +378,7 @@ final class Panel {
         TextView subView0 = null, valView0 = null;
         final String subText = it.subtitle != null ? it.subtitle : (Theme.calm && it.active != null ? it.value : null);
         if (subText != null) {
-            TextView sub = Sheet.text(c, subText, 12.5f, lit ? 0xFFE6C77A : MUTED, false);
+            TextView sub = Sheet.text(c, subText, 12.5f, lit ? Ds.ACCENT : MUTED, false);
             subView0 = sub;
             sub.setSingleLine(true);
             sub.setEllipsize(TextUtils.TruncateAt.END);
@@ -390,7 +390,7 @@ final class Panel {
 
         final Boolean sw = it.toggle != null ? it.toggle : (Theme.calm ? it.active : null);
         if (sw != null) {
-            r.addView(new Switch(c, sw, dn, lit ? 0xFFFFC857 : 0), new LinearLayout.LayoutParams(Math.round(46 * dn), Math.round(26 * dn)));
+            r.addView(new Switch(c, sw, dn, lit ? Ds.ACCENT : 0), new LinearLayout.LayoutParams(Math.round(46 * dn), Math.round(26 * dn)));
         } else if (it.value != null) {
             TextView val = Sheet.text(c, it.value, 14, MUTED, false);
             valView0 = val;
@@ -407,14 +407,14 @@ final class Panel {
             @Override public void onFocusChange(View v, boolean f) {
                 if (Theme.calm) {                              // the poster style: the focused row turns white with dark text, like the home screen's Open button
                     GradientDrawable g = new GradientDrawable();
-                    g.setColor(f ? 0xFFFFFFFF : 0);
+                    g.setColor(f ? Ds.TEXT : 0);
                     g.setCornerRadius(16 * dn);
                     r.setBackground(g);
-                    title.setTextColor(f ? 0xFF0A0D16 : it.danger ? 0xFFFFB4AB : WHITE);
-                    if (subView != null) subView.setTextColor(f ? 0xFF4A5368 : MUTE);
-                    if (valView != null) valView.setTextColor(f ? 0xFF4A5368 : MUTE);
-                    if (!own) Sheet.tint(ic, f ? 0xFF0A0D16 : idleTint);
-                    if (subView != null) subView.setTextColor(f ? 0xFF4A5368 : lit ? 0xFFE6C77A : MUTE);
+                    title.setTextColor(f ? Ds.BG : it.danger ? Ds.DANGER : WHITE);
+                    if (subView != null) subView.setTextColor(f ? Ds.INK2 : MUTE);
+                    if (valView != null) valView.setTextColor(f ? Ds.INK2 : MUTE);
+                    if (!own) Sheet.tint(ic, f ? Ds.BG : idleTint);
+                    if (subView != null) subView.setTextColor(f ? Ds.INK2 : lit ? Ds.ACCENT : MUTE);
                     return;
                 }
                 r.setBackground(fill(dn, f, 16, 0));
@@ -501,9 +501,9 @@ final class Panel {
 
         @Override protected void onDraw(Canvas cv) {
             float w = getWidth(), h = getHeight(), r = h / 2f;
-            p.setColor(on ? (onColor != 0 ? onColor : Theme.calm ? 0xFF34C759 : Theme.accent) : (Theme.calm ? 0x66808AA3 : 0x33FFFFFF));
+            p.setColor(on ? (onColor != 0 ? onColor : Theme.calm ? Ds.ACCENT : Theme.accent) : (Theme.calm ? 0x66808AA3 : 0x33FFFFFF));
             cv.drawRoundRect(0, 0, w, h, r, r, p);
-            p.setColor(on ? (Theme.calm ? 0xFFFFFFFF : 0xFF0B1226) : 0xFFE8ECF5);
+            p.setColor(on ? (Theme.calm ? Ds.TEXT : Ds.INK) : Ds.TEXT);
             cv.drawCircle(on ? w - r : r, r, r - h * 0.14f, p);
         }
     }

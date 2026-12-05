@@ -175,13 +175,13 @@ final class Dropdown {
         idle.setColor(0);
         idle.setCornerRadius(17 * dn);
         final GradientDrawable on = new GradientDrawable();
-        on.setColor(it.danger ? 0xFFFF453A : 0xFAFFFFFF);
+        on.setColor(it.danger ? Ds.DANGER : 0xFAFFFFFF);
         on.setCornerRadius(17 * dn);
         r.setBackground(idle);
 
         final ImageView ic = new ImageView(c);
         ic.setImageResource(it.icon);
-        final int idleTint = it.danger ? 0xFFFF6B60 : 0xCCFFFFFF;
+        final int idleTint = it.danger ? Ds.DANGER : 0xCCFFFFFF;
         Sheet.tint(ic, idleTint);
         LinearLayout.LayoutParams ip = new LinearLayout.LayoutParams(Math.round(24 * dn), Math.round(24 * dn));
         ip.setMarginEnd(Math.round(14 * dn));
@@ -189,7 +189,7 @@ final class Dropdown {
 
         LinearLayout col = new LinearLayout(c);
         col.setOrientation(LinearLayout.VERTICAL);
-        final int idleText = it.danger ? 0xFFFF6B60 : WHITE;
+        final int idleText = it.danger ? Ds.DANGER : WHITE;
         final TextView title = Sheet.text(c, it.title, 17, idleText, true);
         title.setSingleLine(true);
         title.setEllipsize(TextUtils.TruncateAt.END);
@@ -217,10 +217,10 @@ final class Dropdown {
         r.setOnFocusChangeListener(new View.OnFocusChangeListener() {
             @Override public void onFocusChange(View v, boolean f) {
                 r.setBackground(f ? on : idle);
-                int fg = it.danger ? 0xFFFFFFFF : 0xFF0B1226;
+                int fg = it.danger ? Ds.TEXT : Ds.INK;
                 title.setTextColor(f ? fg : idleText);
-                if (sub != null) sub.setTextColor(f ? (it.danger ? 0xDDFFFFFF : 0xFF4A5675) : MUTED);
-                if (val != null) val.setTextColor(f ? (it.danger ? 0xDDFFFFFF : 0xFF4A5675) : MUTED);
+                if (sub != null) sub.setTextColor(f ? (it.danger ? 0xDDFFFFFF : Ds.SURFACE3) : MUTED);
+                if (val != null) val.setTextColor(f ? (it.danger ? 0xDDFFFFFF : Ds.SURFACE3) : MUTED);
                 Sheet.tint(ic, f ? fg : idleTint);
                 r.animate().scaleX(f ? 1.02f : 1f).scaleY(f ? 1.02f : 1f).setDuration(120).start();
             }

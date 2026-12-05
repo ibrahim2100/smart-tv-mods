@@ -42,7 +42,7 @@ import static com.albrhi.tvwidget.WidgetView.*;
 
 /** Row above the app grid: "My apps" title, HDMI inputs (one press to switch) and the internet status. */
 final class StatusBar extends LinearLayout {
-    private static final int GOOD = 0xFF34C759, WARN = 0xFFFFB020, BAD = 0xFFFF453A;
+    private static final int GOOD = Ds.ACCENT, WARN = Ds.ACCENT, BAD = Ds.DANGER;
     private static final String TV_APP = "com.mediatek.wwtv.tvcenter";
     private static final String TV_ACTIVITY = "com.mediatek.wwtv.tvcenter.nav.TurnkeyUiMainActivity";
 
@@ -174,7 +174,7 @@ final class StatusBar extends LinearLayout {
         // internet status, next to the settings button
         netPill = new LinearLayout(getContext());
         netPill.setGravity(Gravity.CENTER_VERTICAL);
-        netPill.setBackground(Theme.calm ? pillBg() : round(Theme.black ? 0x99161616 : 0x990E1530, 20));
+        netPill.setBackground(Theme.calm ? null : round(Theme.black ? 0x99161616 : 0x990E1530, 20));
         netPill.setPadding(px(12), px(6), px(14), px(6));
         bars = new Bars(getContext());
         netPill.addView(bars, new LinearLayout.LayoutParams(px(20), px(16)));
@@ -196,8 +196,8 @@ final class StatusBar extends LinearLayout {
         FrameLayout gear = new FrameLayout(getContext());
         GradientDrawable gb = new GradientDrawable();
         gb.setShape(GradientDrawable.OVAL);
-        gb.setColor(Theme.calm ? 0xFF0C101B : Theme.black ? 0xB3161616 : 0xB30E1530);
-        gb.setStroke(Math.max(1, px(1)), Theme.calm ? 0xFF1A2133 : 0x33FFFFFF);
+        gb.setColor(Theme.calm ? 0 : Theme.black ? 0xB3161616 : 0xB30E1530);
+        if (!Theme.calm) gb.setStroke(Math.max(1, px(1)), 0x33FFFFFF);
         gear.setBackground(gb);
         ImageView gi = new ImageView(getContext());
         gi.setImageResource(R.drawable.ic_gear);
@@ -239,7 +239,7 @@ final class StatusBar extends LinearLayout {
         final GradientDrawable ring = new GradientDrawable();
         ring.setColor(0);
         ring.setCornerRadius(px(radius));
-        ring.setStroke(px(2), 0xFFFFFFFF);
+        ring.setStroke(px(2), Ds.TEXT);
         ring.setAlpha(0);
         f.setForeground(new android.graphics.drawable.InsetDrawable(ring, Math.round(3 * getResources().getDisplayMetrics().density)));
         f.setOnFocusChangeListener(new View.OnFocusChangeListener() {
@@ -297,9 +297,8 @@ final class StatusBar extends LinearLayout {
 
     private GradientDrawable pillBg() {
         GradientDrawable g = new GradientDrawable();
-        g.setColor(0xFF0C101B);
+        g.setColor(Ds.SURFACE);
         g.setCornerRadius(px(26));
-        g.setStroke(Math.max(1, px(1)), 0xFF1A2133);
         return g;
     }
 
@@ -324,10 +323,10 @@ final class StatusBar extends LinearLayout {
         });
         int n = 0;
         if (Theme.calm && allInputs) {                           // the lit segment: you are on the home screen; then "Today"
-            TextView home = tv(13, 0xFF07090F, true);
+            TextView home = tv(13, Ds.BG, true);
             home.setText("الرئيسية");
             home.setPadding(px(11), px(7), px(11), px(7));
-            home.setBackground(round(0xFFEEF1F8, 22));
+            home.setBackground(round(Ds.TEXT, 22));
             LinearLayout.LayoutParams hl = new LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT);
             hl.rightMargin = px(2);
             hdmiBox.addView(home, hl);
@@ -404,7 +403,7 @@ final class StatusBar extends LinearLayout {
         final FrameLayout f = new FrameLayout(getContext());
         f.setFocusable(true);
         f.setClickable(true);
-        f.setBackground(Theme.calm ? pillBg() : round(Theme.black ? 0xFF1A1A1A : 0xFF0F1730, 10));
+        f.setBackground(Theme.calm ? null : round(Theme.black ? 0xFF1A1A1A : Ds.SURFACE, 10));
         LinearLayout row = new LinearLayout(getContext());
         row.setGravity(Gravity.CENTER_VERTICAL);
         if (Theme.calm) row.setPadding(px(14), px(9), px(16), px(9)); else row.setPadding(px(10), px(6), px(12), px(6));
@@ -421,7 +420,7 @@ final class StatusBar extends LinearLayout {
         final GradientDrawable ring = new GradientDrawable();
         ring.setColor(0);
         ring.setCornerRadius(px(Theme.calm ? 26 : 10));
-        ring.setStroke(px(2), 0xFFFFFFFF);
+        ring.setStroke(px(2), Ds.TEXT);
         ring.setAlpha(0);
         f.setForeground(new android.graphics.drawable.InsetDrawable(ring, Math.round((Theme.calm ? 0 : 3) * getResources().getDisplayMetrics().density)));
         LinearLayout.LayoutParams fl = new LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT);
@@ -430,7 +429,7 @@ final class StatusBar extends LinearLayout {
         f.setLayoutParams(fl);
         f.setOnFocusChangeListener(new View.OnFocusChangeListener() {
             @Override public void onFocusChange(View v, boolean has) {
-                f.animate().scaleX(has ? (Theme.calm ? 1.04f : 1.1f) : 1f).scaleY(has ? (Theme.calm ? 1.04f : 1.1f) : 1f).setDuration(120).start();
+                f.animate().scaleX(has ? (Theme.calm ? Ds.ZOOM : 1.1f) : 1f).scaleY(has ? (Theme.calm ? Ds.ZOOM : 1.1f) : 1f).setDuration(120).start();
                 ring.setAlpha(has ? 255 : 0);
             }
         });
@@ -487,7 +486,7 @@ final class StatusBar extends LinearLayout {
         final FrameLayout f = new FrameLayout(getContext());
         f.setFocusable(true);
         f.setClickable(true);
-        f.setBackground(Theme.calm ? null : round(Theme.black ? 0xFF1A1A1A : 0xFF0F1730, 10));
+        f.setBackground(Theme.calm ? null : round(Theme.black ? 0xFF1A1A1A : Ds.SURFACE, 10));
         LinearLayout row = new LinearLayout(getContext());
         row.setGravity(Gravity.CENTER_VERTICAL);
         if (Theme.calm) row.setPadding(px(9), px(7), px(9), px(7)); else row.setPadding(px(10), px(6), px(12), px(6));
@@ -508,7 +507,7 @@ final class StatusBar extends LinearLayout {
         final GradientDrawable ring = new GradientDrawable();   // drawn over the chip, so it never changes its size
         ring.setColor(0);
         ring.setCornerRadius(px(Theme.calm ? 22 : 10));
-        ring.setStroke(px(2), 0xFFFFFFFF);
+        ring.setStroke(px(2), Ds.TEXT);
         ring.setAlpha(0);
         f.setForeground(new android.graphics.drawable.InsetDrawable(ring, Math.round((Theme.calm ? 0 : 3) * getResources().getDisplayMetrics().density)));
         LinearLayout.LayoutParams fl = new LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT);
@@ -517,7 +516,7 @@ final class StatusBar extends LinearLayout {
         f.setLayoutParams(fl);
         f.setOnFocusChangeListener(new View.OnFocusChangeListener() {
             @Override public void onFocusChange(View v, boolean has) {
-                f.animate().scaleX(has ? (Theme.calm ? 1.04f : 1.1f) : 1f).scaleY(has ? (Theme.calm ? 1.04f : 1.1f) : 1f).setDuration(120).start();
+                f.animate().scaleX(has ? (Theme.calm ? Ds.ZOOM : 1.1f) : 1f).scaleY(has ? (Theme.calm ? Ds.ZOOM : 1.1f) : 1f).setDuration(120).start();
                 ring.setAlpha(has ? 255 : 0);
             }
         });

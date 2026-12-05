@@ -38,7 +38,7 @@ final class RenameDialog {
         box.setOrientation(LinearLayout.VERTICAL);
         box.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
         GradientDrawable bg = new GradientDrawable();
-        bg.setColor(0xFF0B1226);
+        bg.setColor(Ds.INK);
         bg.setCornerRadius(18 * dn);
         bg.setStroke(Math.round(dn), 0x33FFFFFF);
         box.setBackground(bg);
@@ -61,7 +61,7 @@ final class RenameDialog {
         in.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
         in.setImeOptions(EditorInfo.IME_ACTION_DONE);
         GradientDrawable ib = new GradientDrawable();
-        ib.setColor(0xFF121B38);
+        ib.setColor(Ds.SURFACE);
         ib.setCornerRadius(10 * dn);
         in.setBackground(ib);
         in.setPadding(Math.round(14 * dn), Math.round(10 * dn), Math.round(14 * dn), Math.round(10 * dn));
@@ -72,8 +72,8 @@ final class RenameDialog {
         LinearLayout row = new LinearLayout(c);
         row.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
         TextView save = button(c, "حفظ", dn, BLUE);
-        TextView orig = button(c, "الاسم الأصلي", dn, 0xFF2A3358);
-        TextView cancel = button(c, "إلغاء", dn, 0xFF2A3358);
+        TextView orig = button(c, "الاسم الأصلي", dn, Ds.SURFACE3);
+        TextView cancel = button(c, "إلغاء", dn, Ds.SURFACE3);
         row.addView(save, new LinearLayout.LayoutParams(0, -2, 1f));
         LinearLayout.LayoutParams m1 = new LinearLayout.LayoutParams(0, -2, 1.3f);
         m1.setMarginStart(Math.round(8 * dn));
@@ -121,7 +121,7 @@ final class RenameDialog {
         final GradientDrawable on = new GradientDrawable();
         on.setColor(color);
         on.setCornerRadius(10 * dn);
-        on.setStroke(Math.round(2.5f * dn), 0xFFFFFFFF);
+        on.setStroke(Math.round(2.5f * dn), Ds.TEXT);
         b.setBackground(idle);
         b.setOnFocusChangeListener(new View.OnFocusChangeListener() {
             public void onFocusChange(View v, boolean f) { b.setBackground(f ? on : idle); }
